@@ -13,9 +13,9 @@
   --muted: #6B6062;
   --text: #2A2422;
   --danger: #B3261E;
-  --sign: #17388C;
-  --on-sign: #FFFFFF;
   --tint: 20%;
+  --visited-tint: 28%;
+  --visited-mark: var(--green);
 
   --sans: 'Instrument Sans Variable', system-ui, sans-serif;
   --serif: 'Instrument Serif', Georgia, serif;
@@ -40,8 +40,9 @@
     --muted: #B3A7A8;
     --text: #EEE8E2;
     --danger: #F2877B;
-    --sign: #1E3F94;
     --tint: 32%;
+    --visited-tint: 60%;
+    --visited-mark: color-mix(in srgb, var(--on-green) 30%, var(--green));
   }
 }
 
@@ -282,13 +283,17 @@ svg {
   width: 26px;
   height: 26px;
   border-radius: 50%;
+  background: var(--line);
+  color: #FFFFFF;
   font-size: 13px;
+  font-weight: 700;
   line-height: 1;
 }
 
 .line-badge.is-soft {
   background: color-mix(in srgb, var(--line) var(--tint), var(--card));
   color: var(--text);
+  font-weight: 400;
 }
 
 .line-badge small {
@@ -419,6 +424,10 @@ svg {
   padding: 10px 14px;
 }
 
+.station-card.is-visited {
+  background: color-mix(in srgb, var(--green) var(--visited-tint), var(--card));
+}
+
 .station-card .line-badges {
   gap: 4px;
 }
@@ -442,7 +451,7 @@ svg {
 }
 
 .visit-mark polygon {
-  fill: var(--green);
+  fill: var(--visited-mark);
   stroke: none;
 }
 
@@ -453,7 +462,7 @@ svg {
 
 .station-name {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 10px;
   font-size: 17px;
   line-height: 1.25;
 }
@@ -489,22 +498,19 @@ svg {
   margin-left: -6px;
 }
 
-/* Plaque de quai. La place du tampon est réservée à droite du nom. */
-.station-sign {
+/* La place du tampon est réservée à droite du nom. */
+.station-heading {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 124px;
-  margin: 4px 0 12px;
-  padding: 16px 124px 16px 16px;
-  border-radius: var(--radius);
-  background: var(--sign);
-  color: var(--on-sign);
+  min-height: 108px;
+  margin-bottom: 16px;
+  padding-right: 116px;
 }
 
-.station-sign h1 {
+.station-heading h1 {
   margin: 0;
-  font-size: clamp(26px, 8.4vw, 34px);
+  font-size: clamp(30px, 10.4vw, 36px);
 }
 
 .station-body .card + .card {
@@ -512,7 +518,7 @@ svg {
 }
 
 .station-body .card p {
-  font-size: 17px;
+  font-size: 15px;
   line-height: 1.5;
 }
 
@@ -528,9 +534,9 @@ svg {
 
 .stamp-slot {
   position: absolute;
-  top: 8px;
-  bottom: 8px;
-  right: 8px;
+  top: 0;
+  bottom: 0;
+  right: 0;
   display: flex;
   align-items: center;
 }

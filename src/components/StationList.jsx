@@ -30,7 +30,14 @@ export default function StationList({ stations, tab, visited }) {
     <ul className="station-list">
       {stations.map((station) => (
         <li key={station.id}>
-          <a className="card station-card" href={`#/${tab}/${station.id}`}>
+          <a
+            className={
+              visited?.includes(station.id)
+                ? 'card station-card is-visited'
+                : 'card station-card'
+            }
+            href={`#/${tab}/${station.id}`}
+          >
             <span>
               <span className="station-name">{station.name}</span>
               <span className="line-badges">

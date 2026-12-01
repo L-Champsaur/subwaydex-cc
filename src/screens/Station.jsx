@@ -36,7 +36,7 @@ export default function Station({ station, tab, isVisited, onToggle }) {
             />
           )}
         </div>
-        <div className="station-sign">
+        <div className="station-heading">
           <h1>{station.name}</h1>
           <div className="stamp-slot" role="status">
             {isVisited && <Stamp animated={justStamped} />}
