@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-// items : { id, label, selected?, onSelect }
+// items : { id, label, selected?, danger?, onSelect }
 export default function Menu({ label, icon, items }) {
   const [open, setOpen] = useState(false)
   const root = useRef(null)
@@ -40,10 +40,11 @@ export default function Menu({ label, icon, items }) {
       </button>
       {open && (
         <div className="menu-panel" role="group" aria-label={label}>
-          {items.map(({ id, label: text, selected, onSelect }) => (
+          {items.map(({ id, label: text, selected, danger, onSelect }) => (
             <button
               key={id}
               type="button"
+              className={danger ? 'is-danger' : undefined}
               aria-pressed={selected}
               onClick={() => {
                 setOpen(false)

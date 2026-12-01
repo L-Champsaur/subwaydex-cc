@@ -32,12 +32,14 @@ export default function Station({ station, tab, isVisited, onToggle }) {
             <Menu
               label="Plus d’options"
               icon={<path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" />}
-              items={[{ id: 'undo', label: 'Annuler la visite', onSelect: handleToggle }]}
+              items={[{ id: 'undo', label: 'Annuler la visite', danger: true, onSelect: handleToggle }]}
             />
           )}
         </div>
         <h1 className="station-title">{station.name}</h1>
-        {isVisited && <Stamp animated={justStamped} />}
+        <div className="stamp-slot" role="status">
+          {isVisited && <Stamp animated={justStamped} />}
+        </div>
 
         <section className="card">
           <h2>{station.lines.length > 1 ? 'Lignes' : 'Ligne'}</h2>

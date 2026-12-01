@@ -1,18 +1,11 @@
 import LineBadge from './LineBadge.jsx'
+import Stamp from './Stamp.jsx'
 
 function VisitMark({ isVisited }) {
+  if (isVisited) return <Stamp small />
   return (
-    <svg
-      className={isVisited ? 'visit-mark is-visited' : 'visit-mark'}
-      viewBox="0 0 24 24"
-      role="img"
-      aria-label={isVisited ? 'Visitée' : 'Non visitée'}
-    >
-      {isVisited ? (
-        <path d="m5 12.5 4.5 4.5L19 7.5" />
-      ) : (
-        <circle cx="12" cy="12" r="8" strokeDasharray="2.2 2.827" />
-      )}
+    <svg className="visit-mark" viewBox="0 0 24 24" role="img" aria-label="Non visitée">
+      <circle cx="12" cy="12" r="8" strokeDasharray="2.2 2.827" />
     </svg>
   )
 }
@@ -28,7 +21,7 @@ export default function StationList({ stations, tab, visited }) {
               <span className="station-name">{station.name}</span>
               <span className="line-badges">
                 {station.lines.map((id) => (
-                  <LineBadge key={id} id={id} neutral />
+                  <LineBadge key={id} id={id} soft />
                 ))}
               </span>
             </span>

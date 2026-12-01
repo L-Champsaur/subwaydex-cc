@@ -5,14 +5,15 @@ const points = Array.from({ length: 180 }, (_, i) => {
   return `${(50 + radius * Math.cos(angle)).toFixed(2)},${(50 + radius * Math.sin(angle)).toFixed(2)}`
 }).join(' ')
 
-export default function Stamp({ animated }) {
+export default function Stamp({ animated = false, small = false }) {
+  const className = ['stamp', animated && 'is-animated', small && 'is-small']
   return (
-    <div className={animated ? 'stamp is-animated' : 'stamp'} role="status">
+    <span className={className.filter(Boolean).join(' ')}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <polygon points={points} />
         <circle cx="50" cy="50" r="40" />
       </svg>
       <span>Visitée</span>
-    </div>
+    </span>
   )
 }

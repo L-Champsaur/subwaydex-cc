@@ -1,14 +1,14 @@
 import { lineById } from '../data/lines.js'
 
-// Sans couleur de ligne (`neutral`), la pastille reprend la couleur du texte.
-export default function LineBadge({ id, neutral = false }) {
+// `soft` : couleur de ligne très atténuée, pour les cards de station.
+export default function LineBadge({ id, soft = false }) {
   const { color, text } = lineById[id]
   return (
     <span
-      className={neutral ? 'line-badge is-neutral' : 'line-badge'}
+      className={soft ? 'line-badge is-soft' : 'line-badge'}
       role="img"
       aria-label={`Ligne ${id}`}
-      style={neutral ? undefined : { background: color, color: text }}
+      style={soft ? { '--line': color } : { background: color, color: text }}
     >
       {id.endsWith('bis') ? (
         <>

@@ -12,6 +12,8 @@
   --border: #C7BCBD; /* déclarée pour le thème, aucune bordure pour l'instant */
   --muted: #6B6062;
   --text: #2A2422;
+  --danger: #B3261E;
+  --tint: 20%;
 
   --sans: 'Instrument Sans Variable', system-ui, sans-serif;
   --serif: 'Instrument Serif', Georgia, serif;
@@ -35,6 +37,8 @@
     --border: #4A4143;
     --muted: #B3A7A8;
     --text: #EEE8E2;
+    --danger: #F2877B;
+    --tint: 32%;
   }
 }
 
@@ -64,20 +68,18 @@ small {
   color: inherit;
 }
 
-h1,
-h2 {
+h1 {
   font-family: var(--serif);
   line-height: 1.15;
-}
-
-h1 {
   margin-bottom: 16px;
   font-size: 36px;
 }
 
+/* En-têtes discrets : c'est le contenu qui doit ressortir. */
 h2 {
   margin-bottom: 8px;
-  font-size: 22px;
+  font-size: 14px;
+  color: var(--muted);
 }
 
 ul {
@@ -194,6 +196,10 @@ svg {
   white-space: nowrap;
 }
 
+.menu-panel .is-danger {
+  color: var(--danger);
+}
+
 .menu-panel svg {
   width: 20px;
   height: 20px;
@@ -275,8 +281,8 @@ svg {
   line-height: 1;
 }
 
-.line-badge.is-neutral {
-  background: var(--bg);
+.line-badge.is-soft {
+  background: color-mix(in srgb, var(--line) var(--tint), var(--card));
   color: var(--text);
 }
 
@@ -321,7 +327,7 @@ svg {
   opacity: 1;
 }
 
-.explorer-screen {
+.browser-screen {
   padding-top: 0;
 }
 
@@ -395,8 +401,6 @@ svg {
 
 .station-group h2 {
   margin: 12px 0 8px;
-  font-size: 20px;
-  color: var(--muted);
 }
 
 .station-card {
@@ -410,11 +414,6 @@ svg {
   color: var(--muted);
 }
 
-.visit-mark.is-visited {
-  color: var(--primary);
-  stroke-width: 2;
-}
-
 .station-list {
   display: grid;
   gap: 8px;
@@ -423,6 +422,8 @@ svg {
 .station-name {
   display: block;
   margin-bottom: 8px;
+  font-size: 18px;
+  line-height: 1.3;
 }
 
 /* Fiche */
@@ -468,6 +469,11 @@ svg {
   margin-top: 8px;
 }
 
+.station-body .card p {
+  font-size: 17px;
+  line-height: 1.5;
+}
+
 .station-body .line-badge {
   width: 36px;
   height: 36px;
@@ -478,17 +484,25 @@ svg {
   font-size: 11px;
 }
 
-.stamp {
+.stamp-slot {
   position: absolute;
   top: calc(52px + env(safe-area-inset-top));
   right: var(--gutter);
+}
+
+.stamp {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 108px;
-  height: 108px;
+  width: 4.5em;
+  height: 4.5em;
   color: var(--on-green);
   font: 400 24px/1 var(--serif);
   transform: rotate(-12deg);
+}
+
+.stamp.is-small {
+  font-size: 13px;
 }
 
 .stamp > * {
@@ -540,6 +554,7 @@ svg {
   border-radius: var(--radius);
   background: var(--button);
   color: var(--on-button);
+  font-size: 17px;
 }
 
 .primary:active {
@@ -560,8 +575,20 @@ svg {
   color: var(--accent);
 }
 
-.progress-label {
+.progress-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin-bottom: 10px;
+}
+
+.progress-summary svg {
+  width: 32px;
+  height: 32px;
+}
+
+.progress-percent {
+  font: 400 30px/1 var(--serif);
 }
 
 .progress {
