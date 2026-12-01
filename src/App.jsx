@@ -7,8 +7,9 @@ import Station from './screens/Station.jsx'
 
 // Les écrans d'onglet restent montés et sont seulement masqués : recherche,
 // filtre et défilement sont conservés au retour d'une fiche.
-function Screen({ active, children }) {
-  return <section className={active ? 'screen' : 'screen is-hidden'}>{children}</section>
+function Screen({ active, className = '', children }) {
+  const hidden = active ? '' : 'is-hidden'
+  return <section className={`screen ${className} ${hidden}`}>{children}</section>
 }
 
 export default function App() {
@@ -25,7 +26,7 @@ export default function App() {
           <Collection visited={visited} />
         </Screen>
         {station && (
-          <Screen key={station.id} active>
+          <Screen key={station.id} active className="station-screen">
             <Station
               station={station}
               tab={tab}

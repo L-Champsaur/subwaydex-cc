@@ -2,7 +2,9 @@ const tabs = [
   {
     id: 'explorer',
     label: 'Explorer',
-    icon: <path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm4.8 11.3L20 20" />,
+    icon: (
+      <path d="M8 3.5h8a3 3 0 0 1 3 3V15a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6.5a3 3 0 0 1 3-3ZM5 12h14M8.5 15h.01M15.5 15h.01M8.5 18 6.5 21M15.5 18l2 3" />
+    ),
   },
   {
     id: 'collection',
