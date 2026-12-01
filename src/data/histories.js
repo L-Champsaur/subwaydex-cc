@@ -1,13 +1,10 @@
 // Faits tirés des articles Wikipédia (fr) consacrés à chaque station.
+// Une station absente d'ici affiche un message « manquant » dans sa fiche.
 export const histories = {
   'abbesses':
     'La station ouvre le 30 janvier 1913 sur la ligne A de la société du Nord-Sud, devenue la ligne 12 en 1931. Son nom rappelle les dirigeantes de l’abbaye des Dames de Montmartre.',
   'aeroport-d-orly':
     'La station ouvre le 24 juin 2024. À son ouverture, elle devient la station la plus au sud du réseau.',
-  'aime-cesaire':
-    'La station ouvre le 31 mai 2022. Elle est aujourd’hui desservie par la ligne 12.',
-  'alesia':
-    'La station ouvre le 30 octobre 1909. Elle est aujourd’hui desservie par la ligne 4.',
   'alexandre-dumas':
     'La station ouvre le 31 janvier 1903 sous le nom de Bagnolet. Elle est rebaptisée le 13 septembre 1970 pour éviter la confusion avec Porte de Bagnolet.',
   'alma-marceau':
@@ -22,14 +19,10 @@ export const histories = {
     'La station ouvre sur la ligne 3 le 19 octobre 1904, puis sur la ligne 11 en 1935. En 1994, pour le bicentenaire du Conservatoire national des arts et métiers, les quais de la ligne 11 sont habillés de plaques de cuivre. Ce décor évoquant le Nautilus est imaginé par François Schuiten et Benoît Peeters.',
   'assemblee-nationale':
     'La station ouvre le 5 novembre 1910 sous le nom de Chambre des députés. Elle est aujourd’hui desservie par la ligne 12.',
-  'aubervilliers-pantin-quatre-chemins':
-    'La station ouvre le 4 octobre 1979. Elle est aujourd’hui desservie par la ligne 7.',
   'avenue-emile-zola':
     'La station ouvre le 13 juillet 1913 sous le nom de Commerce. Son premier nom venait de la rue du Commerce voisine. Elle est rebaptisée le 1er mars 1937.',
   'avron':
     'La station ouvre le 2 avril 1903. Son nom vient de la rue d’Avron, ancien chemin menant au plateau d’Avron, à l’est de Paris.',
-  'bagneux-lucie-aubrac':
-    'La station ouvre le 13 janvier 2022. Elle est aujourd’hui desservie par la ligne 4.',
   'balard':
     'La station ouvre le 27 juillet 1937. Son nom rend hommage au chimiste Antoine-Jérôme Balard (1802-1876).',
   'barbara':
@@ -56,10 +49,6 @@ export const histories = {
     'La station aérienne ouvre le 24 avril 1906 sous le nom de Grenelle. Elle est renommée en 1949 en mémoire de la bataille de Bir Hakeim.',
   'blanche':
     'La station ouvre le 21 octobre 1902. Son nom vient de la place et de la rue Blanche, où passaient des tombereaux de plâtre de Montmartre qui laissaient des traînées de poudre.',
-  'bobigny-pablo-picasso':
-    'La station ouvre le 25 avril 1985. Elle est aujourd’hui desservie par la ligne 5.',
-  'bobigny-pantin-raymond-queneau':
-    'La station ouvre le 25 avril 1985. Elle est aujourd’hui desservie par la ligne 5.',
   'boissiere':
     'La station ouvre le 2 octobre 1900. La rue Boissière tire son nom d’une ancienne croix ornée de buis les jours de fête.',
   'bolivar':
@@ -92,24 +81,18 @@ export const histories = {
     'La station ouvre le 6 juin 1906. Son nom rappelle le traité de Campo-Formio, signé en 1797 entre l’Autriche et Bonaparte.',
   'cardinal-lemoine':
     'La station ouvre le 26 avril 1931. Son nom rend hommage au cardinal Jean Lemoine, dont le collège fut fondé en 1302.',
-  'carrefour-pleyel':
-    'La station ouvre le 30 juin 1952. Elle est aujourd’hui desservie par la ligne 13.',
   'censier-daubenton':
     'La station ouvre le 15 février 1930. La rue Censier s’appelait à l’origine « rue Sans Chef », c’est-à-dire en cul-de-sac.',
   'champs-elysees-clemenceau':
     'La station ouvre le 19 juillet 1900 sous le nom de Champs-Élysées. Elle prend son nom actuel le 20 mai 1931, en référence à la place Clemenceau.',
   'chardon-lagache':
     'La station ouvre le 30 septembre 1913. Son nom rend hommage aux époux Chardon et Lagache, fondateurs d’une maison de retraite devenue l’hôpital Sainte-Périne.',
-  'charenton-ecoles':
-    'La station ouvre le 5 octobre 1942. Elle est aujourd’hui desservie par la ligne 8.',
   'charles-de-gaulle-etoile':
     'Ouverte le 1er septembre 1900, elle s’appelle d’abord Étoile, comme la place aux douze avenues située au-dessus. Elle prend le nom de Charles de Gaulle - Étoile le 30 novembre 1970.',
   'charles-michels':
     'La station ouvre le 13 juillet 1913 sous le nom de Beaugrenelle. Elle est renommée le 14 juillet 1945, en même temps que la place Beaugrenelle.',
   'charonne':
     'La station ouvre le 10 décembre 1933. Son nom vient de la rue qui menait à l’ancienne commune de Charonne.',
-  'chateau-d-eau':
-    'La station ouvre le 21 avril 1908. Elle est aujourd’hui desservie par la ligne 4.',
   'chateau-de-vincennes':
     'La station ouvre le 24 mars 1934. Elle doit son nom au château royal de Vincennes, situé à proximité.',
   'chateau-rouge':
@@ -118,16 +101,12 @@ export const histories = {
     'La station ouvre le 5 novembre 1910. La rue du Château-Landon rappelle un castel construit pour un sieur Landon sous Louis XIV.',
   'chatelet':
     'La station de la ligne 1 ouvre le 6 août 1900. Celle de la ligne 4 est entièrement noyée par la crue de janvier 1910 et ne rouvre qu’en avril. La station de la ligne 7, d’abord nommée Pont Notre-Dame, est reliée aux autres en 1934.',
-  'chatillon-montrouge':
-    'La station ouvre le 9 novembre 1976. Elle est aujourd’hui desservie par la ligne 13.',
   'chaussee-d-antin-la-fayette':
     'La station ouvre le 5 novembre 1910 sous le nom de Chaussée d’Antin. Son premier nom vient d’un hôtel particulier du duc d’Antin, fils de Madame de Montespan.',
   'chemin-vert':
     'La station ouvre le 5 mai 1931. Son nom rappelle un ancien sentier qui traversait des cultures maraîchères.',
   'chevaleret':
     'La station ouvre le 1er mars 1909. Son nom vient d’un ancien lieu-dit d’Ivry-sur-Seine.',
-  'chevilly-larue':
-    'La station ouvre le 24 juin 2024. Elle est aujourd’hui desservie par la ligne 14.',
   'cite':
     'La station ouvre le 10 décembre 1910 sur la ligne 4, première ligne de métro à passer sous la Seine. Les fouilles menées avant le chantier ont mis au jour des vestiges du rempart de Lutèce.',
   'cluny-la-sorbonne':
@@ -184,8 +163,6 @@ export const histories = {
     'La station ouvre le 24 avril 1906. Son nom rend hommage à l’historien et homme politique Edgar Quinet (1803-1875).',
   'eglise-d-auteuil':
     'La station ouvre le 30 septembre 1913 sous le nom de Wilhem. Son premier nom venait de la rue Wilhem, sous laquelle elle est construite.',
-  'eglise-de-pantin':
-    'La station ouvre le 12 octobre 1942. Elle est aujourd’hui desservie par la ligne 5.',
   'esplanade-de-la-defense':
     'La station ouvre le 1er avril 1992. Elle se trouve sur le côté est de l’esplanade de la Défense, d’où son nom.',
   'etienne-marcel':
@@ -208,8 +185,6 @@ export const histories = {
     'La station ouvre le 19 juillet 1900. Le nom de Marbeuf venait de la rue voisine, nommée d’après l’ancien jardin Marbeuf. La ligne 9 y arrive le 27 mai 1923.',
   'front-populaire':
     'La station ouvre le 18 décembre 2012. Elle est le terminus nord de la ligne 12 jusqu’au 31 mai 2022.',
-  'gabriel-peri':
-    'La station ouvre le 3 mai 1980. Elle est aujourd’hui desservie par la ligne 13.',
   'gaite':
     'La station ouvre le 21 janvier 1937. Son nom vient de la rue de la Gaîté, jadis proche des guinguettes et des théâtres des barrières de Paris.',
   'gallieni':
@@ -240,8 +215,6 @@ export const histories = {
     'La station ouvre le 19 octobre 1904 sous le nom de Caumartin. Son premier nom venait d’Antoine-Louis Lefebvre de Caumartin, prévôt des marchands de Paris au XVIIIe siècle.',
   'hoche':
     'La station ouvre le 12 octobre 1942. Son nom rend hommage à Lazare Hoche (1768-1797), général de la Révolution.',
-  'hopital-bicetre':
-    'La station ouvre le 24 juin 2024. Elle est aujourd’hui desservie par la ligne 14.',
   'hotel-de-ville':
     'La station ouvre le 19 juillet 1900. Elle doit son nom à l’hôtel de ville, qui abrite les institutions municipales depuis 1357.',
   'iena':
@@ -264,8 +237,6 @@ export const histories = {
     'La station ouvre le 26 avril 1931. Son nom rend hommage au botaniste Antoine-Laurent de Jussieu (1748-1836).',
   'kleber':
     'La station ouvre le 2 octobre 1900. Son nom rend hommage à Jean-Baptiste Kléber (1753-1800), général de la Révolution.',
-  'l-hay-les-roses':
-    'La station ouvre le 24 juin 2024. Elle est aujourd’hui desservie par la ligne 14.',
   'la-chapelle':
     'La station ouvre le 31 janvier 1903. Elle se trouve à l’emplacement d’une ancienne barrière du mur des Fermiers généraux.',
   'la-courneuve-8-mai-1945':
@@ -330,18 +301,12 @@ export const histories = {
     'La station ouvre le 14 octobre 1937. Elle doit son nom à l’hôtel de ville, édifié dans les années 1930.',
   'mairie-de-montrouge':
     'La station ouvre le 23 mars 2013. Elle est le terminus sud de la ligne 4 jusqu’au 13 janvier 2022.',
-  'mairie-de-saint-ouen':
-    'La station ouvre le 30 juin 1952. Elle est aujourd’hui desservie par les lignes 13 et 14.',
   'mairie-des-lilas':
     'La station ouvre le 17 février 1937. La commune des Lilas doit son nom aux jardins fleuris qui couvraient la colline sous le Second Empire.',
   'maison-blanche':
     'La station ouvre le 7 mars 1930. Le quartier tient son nom d’une auberge appelée « Maison Blanche ».',
-  'maisons-alfort-les-juilliottes':
-    'La station ouvre le 27 avril 1972. Elle est aujourd’hui desservie par la ligne 8.',
   'maisons-alfort-stade':
     'La station ouvre le 19 septembre 1970. Son nom rappelle l’ancien stade de la Suze, inauguré en 1935.',
-  'malakoff-plateau-de-vanves':
-    'La station ouvre le 9 novembre 1976. Elle est aujourd’hui desservie par la ligne 13.',
   'malakoff-rue-etienne-dolet':
     'La station ouvre le 9 novembre 1976. La rue rend hommage à l’écrivain et imprimeur Étienne Dolet (1509-1546).',
   'malesherbes':
@@ -374,8 +339,6 @@ export const histories = {
     'La station ouvre le 5 mai 1931. Son nom est celui d’un ancien propriétaire des terrains.',
   'montparnasse-bienvenue':
     'Elle réunit deux stations d’abord distinctes : Avenue du Maine, ouverte en 1906, et Montparnasse, ouverte en 1910. La première prend en 1933 le nom de Fulgence Bienvenüe, l’ingénieur créateur du métro parisien. L’ensemble porte son nom actuel depuis 1942.',
-  'montreuil-hopital':
-    'La station ouvre le 13 juin 2024. Elle est aujourd’hui desservie par la ligne 11.',
   'mouton-duvernet':
     'La station ouvre le 30 octobre 1909. Son nom vient de la rue voisine, en l’honneur du général Mouton-Duvernet.',
   'nation':
@@ -434,8 +397,6 @@ export const histories = {
     'La station ouvre le 8 octobre 2011. Elle est depuis son ouverture le terminus oriental de la ligne 8.',
   'poissonniere':
     'La station ouvre le 5 novembre 1910. Son nom vient de la rue du Faubourg-Poissonnière.',
-  'pont-cardinet':
-    'La station ouvre le 14 décembre 2020. Elle est aujourd’hui desservie par la ligne 14.',
   'pont-de-levallois-becon':
     'La station ouvre le 24 septembre 1937. Son nom vient en partie du pont de Levallois, tout proche.',
   'pont-de-neuilly':
@@ -450,8 +411,6 @@ export const histories = {
     'La station ouvre le 30 septembre 1913. Son nom vient d’une porte des fortifications, proche de l’ancien village d’Auteuil.',
   'porte-d-italie':
     'La station ouvre le 7 mars 1930. Son nom vient d’une porte de l’enceinte de Thiers, sur la route de l’Italie.',
-  'porte-d-ivry':
-    'La station ouvre le 26 avril 1931. Elle est aujourd’hui desservie par la ligne 7.',
   'porte-d-orleans':
     'La station ouvre le 30 octobre 1909. Elle est le terminus sud de la ligne 4 jusqu’au 23 mars 2013.',
   'porte-dauphine':
@@ -462,8 +421,6 @@ export const histories = {
     'La station ouvre le 15 février 1911. Son nom vient d’une ancienne barrière des fortifications.',
   'porte-de-charenton':
     'La station ouvre le 5 mai 1931. Elle se trouve à l’emplacement d’une porte des fortifications, sur la route de Genève.',
-  'porte-de-choisy':
-    'La station ouvre le 7 mars 1930. Elle est aujourd’hui desservie par la ligne 7.',
   'porte-de-clichy':
     'La station ouvre le 20 janvier 1912. Elle est desservie par deux lignes de métro, ce qui est rare pour une porte de Paris.',
   'porte-de-clignancourt':
@@ -476,22 +433,14 @@ export const histories = {
     'La station ouvre le 10 décembre 1933. Elle est à son ouverture le terminus de la ligne venant de Porte de Saint-Cloud.',
   'porte-de-pantin':
     'La station ouvre le 12 octobre 1942. Son nom vient d’une ancienne porte percée dans l’enceinte de Thiers.',
-  'porte-de-saint-cloud':
-    'La station ouvre le 29 septembre 1923. Elle est aujourd’hui desservie par la ligne 9.',
   'porte-de-saint-ouen':
     'La station ouvre le 26 février 1911. Son nom vient d’une porte du nord de Paris, qui mène à Saint-Ouen-sur-Seine.',
   'porte-de-vanves':
     'La station ouvre le 21 janvier 1937. Malgré son nom, la porte de Vanves donne accès à la commune de Malakoff.',
-  'porte-de-versailles':
-    'La station ouvre le 5 novembre 1910. Elle est aujourd’hui desservie par la ligne 12.',
-  'porte-de-vincennes':
-    'La station ouvre le 19 juillet 1900. Elle est aujourd’hui desservie par la ligne 1.',
   'porte-des-lilas':
     'Ouverte le 27 novembre 1921 comme terminus de la ligne 3, elle passe à la ligne 3bis en 1971. Entre 1952 et 1956, la voie voisine sert aux essais du premier prototype au monde de métro sur pneus.',
   'porte-doree':
     'La station ouvre le 5 mai 1931. Son nom viendrait de « porte de l’orée du bois », car elle borde le bois de Vincennes.',
-  'porte-maillot':
-    'La station ouvre le 19 juillet 1900. Elle est aujourd’hui desservie par la ligne 1.',
   'pre-saint-gervais':
     'La station ouvre le 18 janvier 1911. Son nom vient de la rue et de la porte qui mènent à la commune du Pré-Saint-Gervais.',
   'pyramides':
@@ -508,8 +457,6 @@ export const histories = {
     'La station ouvre le 28 avril 1935. Son nom rend hommage à Rambuteau, préfet de la Seine de 1833 à 1848.',
   'ranelagh':
     'La station ouvre le 8 novembre 1922. Son nom vient de la rue qui mène au jardin du Ranelagh.',
-  'raspail':
-    'La station ouvre le 24 avril 1906. Elle est aujourd’hui desservie par les lignes 4 et 6.',
   'reaumur-sebastopol':
     'La station ouvre le 19 novembre 1904 sous le nom de Rue Saint-Denis. Son premier nom venait de la rue Saint-Denis, ancienne route vers cette ville.',
   'rennes':
@@ -548,8 +495,6 @@ export const histories = {
     'La station ouvre le 20 juin 1976. Elle ouvre avec le prolongement de la ligne 13 vers Basilique de Saint-Denis.',
   'saint-denis-universite':
     'La station ouvre le 25 mai 1998. Elle est le terminus de la branche nord-est de la ligne 13.',
-  'saint-denis-pleyel':
-    'La station ouvre le 24 juin 2024. Elle est aujourd’hui desservie par la ligne 14.',
   'saint-fargeau':
     'La station ouvre le 27 novembre 1921. Son nom rend hommage à Louis-Michel Lepeletier de Saint-Fargeau.',
   'saint-francois-xavier':
@@ -566,8 +511,6 @@ export const histories = {
     'La station ouvre le 24 mars 1934 sous le nom de Tourelle. Son premier nom rappelait les anciennes tours de défense du château de Vincennes.',
   'saint-marcel':
     'La station ouvre le 2 juin 1906. Son nom vient du boulevard et du faubourg Saint-Marcel.',
-  'saint-michel':
-    'La station ouvre le 9 juillet 1910. Elle est aujourd’hui desservie par la ligne 4.',
   'saint-ouen':
     'La station ouvre le 14 décembre 2020. Elle permet la correspondance avec la ligne C du RER.',
   'saint-paul':
@@ -590,12 +533,8 @@ export const histories = {
     'La station ouvre le 5 novembre 1910 sous le nom de Sèvres - Croix-Rouge. Elle est aujourd’hui desservie par les lignes 10 et 12.',
   'sevres-lecourbe':
     'La station ouvre le 24 avril 1906 sous le nom de Suffren. Elle est aujourd’hui desservie par la ligne 6.',
-  'simplon':
-    'La station ouvre le 21 avril 1908. Elle est aujourd’hui desservie par la ligne 4.',
   'solferino':
     'La station ouvre le 5 novembre 1910. Son nom rappelle la bataille de Solférino, le 24 juin 1859.',
-  'stalingrad':
-    'La station ouvre le 31 janvier 1903. Elle est aujourd’hui desservie par les lignes 2, 5 et 7.',
   'strasbourg-saint-denis':
     'La station ouvre le 21 avril 1908 sous le nom de Boulevard Saint-Denis. Elle est aujourd’hui desservie par les lignes 4, 8 et 9.',
   'sully-morland':

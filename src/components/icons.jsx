@@ -32,3 +32,18 @@ export const closeIcon = <path d="m6 6 12 12M18 6 6 18" />
 export const alphaIcon = (
   <path d="M3.5 11 7 3.5 10.5 11M4.8 8.5h4.4M4 14.5h6l-6 6h6M17 5v14m0 0 3.5-3.5M17 19l-3.5-3.5" />
 )
+
+export const pinIcon = (
+  <>
+    <path d="M12 21s7-6 7-11.5a7 7 0 0 0-14 0C5 15 12 21 12 21Z" />
+    <circle cx="12" cy="9.5" r="2.5" />
+  </>
+)
+
+export const calendarIcon = (
+  <path d="M7 5h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3ZM4 10h16M8 3v4M16 3v4" />
+)
+
+export const bookIcon = (
+  <path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5ZM12 6.5v13" />
+)

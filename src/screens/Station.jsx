@@ -2,9 +2,20 @@ import { useState } from 'react'
 import LineBadge from '../components/LineBadge.jsx'
 import Menu from '../components/Menu.jsx'
 import Stamp from '../components/Stamp.jsx'
-import { closeIcon } from '../components/icons.jsx'
+import { bookIcon, calendarIcon, closeIcon, pinIcon, routeIcon } from '../components/icons.jsx'
 import { histories } from '../data/histories.js'
 import { formatDate } from '../lib/date.js'
+
+function Label({ icon, children }) {
+  return (
+    <h2 className="label">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        {icon}
+      </svg>
+      {children}
+    </h2>
+  )
+}
 
 // « Paris 11e et 12e » → arrondissements ; hors Paris, une ou plusieurs communes.
 function placeLabel(place) {
@@ -61,17 +72,21 @@ export default function Station({ station, tab, isVisited, onToggle }) {
 
         <section className="card station-facts">
           <div>
-            <h2>{placeLabel(station.place)}</h2>
+            <Label icon={pinIcon}>{placeLabel(station.place)}</Label>
             <p>{station.place}</p>
           </div>
           <div>
-            <h2>Date d’ouverture</h2>
-            <p>{formatDate(station.opened)}</p>
+            <Label icon={calendarIcon}>Date d’ouverture</Label>
+            {station.opened ? (
+              <p>{formatDate(station.opened)}</p>
+            ) : (
+              <p className="missing">Manquante : date pas encore vérifiée.</p>
+            )}
           </div>
         </section>
 
         <section className="card">
-          <h2>{station.lines.length > 1 ? 'Lignes' : 'Ligne'}</h2>
+          <Label icon={routeIcon}>{station.lines.length > 1 ? 'Lignes' : 'Ligne'}</Label>
           <div className="line-badges">
             {station.lines.map((id) => (
               <LineBadge key={id} id={id} />
@@ -80,8 +95,14 @@ export default function Station({ station, tab, isVisited, onToggle }) {
         </section>
 
         <section className="card">
-          <h2>Histoire</h2>
-          <p>{histories[station.id]}</p>
+          <Label icon={bookIcon}>Histoire</Label>
+          {histories[station.id] ? (
+            <p>{histories[station.id]}</p>
+          ) : (
+            <p className="missing">
+              Texte manquant : l’histoire de cette station n’a pas encore été rédigée.
+            </p>
+          )}
         </section>
       </div>
 

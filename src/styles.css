@@ -6,9 +6,10 @@
   --primary: #599E85;
   --green: #9DC89E;
   --on-green: #1F3D27;
-  --button: #F69F76;
-  --on-button: #3A1A08;
-  --button-hover: #F7A77F;
+  --notice: #F69F76;
+  --action: #9DC89E;
+  --on-action: #1F3D27;
+  --action-hover: #AED3AF;
   --border: #C7BCBD; /* déclarée pour le thème, aucune bordure pour l'instant */
   --muted: #6B6062;
   --text: #2A2422;
@@ -19,6 +20,7 @@
   --serif: 'Instrument Serif', Georgia, serif;
   --radius: 14px;
   --gutter: 16px;
+  --tab-height: calc(84px + env(safe-area-inset-bottom));
   color-scheme: light dark;
 }
 
@@ -31,9 +33,10 @@
     --primary: #6DBB9C;
     --green: #2C4232;
     --on-green: #B6DDB7;
-    --button: #F2A27F;
-    --on-button: #2A1408;
-    --button-hover: #F8B898;
+    --notice: #F2A27F;
+    --action: #6DBB9C;
+    --on-action: #10241A;
+    --action-hover: #82C8AC;
     --border: #4A4143;
     --muted: #B3A7A8;
     --text: #EEE8E2;
@@ -140,7 +143,8 @@ svg {
   inset: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: calc(var(--gutter) + env(safe-area-inset-top)) var(--gutter) var(--gutter);
+  padding: calc(var(--gutter) + env(safe-area-inset-top)) var(--gutter)
+    calc(var(--tab-height) + var(--gutter));
 }
 
 .is-hidden {
@@ -173,39 +177,90 @@ svg {
   margin-right: -10px;
 }
 
-.menu-panel {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  z-index: 2;
-  min-width: 200px;
-  border-radius: var(--radius);
-  background: var(--card);
-  overflow: hidden;
-  box-shadow: 0 4px 24px rgb(0 0 0 / 0.25);
-}
+/* Panneau du bas */
 
-.menu-panel button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.sheet {
   width: 100%;
-  min-height: 48px;
-  padding: 0 16px;
-  text-align: left;
-  white-space: nowrap;
+  max-width: 560px;
+  max-height: 80vh;
+  margin: auto auto 0;
+  border-radius: 24px 24px 0 0;
+  outline: none;
+  background: var(--card);
+  color: var(--text);
 }
 
-.menu-panel .is-danger {
-  color: var(--danger);
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.4);
 }
 
-.menu-panel svg {
+.sheet[open] {
+  animation: sheet-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sheet[open]::backdrop {
+  animation: fade-in 200ms ease-out;
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open],
+  .sheet[open]::backdrop {
+    animation: none;
+  }
+}
+
+.sheet-content {
+  padding: 12px var(--gutter) calc(20px + env(safe-area-inset-bottom));
+}
+
+.sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.sheet-header button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+}
+
+.sheet-header svg {
   width: 20px;
   height: 20px;
 }
 
-.menu-panel .menu-check {
+.sheet-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  font-size: 17px;
+  text-align: left;
+}
+
+.sheet-item.is-danger {
+  color: var(--danger);
+}
+
+.sheet-check {
   margin-left: auto;
   color: var(--primary);
 }
@@ -220,9 +275,16 @@ svg {
 /* Barre d'onglets */
 
 .tab-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 3;
   display: flex;
-  background: var(--card);
-  padding-bottom: env(safe-area-inset-bottom);
+  height: var(--tab-height);
+  padding: 0 max(8px, (100vw - 560px) / 2) env(safe-area-inset-bottom);
+  background: color-mix(in srgb, var(--card) 86%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: 0 -4px 24px rgb(0 0 0 / 0.07);
 }
 
 .tab-bar a {
@@ -231,8 +293,7 @@ svg {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 4px;
-  height: 72px;
+  gap: 5px;
   font-size: 12px;
   white-space: nowrap;
   line-height: 1.2;
@@ -253,9 +314,9 @@ svg {
 }
 
 .tab-icon svg {
-  width: 28px;
-  height: 28px;
-  stroke-width: 1.7;
+  width: 32px;
+  height: 32px;
+  stroke-width: 1.6;
 }
 
 .tab-badge {
@@ -265,7 +326,7 @@ svg {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--button);
+  background: var(--notice);
 }
 
 /* Lignes */
@@ -444,7 +505,7 @@ svg {
   align-items: center;
   gap: 4px;
   font-size: 12px;
-  color: var(--muted);
+  color: color-mix(in srgb, var(--on-green) 55%, transparent);
 }
 
 .visit-mark {
@@ -477,7 +538,7 @@ svg {
 .station-screen {
   display: flex;
   flex-direction: column;
-  padding: 0;
+  padding: 0 0 var(--tab-height);
   overflow: hidden;
 }
 
@@ -530,6 +591,21 @@ svg {
 
 .station-facts h2 {
   margin-bottom: 4px;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.label svg {
+  width: 16px;
+  height: 16px;
+}
+
+.station-body .card .missing {
+  color: var(--muted);
 }
 
 .station-body .card p {
@@ -614,26 +690,34 @@ svg {
   width: 100%;
   min-height: 48px;
   border-radius: var(--radius);
-  background: var(--button);
-  color: var(--on-button);
+  background: var(--action);
+  color: var(--on-action);
   font-size: 17px;
 }
 
 .primary:active {
-  background: var(--button-hover);
+  background: var(--action-hover);
 }
 
 @media (hover: hover) {
   .primary:hover {
-    background: var(--button-hover);
+    background: var(--action-hover);
   }
 }
 
 /* Collection */
 
 .progress-card {
-  background: var(--highlight);
-  color: var(--accent);
+  background: var(--green);
+  color: var(--on-green);
+}
+
+.progress-card .progress {
+  background: color-mix(in srgb, var(--on-green) 18%, transparent);
+}
+
+.progress-card .progress div {
+  background: var(--on-green);
 }
 
 .progress-summary {
