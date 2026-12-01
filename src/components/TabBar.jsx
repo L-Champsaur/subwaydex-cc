@@ -1,4 +1,4 @@
-import { metroIcon } from './icons.jsx'
+import { metroIcon, trophyIcon } from './icons.jsx'
 
 const tabs = [
   {
@@ -10,6 +10,11 @@ const tabs = [
     id: 'collection',
     label: 'Mes visites',
     icon: <path d="M6 4h12v16l-6-4.5L6 20V4Z" />,
+  },
+  {
+    id: 'succes',
+    label: 'Mes succès',
+    icon: trophyIcon,
   },
 ]
 

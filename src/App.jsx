@@ -5,6 +5,7 @@ import { useVisited } from './lib/useVisited.js'
 import Collection from './screens/Collection.jsx'
 import Explorer from './screens/Explorer.jsx'
 import Station from './screens/Station.jsx'
+import Succes from './screens/Succes.jsx'
 
 // Les écrans d'onglet restent montés et sont seulement masqués : recherche,
 // filtre et défilement sont conservés au retour d'une fiche.
@@ -32,6 +33,9 @@ export default function App() {
         </Screen>
         <Screen active={isViewingCollection} className="browser-screen">
           <Collection visited={visited} />
+        </Screen>
+        <Screen active={!station && tab === 'succes'}>
+          <Succes visited={visited} />
         </Screen>
         {station && (
           <Screen key={station.id} active className="station-screen">

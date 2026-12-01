@@ -6,16 +6,8 @@ import Menu from './Menu.jsx'
 import StationList from './StationList.jsx'
 
 // Titre, tri, recherche, filtre et liste groupée : commun aux deux onglets.
-// `children` s'insère sous le titre ; `empty` remplace la navigation s'il n'y a
-// aucune station à parcourir.
-export default function StationBrowser({
-  title,
-  tab,
-  stations,
-  visited,
-  empty = null,
-  children,
-}) {
+// `empty` remplace la navigation s'il n'y a aucune station à parcourir.
+export default function StationBrowser({ title, tab, stations, visited, empty = null }) {
   const [query, setQuery] = useState('')
   const [line, setLine] = useState(null)
   const [sort, setSort] = useState('alpha')
@@ -39,8 +31,6 @@ export default function StationBrowser({
           />
         )}
       </div>
-
-      {children}
 
       {isEmpty ? (
         <p className="empty">{empty}</p>

@@ -1,16 +1,12 @@
-// Contour festonné : rayon qui ondule le long du cercle.
-const points = Array.from({ length: 180 }, (_, i) => {
-  const angle = (i / 180) * 2 * Math.PI
-  const radius = 47 + 2 * Math.cos(angle * 24)
-  return `${(50 + radius * Math.cos(angle)).toFixed(2)},${(50 + radius * Math.sin(angle)).toFixed(2)}`
-}).join(' ')
+import { scallop } from '../lib/scallop.js'
 
-export default function Stamp({ animated = false, small = false }) {
-  const className = ['stamp', animated && 'is-animated', small && 'is-small']
+const outline = scallop({ center: 50, radius: 47, depth: 2, waves: 24 })
+
+export default function Stamp({ animated }) {
   return (
-    <span className={className.filter(Boolean).join(' ')}>
+    <span className={animated ? 'stamp is-animated' : 'stamp'}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
-        <polygon points={points} />
+        <polygon points={outline} />
         <circle cx="50" cy="50" r="40" />
       </svg>
       <span>Visitée</span>

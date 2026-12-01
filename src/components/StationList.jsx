@@ -1,11 +1,25 @@
 import LineBadge from './LineBadge.jsx'
-import Stamp from './Stamp.jsx'
+import { scallop } from '../lib/scallop.js'
+
+// Même forme que le tampon de la fiche, à la taille du cercle en pointillé.
+const outline = scallop({ center: 12, radius: 8.1, depth: 0.6, waves: 14 })
 
 function VisitMark({ isVisited }) {
-  if (isVisited) return <Stamp small />
   return (
-    <svg className="visit-mark" viewBox="0 0 24 24" role="img" aria-label="Non visitée">
-      <circle cx="12" cy="12" r="8" strokeDasharray="2.2 2.827" />
+    <svg
+      className={isVisited ? 'visit-mark is-visited' : 'visit-mark'}
+      viewBox="0 0 24 24"
+      role="img"
+      aria-label={isVisited ? 'Visitée' : 'Non visitée'}
+    >
+      {isVisited ? (
+        <>
+          <polygon points={outline} />
+          <path d="m8.8 12.3 2.2 2.2 4.2-4.6" />
+        </>
+      ) : (
+        <circle cx="12" cy="12" r="8" strokeDasharray="2.2 2.827" />
+      )}
     </svg>
   )
 }

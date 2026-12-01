@@ -33,7 +33,7 @@ export default function LineFilter({ line, onChange }) {
             aria-pressed={id === line}
             onClick={() => onChange(id === line ? null : id)}
           >
-            <span className="pill" style={{ borderColor: color }}>
+            <span className="pill" style={{ '--line': color }}>
               {id}
             </span>
           </button>
