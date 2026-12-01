@@ -1,7 +1,34 @@
-export const trophyIcon = (
-  <path d="M8 4h8v6a4 4 0 0 1-8 0V4ZM8 5.5H4.5V7A3.5 3.5 0 0 0 8 10.5M16 5.5h3.5V7a3.5 3.5 0 0 1-3.5 3.5M12 14v5.5M8.5 20h7" />
-)
+// Style commun : trait épais et arrondi, aplat translucide de la même couleur.
+const soft = { fill: 'currentColor', fillOpacity: 0.2 }
 
 export const metroIcon = (
-  <path d="M8 3.5h8a3 3 0 0 1 3 3V15a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6.5a3 3 0 0 1 3-3ZM5 12h14M8.5 15h.01M15.5 15h.01M8.5 18 6.5 21M15.5 18l2 3" />
+  <>
+    <path {...soft} d="M5 10.5a7 7 0 0 1 14 0V15a3.5 3.5 0 0 1-3.5 3.5h-7A3.5 3.5 0 0 1 5 15Z" />
+    <path d="M8.2 12.5V10.2A3 3 0 0 1 11.2 7.2h1.6a3 3 0 0 1 3 3v2.3ZM9 15.5h.01M15 15.5h.01M8 19l-1.5 2M16 19l1.5 2" />
+  </>
+)
+
+export const stampIcon = (
+  <>
+    <path
+      {...soft}
+      d="M12 2.8l2.3 1.7 2.9-.2.8 2.8 2.5 1.5-1 2.7 1 2.7-2.5 1.5-.8 2.8-2.9-.2L12 19.8l-2.3-1.7-2.9.2-.8-2.8L3.5 14l1-2.7-1-2.7L6 7.1l.8-2.8 2.9.2Z"
+    />
+    <path d="m8.8 11.5 2.3 2.3 4.2-4.6" />
+  </>
+)
+
+export const routeIcon = (
+  <>
+    <path d="M6.5 19H15a3.75 3.75 0 0 0 0-7.5H9A3.75 3.75 0 0 1 9 4h6" />
+    <circle {...soft} cx="4.5" cy="19" r="2" />
+    <circle {...soft} cx="12" cy="11.5" r="2" />
+    <circle {...soft} cx="17.5" cy="4" r="2" />
+  </>
+)
+
+export const closeIcon = <path d="m6 6 12 12M18 6 6 18" />
+
+export const alphaIcon = (
+  <path d="M3.5 11 7 3.5 10.5 11M4.8 8.5h4.4M4 14.5h6l-6 6h6M17 5v14m0 0 3.5-3.5M17 19l-3.5-3.5" />
 )

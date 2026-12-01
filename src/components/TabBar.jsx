@@ -1,21 +1,9 @@
-import { metroIcon, trophyIcon } from './icons.jsx'
+import { metroIcon, routeIcon, stampIcon } from './icons.jsx'
 
 const tabs = [
-  {
-    id: 'explorer',
-    label: 'Toutes les stations',
-    icon: metroIcon,
-  },
-  {
-    id: 'collection',
-    label: 'Mes visites',
-    icon: <path d="M6 4h12v16l-6-4.5L6 20V4Z" />,
-  },
-  {
-    id: 'succes',
-    label: 'Mes succès',
-    icon: trophyIcon,
-  },
+  { id: 'explorer', label: 'Stations', icon: metroIcon },
+  { id: 'collection', label: 'Visitées', icon: stampIcon },
+  { id: 'progression', label: 'Progression', icon: routeIcon },
 ]
 
 export const tabIds = tabs.map((tab) => tab.id)

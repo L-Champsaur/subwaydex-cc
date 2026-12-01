@@ -14,8 +14,6 @@
   --text: #2A2422;
   --danger: #B3261E;
   --tint: 20%;
-  --visited-tint: 28%;
-  --visited-mark: var(--green);
 
   --sans: 'Instrument Sans Variable', system-ui, sans-serif;
   --serif: 'Instrument Serif', Georgia, serif;
@@ -41,8 +39,6 @@
     --text: #EEE8E2;
     --danger: #F2877B;
     --tint: 32%;
-    --visited-tint: 60%;
-    --visited-mark: color-mix(in srgb, var(--on-green) 30%, var(--green));
   }
 }
 
@@ -191,9 +187,8 @@ svg {
 
 .menu-panel button {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
   width: 100%;
   min-height: 48px;
   padding: 0 16px;
@@ -208,6 +203,10 @@ svg {
 .menu-panel svg {
   width: 20px;
   height: 20px;
+}
+
+.menu-panel .menu-check {
+  margin-left: auto;
   color: var(--primary);
 }
 
@@ -256,6 +255,7 @@ svg {
 .tab-icon svg {
   width: 28px;
   height: 28px;
+  stroke-width: 1.7;
 }
 
 .tab-badge {
@@ -424,10 +424,6 @@ svg {
   padding: 10px 14px;
 }
 
-.station-card.is-visited {
-  background: color-mix(in srgb, var(--green) var(--visited-tint), var(--card));
-}
-
 .station-card .line-badges {
   gap: 4px;
 }
@@ -442,6 +438,15 @@ svg {
   font-size: 7px;
 }
 
+.visited-label {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
 .visit-mark {
   color: var(--muted);
 }
@@ -451,7 +456,7 @@ svg {
 }
 
 .visit-mark polygon {
-  fill: var(--visited-mark);
+  fill: var(--green);
   stroke: none;
 }
 
@@ -503,18 +508,28 @@ svg {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 108px;
-  margin-bottom: 16px;
-  padding-right: 116px;
+  min-height: 76px;
+  margin-bottom: 12px;
+  padding: 0 88px 0 16px;
 }
 
 .station-heading h1 {
   margin: 0;
-  font-size: clamp(30px, 10.4vw, 36px);
+  font-size: clamp(30px, 9.4vw, 36px);
 }
 
 .station-body .card + .card {
   margin-top: 8px;
+}
+
+.station-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.station-facts h2 {
+  margin-bottom: 4px;
 }
 
 .station-body .card p {
@@ -548,7 +563,7 @@ svg {
   width: 4.5em;
   height: 4.5em;
   color: var(--on-green);
-  font: 400 24px/1 var(--serif);
+  font: 400 17px/1 var(--serif);
   transform: rotate(-12deg);
 }
 
@@ -631,6 +646,35 @@ svg {
 .progress-summary svg {
   width: 32px;
   height: 32px;
+}
+
+.line-progress {
+  display: grid;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.line-progress li {
+  display: grid;
+  grid-template-columns: 28px 1fr 76px;
+  align-items: center;
+  gap: 12px;
+}
+
+.line-progress .line-badge {
+  width: 28px;
+  height: 28px;
+}
+
+.line-progress p {
+  line-height: 1.25;
+  text-align: right;
+}
+
+.line-progress p span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .progress-percent {

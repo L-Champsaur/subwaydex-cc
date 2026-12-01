@@ -2,7 +2,15 @@ import { useState } from 'react'
 import LineBadge from '../components/LineBadge.jsx'
 import Menu from '../components/Menu.jsx'
 import Stamp from '../components/Stamp.jsx'
+import { closeIcon } from '../components/icons.jsx'
 import { histories } from '../data/histories.js'
+import { formatDate } from '../lib/date.js'
+
+// « Paris 11e et 12e » → arrondissements ; hors Paris, une ou plusieurs communes.
+function placeLabel(place) {
+  const base = place.startsWith('Paris ') ? 'Arrondissement' : 'Commune'
+  return place.includes(' et ') ? `${base}s` : base
+}
 
 export default function Station({ station, tab, isVisited, onToggle }) {
   // Le tampon ne s'anime qu'à l'appui, pas à l'ouverture d'une station déjà visitée.
@@ -32,7 +40,15 @@ export default function Station({ station, tab, isVisited, onToggle }) {
             <Menu
               label="Plus d’options"
               icon={<path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" />}
-              items={[{ id: 'undo', label: 'Annuler la visite', danger: true, onSelect: handleToggle }]}
+              items={[
+                {
+                  id: 'undo',
+                  label: 'Annuler la visite',
+                  icon: closeIcon,
+                  danger: true,
+                  onSelect: handleToggle,
+                },
+              ]}
             />
           )}
         </div>
@@ -42,6 +58,17 @@ export default function Station({ station, tab, isVisited, onToggle }) {
             {isVisited && <Stamp animated={justStamped} />}
           </div>
         </div>
+
+        <section className="card station-facts">
+          <div>
+            <h2>{placeLabel(station.place)}</h2>
+            <p>{station.place}</p>
+          </div>
+          <div>
+            <h2>Date d’ouverture</h2>
+            <p>{formatDate(station.opened)}</p>
+          </div>
+        </section>
 
         <section className="card">
           <h2>{station.lines.length > 1 ? 'Lignes' : 'Ligne'}</h2>

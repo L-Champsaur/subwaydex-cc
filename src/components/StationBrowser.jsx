@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { groupStations, sorts } from '../lib/group.js'
 import { filterStations } from '../lib/search.js'
+import { alphaIcon, metroIcon } from './icons.jsx'
 import LineFilter from './LineFilter.jsx'
 import Menu from './Menu.jsx'
 import StationList from './StationList.jsx'
+
+const sortIcons = { alpha: alphaIcon, line: metroIcon }
 
 // Titre, tri, recherche, filtre et liste groupée : commun aux deux onglets.
 // `empty` remplace la navigation s'il n'y a aucune station à parcourir.
@@ -25,6 +28,7 @@ export default function StationBrowser({ title, tab, stations, visited, empty = 
             items={sorts.map(({ id, label }) => ({
               id,
               label,
+              icon: sortIcons[id],
               selected: id === sort,
               onSelect: () => setSort(id),
             }))}

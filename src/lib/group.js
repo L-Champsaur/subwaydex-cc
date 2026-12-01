@@ -3,7 +3,7 @@ import { normalize } from './search.js'
 
 export const sorts = [
   { id: 'alpha', label: 'Par ordre alphabétique' },
-  { id: 'line', label: 'Par ligne' },
+  { id: 'line', label: 'Par ligne de métro' },
 ]
 
 // Attend des stations déjà triées par ordre alphabétique, comme dans stations.js.
