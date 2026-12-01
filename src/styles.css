@@ -219,10 +219,12 @@ svg {
   flex: 1;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   align-items: center;
-  gap: 2px;
-  padding: 8px 0;
-  font-size: 12px;
+  gap: 4px;
+  height: 72px;
+  font-size: 13px;
+  line-height: 1.2;
   color: var(--muted);
 }
 
@@ -239,18 +241,19 @@ svg {
   display: flex;
 }
 
+.tab-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
 .tab-badge {
   position: absolute;
-  top: -4px;
-  left: 16px;
-  min-width: 18px;
-  padding: 0 4px;
-  border-radius: var(--radius);
-  background: var(--green);
-  color: var(--on-green);
-  font-size: 12px;
-  line-height: 18px;
-  text-align: center;
+  top: 0;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--button);
 }
 
 /* Lignes */
@@ -270,6 +273,11 @@ svg {
   border-radius: 50%;
   font-size: 13px;
   line-height: 1;
+}
+
+.line-badge.is-neutral {
+  background: var(--bg);
+  color: var(--text);
 }
 
 .line-badge small {
@@ -322,7 +330,7 @@ svg {
   position: sticky;
   top: 0;
   z-index: 1;
-  margin: 2px calc(-1 * var(--gutter)) 4px;
+  margin: 12px calc(-1 * var(--gutter)) 4px;
   background: var(--bg);
 }
 
@@ -350,12 +358,16 @@ svg {
 
 .pill {
   display: flex;
+  justify-content: center;
   align-items: center;
   gap: 4px;
-  padding: 0 14px;
+  min-width: 48px;
+  padding: 0 12px;
+  border: 2px solid transparent;
   border-radius: 999px;
+  background: var(--bg);
   font-size: 15px;
-  line-height: 32px;
+  line-height: 30px;
   white-space: nowrap;
 }
 

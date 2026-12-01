@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import TabBar, { tabIds } from './components/TabBar.jsx'
 import { useRoute } from './lib/useRoute.js'
 import { useVisited } from './lib/useVisited.js'
@@ -14,7 +15,14 @@ function Screen({ active, className = '', children }) {
 
 export default function App() {
   const { tab, station } = useRoute(tabIds)
-  const [visited, toggle] = useVisited()
+  const { visited, unseen, toggle, markSeen } = useVisited()
+
+  // Les ajouts sont vus dès que la liste de la collection est affichée.
+  const isViewingCollection = !station && tab === 'collection'
+  const hasNews = unseen.length > 0 && !isViewingCollection
+  useEffect(() => {
+    if (isViewingCollection && unseen.length > 0) markSeen()
+  })
 
   return (
     <div className="app">
@@ -22,7 +30,7 @@ export default function App() {
         <Screen active={!station && tab === 'explorer'} className="explorer-screen">
           <Explorer visited={visited} />
         </Screen>
-        <Screen active={!station && tab === 'collection'}>
+        <Screen active={isViewingCollection}>
           <Collection visited={visited} />
         </Screen>
         {station && (
@@ -36,7 +44,7 @@ export default function App() {
           </Screen>
         )}
       </main>
-      <TabBar current={tab} visitedCount={visited.length} />
+      <TabBar current={tab} hasNews={hasNews} />
     </div>
   )
 }

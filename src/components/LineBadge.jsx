@@ -1,13 +1,14 @@
 import { lineById } from '../data/lines.js'
 
-export default function LineBadge({ id }) {
+// Sans couleur de ligne (`neutral`), la pastille reprend la couleur du texte.
+export default function LineBadge({ id, neutral = false }) {
   const { color, text } = lineById[id]
   return (
     <span
-      className="line-badge"
+      className={neutral ? 'line-badge is-neutral' : 'line-badge'}
       role="img"
       aria-label={`Ligne ${id}`}
-      style={{ background: color, color: text }}
+      style={neutral ? undefined : { background: color, color: text }}
     >
       {id.endsWith('bis') ? (
         <>

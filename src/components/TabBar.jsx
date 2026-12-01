@@ -15,23 +15,23 @@ const tabs = [
 
 export const tabIds = tabs.map((tab) => tab.id)
 
-export default function TabBar({ current, visitedCount }) {
+export default function TabBar({ current, hasNews }) {
   return (
     <nav className="tab-bar">
       {tabs.map(({ id, label, icon }) => {
-        const badge = id === 'collection' && visitedCount > 0
+        const badge = id === 'collection' && hasNews
         return (
           <a
             key={id}
             href={`#/${id}`}
             aria-current={id === current ? 'page' : undefined}
-            aria-label={badge ? `${label}, ${visitedCount}` : label}
+            aria-label={badge ? `${label}, nouvelle station` : label}
           >
             <span className="tab-icon">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 {icon}
               </svg>
-              {badge && <span className="tab-badge">{visitedCount}</span>}
+              {badge && <span className="tab-badge" />}
             </span>
             {label}
           </a>

@@ -28,7 +28,7 @@ export default function StationList({ stations, tab, visited }) {
               <span className="station-name">{station.name}</span>
               <span className="line-badges">
                 {station.lines.map((id) => (
-                  <LineBadge key={id} id={id} />
+                  <LineBadge key={id} id={id} neutral />
                 ))}
               </span>
             </span>

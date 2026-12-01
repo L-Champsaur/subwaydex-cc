@@ -2,8 +2,8 @@ import { lines } from '../data/lines.js'
 import { normalize } from './search.js'
 
 export const sorts = [
-  { id: 'line', label: 'Par ligne' },
   { id: 'alpha', label: 'Par ordre alphabétique' },
+  { id: 'line', label: 'Par ligne' },
 ]
 
 // Attend des stations déjà triées par ordre alphabétique, comme dans stations.js.

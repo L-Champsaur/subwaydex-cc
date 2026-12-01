@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { stationById } from '../data/stations.js'
 
-const KEY = 'subwaydex:visited'
+const VISITED_KEY = 'subwaydex:visited'
+// Stations ajoutées depuis le dernier passage dans l'onglet Collection.
+const UNSEEN_KEY = 'subwaydex:unseen'
 
-function load() {
+function load(key) {
   try {
-    const ids = JSON.parse(localStorage.getItem(KEY))
+    const ids = JSON.parse(localStorage.getItem(key))
     if (!Array.isArray(ids)) return []
     return [...new Set(ids)].filter((id) => Object.hasOwn(stationById, id))
   } catch {
@@ -13,29 +15,46 @@ function load() {
   }
 }
 
+function save(key, ids) {
+  try {
+    localStorage.setItem(key, JSON.stringify(ids))
+  } catch {
+    // Stockage indisponible : la collection vit le temps de la session.
+  }
+}
+
 export function useVisited() {
-  const [visited, setVisited] = useState(load)
+  const [visited, setVisited] = useState(() => load(VISITED_KEY))
+  const [unseen, setUnseen] = useState(() => load(UNSEEN_KEY))
 
   // Reste à jour si l'app est ouverte dans un autre onglet du navigateur.
   useEffect(() => {
-    const sync = (event) => {
-      if (event.key === KEY || event.key === null) setVisited(load())
+    const sync = ({ key }) => {
+      if (key === VISITED_KEY || key === null) setVisited(load(VISITED_KEY))
+      if (key === UNSEEN_KEY || key === null) setUnseen(load(UNSEEN_KEY))
     }
     window.addEventListener('storage', sync)
     return () => window.removeEventListener('storage', sync)
   }, [])
 
-  const toggle = (id) => {
-    const next = visited.includes(id)
-      ? visited.filter((other) => other !== id)
-      : [...visited, id]
-    setVisited(next)
-    try {
-      localStorage.setItem(KEY, JSON.stringify(next))
-    } catch {
-      // Stockage indisponible : la collection vit le temps de la session.
-    }
+  const update = (nextVisited, nextUnseen) => {
+    setVisited(nextVisited)
+    setUnseen(nextUnseen)
+    save(VISITED_KEY, nextVisited)
+    save(UNSEEN_KEY, nextUnseen)
   }
 
-  return [visited, toggle]
+  // Annuler une visite retire aussi son signalement, s'il n'a pas été vu.
+  const toggle = (id) => {
+    const without = (ids) => ids.filter((other) => other !== id)
+    if (visited.includes(id)) update(without(visited), without(unseen))
+    else update([...visited, id], [...without(unseen), id])
+  }
+
+  const markSeen = () => {
+    setUnseen([])
+    save(UNSEEN_KEY, [])
+  }
+
+  return { visited, unseen, toggle, markSeen }
 }

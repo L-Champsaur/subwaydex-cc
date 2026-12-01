@@ -9,7 +9,7 @@ import { filterStations } from '../lib/search.js'
 export default function Explorer({ visited }) {
   const [query, setQuery] = useState('')
   const [line, setLine] = useState(null)
-  const [sort, setSort] = useState('line')
+  const [sort, setSort] = useState('alpha')
   const groups = groupStations(filterStations(stations, { query, line }), { sort, line })
 
   return (

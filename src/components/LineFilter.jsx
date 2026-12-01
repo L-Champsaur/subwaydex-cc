@@ -25,15 +25,16 @@ export default function LineFilter({ line, onChange }) {
         role="group"
         aria-label="Filtrer par ligne"
       >
-        {lines.map(({ id, color, text }) => (
+        {lines.map(({ id, color }) => (
           <button
             key={id}
             type="button"
+            aria-label={`Ligne ${id}`}
             aria-pressed={id === line}
             onClick={() => onChange(id === line ? null : id)}
           >
-            <span className="pill" style={{ background: color, color: text }}>
-              Ligne {id}
+            <span className="pill" style={{ borderColor: color }}>
+              {id}
             </span>
           </button>
         ))}
