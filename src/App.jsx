@@ -19,8 +19,8 @@ export default function App() {
   return (
     <div className="app">
       <main className="screens">
-        <Screen active={!station && tab === 'explorer'}>
-          <Explorer />
+        <Screen active={!station && tab === 'explorer'} className="explorer-screen">
+          <Explorer visited={visited} />
         </Screen>
         <Screen active={!station && tab === 'collection'}>
           <Collection visited={visited} />

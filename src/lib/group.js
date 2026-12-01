@@ -1,0 +1,34 @@
+import { lines } from '../data/lines.js'
+import { normalize } from './search.js'
+
+export const sorts = [
+  { id: 'line', label: 'Par ligne' },
+  { id: 'alpha', label: 'Par ordre alphabétique' },
+]
+
+// Attend des stations déjà triées par ordre alphabétique, comme dans stations.js.
+// Par ligne, une station figure dans chacune de ses lignes ; si une ligne est
+// filtrée, seul le groupe de cette ligne est affiché.
+export function groupStations(stations, { sort, line }) {
+  if (sort === 'alpha') {
+    const groups = new Map()
+    for (const station of stations) {
+      const letter = normalize(station.name[0]).toUpperCase()
+      groups.set(letter, [...(groups.get(letter) ?? []), station])
+    }
+    return [...groups].map(([letter, members]) => ({
+      id: letter,
+      title: letter,
+      stations: members,
+    }))
+  }
+
+  return lines
+    .filter(({ id }) => line === null || id === line)
+    .map(({ id }) => ({
+      id,
+      title: `Ligne ${id}`,
+      stations: stations.filter((station) => station.lines.includes(id)),
+    }))
+    .filter((group) => group.stations.length > 0)
+}

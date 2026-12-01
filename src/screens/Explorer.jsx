@@ -1,17 +1,32 @@
 import { useState } from 'react'
+import LineFilter from '../components/LineFilter.jsx'
+import Menu from '../components/Menu.jsx'
 import StationList from '../components/StationList.jsx'
-import { lines } from '../data/lines.js'
 import { stations } from '../data/stations.js'
+import { groupStations, sorts } from '../lib/group.js'
 import { filterStations } from '../lib/search.js'
 
-export default function Explorer() {
+export default function Explorer({ visited }) {
   const [query, setQuery] = useState('')
   const [line, setLine] = useState(null)
-  const results = filterStations(stations, { query, line })
+  const [sort, setSort] = useState('line')
+  const groups = groupStations(filterStations(stations, { query, line }), { sort, line })
 
   return (
     <>
-      <h1>Explorer</h1>
+      <div className="screen-header">
+        <h1>Explorer</h1>
+        <Menu
+          label="Trier les stations"
+          icon={<path d="M4 7h9M4 12h7M4 17h5M17 6v12m0 0 3-3m-3 3-3-3" />}
+          items={sorts.map(({ id, label }) => ({
+            id,
+            label,
+            selected: id === sort,
+            onSelect: () => setSort(id),
+          }))}
+        />
+      </div>
 
       <label className="search">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -30,36 +45,15 @@ export default function Explorer() {
         />
       </label>
 
-      <div
-        className={line === null ? 'line-filter' : 'line-filter has-selection'}
-        role="group"
-        aria-label="Filtrer par ligne"
-      >
-        {lines.map(({ id, color, text }) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={id === line}
-            onClick={() => setLine(id === line ? null : id)}
-          >
-            <span className="pill" style={{ background: color, color: text }}>
-              Ligne {id}
-            </span>
-          </button>
-        ))}
-      </div>
+      <LineFilter line={line} onChange={setLine} />
 
-      {line !== null && (
-        <p className="filter-status">
-          Ligne {line}
-          <button type="button" className="text-button" onClick={() => setLine(null)}>
-            Toutes les lignes
-          </button>
-        </p>
-      )}
-
-      {results.length > 0 ? (
-        <StationList stations={results} tab="explorer" />
+      {groups.length > 0 ? (
+        groups.map((group) => (
+          <section key={`${sort}-${group.id}`} className="station-group">
+            <h2>{group.title}</h2>
+            <StationList stations={group.stations} tab="explorer" visited={visited} />
+          </section>
+        ))
       ) : (
         <p className="empty">Aucune station ne correspond.</p>
       )}

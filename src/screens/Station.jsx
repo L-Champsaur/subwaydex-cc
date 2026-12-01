@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import LineBadge from '../components/LineBadge.jsx'
+import Menu from '../components/Menu.jsx'
 import Stamp from '../components/Stamp.jsx'
 import { histories } from '../data/histories.js'
 
@@ -21,11 +22,20 @@ export default function Station({ station, tab, isVisited, onToggle }) {
   return (
     <>
       <div className="station-body">
-        <a className="back" href={`#/${tab}`} onClick={goBack} aria-label="Retour">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m15 5-7 7 7 7" />
-          </svg>
-        </a>
+        <div className="station-nav">
+          <a className="back" href={`#/${tab}`} onClick={goBack} aria-label="Retour">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 5-7 7 7 7" />
+            </svg>
+          </a>
+          {isVisited && (
+            <Menu
+              label="Plus d’options"
+              icon={<path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" />}
+              items={[{ id: 'undo', label: 'Annuler la visite', onSelect: handleToggle }]}
+            />
+          )}
+        </div>
         <h1 className="station-title">{station.name}</h1>
         {isVisited && <Stamp animated={justStamped} />}
 
@@ -44,15 +54,13 @@ export default function Station({ station, tab, isVisited, onToggle }) {
         </section>
       </div>
 
-      <div className="station-action">
-        <button
-          type="button"
-          className={isVisited ? 'secondary' : 'primary'}
-          onClick={handleToggle}
-        >
-          {isVisited ? 'Annuler' : 'Station visitée'}
-        </button>
-      </div>
+      {!isVisited && (
+        <div className="station-action">
+          <button type="button" className="primary" onClick={handleToggle}>
+            Station visitée
+          </button>
+        </div>
+      )}
     </>
   )
 }

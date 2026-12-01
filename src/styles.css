@@ -157,6 +157,56 @@ svg {
   color: var(--muted);
 }
 
+/* Menu */
+
+.menu {
+  position: relative;
+}
+
+.menu-trigger {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+}
+
+.menu-panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 2;
+  min-width: 200px;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: 0 4px 24px rgb(0 0 0 / 0.25);
+}
+
+.menu-panel button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.menu-panel svg {
+  width: 20px;
+  height: 20px;
+  color: var(--primary);
+}
+
+.screen-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-top: calc(var(--gutter) + env(safe-area-inset-top));
+}
+
 /* Barre d'onglets */
 
 .tab-bar {
@@ -263,17 +313,29 @@ svg {
   opacity: 1;
 }
 
+.explorer-screen {
+  padding-top: 0;
+}
+
+/* Reste en haut pendant le défilement : le filtre choisi est toujours accessible. */
 .line-filter {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 2px calc(-1 * var(--gutter)) 4px;
+  background: var(--bg);
+}
+
+.line-filter-row {
   display: flex;
   gap: 8px;
-  margin: 8px calc(-1 * var(--gutter));
   padding: 0 var(--gutter);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 
-.line-filter::-webkit-scrollbar {
+.line-filter-row::-webkit-scrollbar {
   display: none;
 }
 
@@ -287,7 +349,9 @@ svg {
 }
 
 .pill {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 4px;
   padding: 0 14px;
   border-radius: 999px;
   font-size: 15px;
@@ -295,19 +359,48 @@ svg {
   white-space: nowrap;
 }
 
-.line-filter.has-selection button[aria-pressed='false'] {
+.line-filter-row.has-selection button[aria-pressed='false'] {
   opacity: 0.35;
 }
 
-.filter-status {
+.line-filter .line-filter-clear {
+  position: absolute;
+  inset: 0 auto 0 0;
+  padding: 0 24px 0 var(--gutter);
+  background: linear-gradient(to right, var(--bg) calc(100% - 24px), transparent);
+}
+
+.line-filter-clear .pill {
+  padding: 0 14px 0 10px;
+  background: var(--highlight);
+  color: var(--accent);
+}
+
+.line-filter-clear svg {
+  width: 16px;
+  height: 16px;
+}
+
+.station-group h2 {
+  margin: 12px 0 8px;
+  font-size: 20px;
+  color: var(--muted);
+}
+
+.station-card {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
 }
 
-.text-button {
-  min-height: 44px;
-  color: var(--accent);
+.visit-mark {
+  color: var(--muted);
+}
+
+.visit-mark.is-visited {
+  color: var(--primary);
+  stroke-width: 2;
 }
 
 .station-list {
@@ -338,6 +431,11 @@ svg {
   padding: calc(8px + env(safe-area-inset-top)) var(--gutter) var(--gutter);
 }
 
+.station-nav {
+  display: flex;
+  justify-content: space-between;
+}
+
 .back {
   display: flex;
   align-items: center;
@@ -350,7 +448,7 @@ svg {
 .station-title {
   display: flex;
   align-items: center;
-  min-height: 76px;
+  min-height: 108px;
   padding-right: 116px;
 }
 
@@ -370,7 +468,7 @@ svg {
 
 .stamp {
   position: absolute;
-  top: calc(20px + env(safe-area-inset-top));
+  top: calc(52px + env(safe-area-inset-top));
   right: var(--gutter);
   display: grid;
   place-items: center;
@@ -424,14 +522,10 @@ svg {
   padding: 8px var(--gutter) var(--gutter);
 }
 
-.primary,
-.secondary {
+.primary {
   width: 100%;
   min-height: 48px;
   border-radius: var(--radius);
-}
-
-.primary {
   background: var(--button);
   color: var(--on-button);
 }
@@ -444,11 +538,6 @@ svg {
   .primary:hover {
     background: var(--button-hover);
   }
-}
-
-.secondary {
-  background: var(--card);
-  color: var(--text);
 }
 
 /* Collection */
