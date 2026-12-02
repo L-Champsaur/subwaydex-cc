@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import TabBar, { tabIds } from './components/TabBar.jsx'
 import { useRoute } from './lib/useRoute.js'
 import { useVisited } from './lib/useVisited.js'
@@ -9,14 +9,25 @@ import Station from './screens/Station.jsx'
 
 // Les écrans d'onglet restent montés et sont seulement masqués : recherche,
 // filtre et défilement sont conservés au retour d'une fiche.
-function Screen({ active, className = '', children }) {
-  const hidden = active ? '' : 'is-hidden'
-  return <section className={`screen ${className} ${hidden}`}>{children}</section>
+function Screen({ active, motion, className = '', children }) {
+  const state = active ? (motion ?? '') : 'is-hidden'
+  return <section className={`screen ${className} ${state}`}>{children}</section>
 }
 
 export default function App() {
   const { tab, station } = useRoute(tabIds)
   const { visited, unseen, toggle, markSeen } = useVisited()
+
+  // Au changement d'onglet, le nouvel écran arrive du côté où se trouve son onglet.
+  // Ouvrir ou fermer une fiche dans le même onglet ne déclenche pas cette animation.
+  const view = `${tab}/${station?.id ?? ''}`
+  const [last, setLast] = useState({ tab, view, motion: null })
+  if (last.view !== view) {
+    const step = tabIds.indexOf(tab) - tabIds.indexOf(last.tab)
+    const motion = step === 0 ? null : step > 0 ? 'enter-forward' : 'enter-back'
+    setLast({ tab, view, motion })
+  }
+  const { motion } = last
 
   // Les ajouts sont vus dès que la liste de la collection est affichée.
   const isViewingCollection = !station && tab === 'collection'
@@ -28,13 +39,13 @@ export default function App() {
   return (
     <div className="app">
       <main className="screens">
-        <Screen active={!station && tab === 'explorer'} className="browser-screen">
+        <Screen motion={motion} active={!station && tab === 'explorer'} className="browser-screen">
           <Explorer visited={visited} />
         </Screen>
-        <Screen active={isViewingCollection} className="browser-screen">
+        <Screen motion={motion} active={isViewingCollection} className="browser-screen">
           <Collection visited={visited} />
         </Screen>
-        <Screen active={!station && tab === 'progression'}>
+        <Screen motion={motion} active={!station && tab === 'progression'}>
           <Progression visited={visited} />
         </Screen>
         {station && (

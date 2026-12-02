@@ -1,5 +1,5 @@
 // Faits tirés des articles Wikipédia (fr) consacrés à chaque station.
-// Une station absente d'ici affiche un message « manquant » dans sa fiche.
+// Une station absente d'ici affiche un message « à venir » dans sa fiche.
 export const histories = {
   'abbesses':
     'La station ouvre le 30 janvier 1913 sur la ligne A de la société du Nord-Sud, devenue la ligne 12 en 1931. Son nom rappelle les dirigeantes de l’abbaye des Dames de Montmartre.',

@@ -6,10 +6,11 @@ import { bookIcon, calendarIcon, closeIcon, pinIcon, routeIcon } from '../compon
 import { histories } from '../data/histories.js'
 import { formatDate } from '../lib/date.js'
 
-function Label({ icon, children }) {
+// `edge` : bord gauche du dessin, trait compris, pour l'aligner pile sur le texte.
+function Label({ icon, edge, children }) {
   return (
     <h2 className="label">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
+      <svg viewBox={`${edge} 0 24 24`} aria-hidden="true">
         {icon}
       </svg>
       {children}
@@ -72,21 +73,23 @@ export default function Station({ station, tab, isVisited, onToggle }) {
 
         <section className="card station-facts">
           <div>
-            <Label icon={pinIcon}>{placeLabel(station.place)}</Label>
+            <Label icon={pinIcon} edge={4.25}>{placeLabel(station.place)}</Label>
             <p>{station.place}</p>
           </div>
           <div>
-            <Label icon={calendarIcon}>Date d’ouverture</Label>
+            <Label icon={calendarIcon} edge={3.25}>Date d’ouverture</Label>
             {station.opened ? (
               <p>{formatDate(station.opened)}</p>
             ) : (
-              <p className="missing">Manquante : date pas encore vérifiée.</p>
+              <p className="upcoming">À venir : date en cours de vérification.</p>
             )}
           </div>
         </section>
 
         <section className="card">
-          <Label icon={routeIcon}>{station.lines.length > 1 ? 'Lignes' : 'Ligne'}</Label>
+          <Label icon={routeIcon} edge={1.75}>
+            {station.lines.length > 1 ? 'Lignes' : 'Ligne'}
+          </Label>
           <div className="line-badges">
             {station.lines.map((id) => (
               <LineBadge key={id} id={id} />
@@ -95,12 +98,13 @@ export default function Station({ station, tab, isVisited, onToggle }) {
         </section>
 
         <section className="card">
-          <Label icon={bookIcon}>Histoire</Label>
+          <Label icon={bookIcon} edge={3.25}>Histoire</Label>
           {histories[station.id] ? (
             <p>{histories[station.id]}</p>
           ) : (
-            <p className="missing">
-              Texte manquant : l’histoire de cette station n’a pas encore été rédigée.
+            <p className="upcoming">
+              Histoire à venir ! Le texte de cette station arrivera dans une prochaine mise à
+              jour.
             </p>
           )}
         </section>
