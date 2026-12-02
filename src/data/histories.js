@@ -1,5 +1,6 @@
 // Faits tirés des articles Wikipédia (fr) consacrés à chaque station.
 // Une station absente d'ici affiche un message « à venir » dans sa fiche.
+// Faute de fait marquant, le texte décrit le quartier de la station.
 export const histories = {
   'abbesses':
     'La station ouvre le 30 janvier 1913 sur la ligne A de la société du Nord-Sud, devenue la ligne 12 en 1931. Son nom rappelle les dirigeantes de l’abbaye des Dames de Montmartre.',
@@ -581,4 +582,66 @@ export const histories = {
     'La station ouvre le 10 décembre 1933. Son nom rend hommage à l’écrivain et philosophe.',
   'wagram':
     'La station ouvre le 23 mai 1910. Son nom rappelle la bataille de Wagram. L’avenue est ouverte en 1853.',
+  'aime-cesaire':
+    'Elle est mise en service le même jour que Mairie d’Aubervilliers. Établie près du canal Saint-Denis, elle dessert un ancien quartier industriel en pleine transformation.',
+  'alesia':
+    'Son nom vient de la rue d’Alésia, qui rappelle la bataille de 52 av. J.-C. entre Jules César et Vercingétorix. La station se trouve sous la place Victor-et-Hélène-Basch, dominée par l’église Saint-Pierre de Montrouge.',
+  'aubervilliers-pantin-quatre-chemins':
+    'Elle ouvre avec le prolongement de la ligne 7 de Porte de la Villette à Fort d’Aubervilliers. Elle se trouve sous l’avenue Jean-Jaurès, à la limite d’Aubervilliers et de Pantin.',
+  'bagneux-lucie-aubrac':
+    'À son ouverture, elle devient le terminus sud de la ligne 4. Son nom rend hommage à Lucie Aubrac (1912-2007), professeure d’histoire et résistante.',
+  'bobigny-pablo-picasso':
+    'Terminus nord de la ligne 5, elle se trouve dans le centre-ville de Bobigny, à seulement huit mètres sous la chaussée. Les ateliers où sont entretenues les rames de la ligne 5 sont tout proches.',
+  'bobigny-pantin-raymond-queneau':
+    'Malgré son nom, elle dessert surtout Pantin et Romainville : le canal de l’Ourcq et les voies ferrées la séparent du reste de Bobigny.',
+  'carrefour-pleyel':
+    'Le prolongement depuis Porte de Saint-Ouen est décidé en 1940, mais les travaux sont interrompus en 1943, sous l’Occupation. Le gros œuvre n’est achevé qu’en 1948.',
+  'charenton-ecoles':
+    'Elle ouvre avec le prolongement de la ligne 8 au-delà de Porte de Charenton. La place voisine accueille l’école Aristide-Briand, la plus ancienne de la commune.',
+  'chateau-d-eau':
+    'Son nom vient de la rue du Château-d’Eau. Il rappelle une fontaine qui servait de château d’eau sur l’actuelle place de la République, de 1811 à 1867.',
+  'chatillon-montrouge':
+    'Elle est le terminus sud de la ligne 13. Depuis 2014, elle est aussi l’un des deux terminus du tramway T6.',
+  'chevilly-larue':
+    'Elle ouvre avec le prolongement de la ligne 14 vers l’aéroport d’Orly. Elle dessert un secteur marqué par le marché international de Rungis et le centre commercial Belle Épine.',
+  'eglise-de-pantin':
+    'Elle est le terminus de la ligne 5 jusqu’en 1985. Le 7 juin 1982, après un violent orage, l’eau envahit ce terminus et rend dix-huit trains inutilisables.',
+  'gabriel-peri':
+    'Elle s’appelle d’abord Gabriel Péri - Asnières - Gennevilliers. Elle est le terminus de la branche nord-ouest de la ligne 13 jusqu’en 2008.',
+  'hopital-bicetre':
+    'Elle ouvre avec le prolongement sud de la ligne 14 et dessert l’hôpital Bicêtre, qui lui donne son nom. L’œuvre d’art de la station est signée Eva Jospin.',
+  'l-hay-les-roses':
+    'Elle ouvre avec le prolongement sud de la ligne 14. Elle se trouve à l’est de la commune, près de Chevilly-Larue, dans un quartier d’habitat dense en cours de rénovation.',
+  'mairie-de-saint-ouen':
+    'Depuis l’arrivée de la ligne 14 le 14 décembre 2020, c’est la seule station hors de Paris desservie par deux lignes de métro. Le tunnel de la ligne 13 passe au-dessus de celui de la ligne 14.',
+  'maisons-alfort-les-juilliottes':
+    'Conçue à l’origine comme un terminus, c’est la dernière station souterraine de la ligne 8 en direction de Pointe du Lac. Le nom du quartier viendrait des jeunes femmes qui ramassaient des champignons en juillet dans les anciennes carrières.',
+  'malakoff-plateau-de-vanves':
+    'C’est la dernière station souterraine de la ligne 13 en direction de Châtillon - Montrouge. Elle longe les voies ferrées du TGV Atlantique.',
+  'montreuil-hopital':
+    'Elle s’étend sous les terrains de l’hôpital intercommunal André-Grégoire, à cheval sur Montreuil et Noisy-le-Sec.',
+  'pont-cardinet':
+    'C’est la dernière station mise en service dans Paris même. Elle se trouve sous le parc Martin-Luther-King, au cœur du quartier Clichy-Batignolles.',
+  'porte-d-ivry':
+    'Elle est le terminus sud de la ligne 7 jusqu’au 1er mai 1946, quand la ligne est prolongée jusqu’à Mairie d’Ivry.',
+  'porte-de-choisy':
+    'Elle ouvre sur la ligne 10, dont elle est brièvement le terminus, puis passe à la ligne 7 le 26 avril 1931.',
+  'porte-de-saint-cloud':
+    'Terminus ouest de la ligne 9 de 1923 à 1934, elle porte le sous-titre Parc des Princes, d’après le stade voisin.',
+  'porte-de-versailles':
+    'À son ouverture, elle est le terminus sud de la première ligne du Nord-Sud, devenue la ligne 12. Elle dessert le parc des expositions de la porte de Versailles.',
+  'porte-de-vincennes':
+    'Elle ouvre avec la ligne 1, dont elle est le premier terminus oriental. Ses quais d’arrivée et de départ se trouvaient alors dans deux tunnels distincts, reliés par une boucle.',
+  'porte-maillot':
+    'Elle est à l’origine le terminus ouest de la ligne 1. C’est aujourd’hui la station la plus à l’ouest de la ligne dans Paris, et ses sorties ouest desservent aussi Neuilly-sur-Seine.',
+  'raspail':
+    'Les quais des lignes 4 et 6 sont accolés sous le boulevard Raspail, au cœur du quartier du Montparnasse.',
+  'saint-denis-pleyel':
+    'Ses voies se trouvent à 27 mètres de profondeur. La gare doit aussi accueillir les lignes 15, 16 et 17 du Grand Paris Express.',
+  'saint-michel':
+    'Son ouverture est retardée par la difficile traversée de la Seine sous l’île de la Cité. La station a été construite en surface dans un caisson métallique, puis enfoncée dans le sol boueux.',
+  'simplon':
+    'Son nom vient de la rue du Simplon, d’après le col des Alpes suisses où Napoléon fit construire une route en 1807.',
+  'stalingrad':
+    'Entre Anvers et Colonel Fabien, la ligne 2 passe en viaduc. Elle enjambe ainsi les voies de la gare de l’Est et le bassin de la Villette, près de cette station.',
 }

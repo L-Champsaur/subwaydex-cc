@@ -721,14 +721,17 @@ svg {
   line-height: 1.5;
 }
 
-.station-body .line-badge {
-  width: 36px;
-  height: 36px;
-  font-size: 17px;
+/* Pastilles de ligne identiques dans la fiche et dans Progression. */
+.station-body .line-badge,
+.line-progress .line-badge {
+  width: 32px;
+  height: 32px;
+  font-size: 15px;
 }
 
-.station-body .line-badge small {
-  font-size: 11px;
+.station-body .line-badge small,
+.line-progress .line-badge small {
+  font-size: 10px;
 }
 
 .stamp-slot {
@@ -815,29 +818,73 @@ svg {
 
 /* Collection */
 
-.progress-card {
-  background: var(--green);
-  color: var(--on-green);
+.progress-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
-.progress-card .progress {
-  background: color-mix(in srgb, var(--on-green) 18%, transparent);
-}
-
-.progress-card .progress div {
-  background: var(--on-green);
-}
-
-.progress-summary {
+.progress-card,
+.title-card {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 6px;
+  text-align: center;
 }
 
-.progress-summary svg {
-  width: 32px;
-  height: 32px;
+.progress-card p {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+}
+
+.ring > * {
+  grid-area: 1 / 1;
+}
+
+.ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  stroke-width: 9;
+}
+
+.ring-track {
+  stroke: color-mix(in srgb, var(--muted) 18%, transparent);
+}
+
+.ring-fill {
+  stroke: var(--action);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 600ms ease;
+}
+
+.ring span {
+  font: 400 26px/1 var(--serif);
+}
+
+.medal {
+  width: 112px;
+  height: 112px;
+  /* Seuls les traits déclarés dans le dessin (tige, jambes de la rame) s'affichent. */
+  stroke: none;
+}
+
+.title-name {
+  font: 400 19px/1.15 var(--serif);
+}
+
+.title-next {
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .line-progress {
@@ -851,14 +898,9 @@ svg {
 
 .line-progress li {
   display: grid;
-  grid-template-columns: 28px 1fr 76px;
+  grid-template-columns: 32px 1fr 76px;
   align-items: center;
   gap: 12px;
-}
-
-.line-progress .line-badge {
-  width: 28px;
-  height: 28px;
 }
 
 .line-progress p {
@@ -870,10 +912,6 @@ svg {
   display: block;
   font-size: 12px;
   color: var(--muted);
-}
-
-.progress-percent {
-  font: 400 30px/1 var(--serif);
 }
 
 .progress {

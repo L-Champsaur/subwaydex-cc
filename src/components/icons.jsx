@@ -47,3 +47,21 @@ export const calendarIcon = (
 export const bookIcon = (
   <path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5ZM12 6.5v13" />
 )
+
+export const bulbIcon = (
+  <path d="M9.5 18.5h5M10.5 21h3M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3Z" />
+)
+
+// Rame vue de face, en aplats : même dessin que l'icône de l'onglet du navigateur
+// (public/favicon.svg). `window` est la couleur des vitres et des phares.
+export function BrandTrain({ color, window }) {
+  return (
+    <g>
+      <path fill={color} d="M6.5 10a5.5 5.5 0 0 1 11 0v5.5a2.5 2.5 0 0 1-2.5 2.5H9a2.5 2.5 0 0 1-2.5-2.5Z" />
+      <path fill={window} d="M8.6 11.6V10a2 2 0 0 1 2-2h2.8a2 2 0 0 1 2 2v1.6Z" />
+      <circle cx="9.3" cy="15.2" r="1.05" fill={window} />
+      <circle cx="14.7" cy="15.2" r="1.05" fill={window} />
+      <path d="m8.8 18-1.4 2.4M15.2 18l1.4 2.4" stroke={color} strokeWidth="1.5" fill="none" />
+    </g>
+  )
+}

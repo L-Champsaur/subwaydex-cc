@@ -2,15 +2,21 @@ import { useState } from 'react'
 import LineBadge from '../components/LineBadge.jsx'
 import Menu from '../components/Menu.jsx'
 import Stamp from '../components/Stamp.jsx'
-import { bookIcon, calendarIcon, closeIcon, pinIcon, routeIcon } from '../components/icons.jsx'
+import { bookIcon, bulbIcon, calendarIcon, closeIcon, pinIcon, routeIcon } from '../components/icons.jsx'
+import { anecdotes } from '../data/anecdotes.js'
 import { histories } from '../data/histories.js'
 import { formatDate } from '../lib/date.js'
 
-// `edge` : bord gauche du dessin, trait compris, pour l'aligner pile sur le texte.
-function Label({ icon, edge, children }) {
+// `box` : bords gauche et droit du dessin, trait compris. L'icône est recadrée
+// dessus pour que l'écart avec le texte soit le même quelle que soit sa forme.
+function Label({ icon, box: [left, right], children }) {
   return (
     <h2 className="label">
-      <svg viewBox={`${edge} 0 24 24`} aria-hidden="true">
+      <svg
+        viewBox={`${left} 0 ${right - left} 24`}
+        style={{ width: `${((right - left) / 24) * 16}px` }}
+        aria-hidden="true"
+      >
         {icon}
       </svg>
       {children}
@@ -58,7 +64,11 @@ export default function Station({ station, tab, isVisited, onToggle }) {
                   label: 'Annuler la visite',
                   icon: closeIcon,
                   danger: true,
-                  onSelect: handleToggle,
+                  // Retour à l'onglet Visitées, sans garder la fiche dans l'historique.
+                  onSelect: () => {
+                    onToggle()
+                    window.location.replace('#/collection')
+                  },
                 },
               ]}
             />
@@ -73,11 +83,11 @@ export default function Station({ station, tab, isVisited, onToggle }) {
 
         <section className="card station-facts">
           <div>
-            <Label icon={pinIcon} edge={4.25}>{placeLabel(station.place)}</Label>
+            <Label icon={pinIcon} box={[4.25, 19.75]}>{placeLabel(station.place)}</Label>
             <p>{station.place}</p>
           </div>
           <div>
-            <Label icon={calendarIcon} edge={3.25}>Date d’ouverture</Label>
+            <Label icon={calendarIcon} box={[3.25, 20.75]}>Date d’ouverture</Label>
             {station.opened ? (
               <p>{formatDate(station.opened)}</p>
             ) : (
@@ -87,7 +97,7 @@ export default function Station({ station, tab, isVisited, onToggle }) {
         </section>
 
         <section className="card">
-          <Label icon={routeIcon} edge={1.75}>
+          <Label icon={routeIcon} box={[1.75, 20.25]}>
             {station.lines.length > 1 ? 'Lignes' : 'Ligne'}
           </Label>
           <div className="line-badges">
@@ -98,7 +108,7 @@ export default function Station({ station, tab, isVisited, onToggle }) {
         </section>
 
         <section className="card">
-          <Label icon={bookIcon} edge={3.25}>Histoire</Label>
+          <Label icon={bookIcon} box={[3.25, 20.75]}>Histoire</Label>
           {histories[station.id] ? (
             <p>{histories[station.id]}</p>
           ) : (
@@ -108,6 +118,15 @@ export default function Station({ station, tab, isVisited, onToggle }) {
             </p>
           )}
         </section>
+
+        {anecdotes[station.id] && (
+          <section className="card">
+            <Label icon={bulbIcon} box={[5.25, 18.75]}>
+              Anecdote
+            </Label>
+            <p>{anecdotes[station.id]}</p>
+          </section>
+        )}
       </div>
 
       {!isVisited && (
