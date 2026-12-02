@@ -3,7 +3,7 @@ import Album from './Album.jsx'
 import Illustration from './Illustration.jsx'
 import { groupStations, sorts } from '../lib/group.js'
 import { filterStations } from '../lib/search.js'
-import { stationsByNumber } from '../lib/numbers.js'
+import { stations as allStations } from '../data/stations.js'
 import { alphaIcon, closeIcon, gridIcon, metroIcon, numberIcon, rowsIcon } from './icons.jsx'
 import LineFilter from './LineFilter.jsx'
 import Menu from './Menu.jsx'
@@ -44,17 +44,23 @@ export default function StationBrowser({
   const [query, setQuery] = useState('')
   const searchInput = useRef(null)
   const [line, setLine] = useState(null)
-  const [sort, setSort] = useState('alpha')
   const [view, setView] = useState(album ? 'album' : 'list')
   const isAlbum = album && view === 'album'
+  // Un tri par vue : le classeur suit par défaut l'ordre des numéros.
+  const [sortByView, setSortByView] = useState({ list: 'alpha', album: 'number' })
+  const sort = sortByView[view]
+  const setSort = (id) => setSortByView((current) => ({ ...current, [view]: id }))
 
   useEffect(() => {
     if (!active) setQuery('')
   }, [active])
   const isEmpty = stations.length === 0
-  const groups = groupStations(filterStations(stations, { query, line }), { sort, line })
-  const albumStations = isAlbum ? filterStations(stationsByNumber, { query, line }) : []
-  const hasResults = isAlbum ? albumStations.length > 0 : groups.length > 0
+  // Le classeur montre toutes les stations, emplacements vides compris.
+  const groups = groupStations(filterStations(isAlbum ? allStations : stations, { query, line }), {
+    sort,
+    line,
+  })
+  const hasResults = groups.length > 0
 
   return (
     <>
@@ -75,7 +81,7 @@ export default function StationBrowser({
             </svg>
           </button>
         )}
-        {!isEmpty && !isAlbum && (
+        {!isEmpty && (
           <Menu
             label="Trier les stations"
             icon={<path d="M4 7h9M4 12h7M4 17h5M17 6v12m0 0 3-3m-3 3-3-3" />}
@@ -131,28 +137,37 @@ export default function StationBrowser({
 
           <LineFilter line={line} onChange={setLine} />
 
-          {hasResults && isAlbum && line !== null && <h2 className="album-heading">Ligne {line}</h2>}
-          {hasResults && isAlbum ? (
-            <Album
-              stations={albumStations}
-              visited={visited}
-              tab={tab}
-              leavingId={leavingId}
-              onLeft={onLeft}
-            />
-          ) : hasResults ? (
+          {hasResults ? (
             groups.map((group) => (
-              <section key={`${sort}-${group.id}`} className="station-group">
-                <h2>{group.title}</h2>
-                <StationList
-                  stations={group.stations}
-                  tab={tab}
-                  visited={visited}
-                  showMark={showMark}
-                  onToggle={onToggle}
-                  leavingId={leavingId}
-                  onLeft={onLeft}
-                />
+              <section key={`${view}-${sort}-${group.id}`} className="station-group">
+                {group.caption ? (
+                  <h2>
+                    <span className="station-group-title">{group.title}</span>
+                    <span className="station-group-dot" aria-hidden="true">·</span>
+                    {group.caption}
+                  </h2>
+                ) : (
+                  <h2>{group.title}</h2>
+                )}
+                {isAlbum ? (
+                  <Album
+                    stations={group.stations}
+                    visited={visited}
+                    tab={tab}
+                    leavingId={leavingId}
+                    onLeft={onLeft}
+                  />
+                ) : (
+                  <StationList
+                    stations={group.stations}
+                    tab={tab}
+                    visited={visited}
+                    showMark={showMark}
+                    onToggle={onToggle}
+                    leavingId={leavingId}
+                    onLeft={onLeft}
+                  />
+                )}
               </section>
             ))
           ) : (

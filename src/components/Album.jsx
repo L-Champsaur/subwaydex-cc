@@ -1,7 +1,7 @@
 import { formatNumber } from '../lib/numbers.js'
 import LineBadge from './LineBadge.jsx'
 
-// Vue « classeur » : une case par station, dans l'ordre des numéros de collection.
+// Vue « classeur » : une case par station, dans l'ordre reçu.
 // Les stations visitées sont des cartes ; les autres, des emplacements vides.
 // `leavingId` : carte dont la visite vient d'être annulée ; elle s'efface en
 // fondu avant de redevenir un emplacement vide.

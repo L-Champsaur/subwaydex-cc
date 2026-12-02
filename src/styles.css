@@ -447,12 +447,8 @@ body.has-sheet .station-body {
   }
 }
 
-.album-heading {
-  margin: 12px 0 0;
-}
-
-.album-heading + .album {
-  margin-top: 8px;
+.station-group .album {
+  margin-top: 0;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -1248,6 +1244,16 @@ body.has-sheet .station-body {
 
 .station-group:first-of-type h2 {
   margin-top: 14px;
+}
+
+/* Tri par ligne : « Ligne 6 · Nation → Charles de Gaulle - Étoile », le numéro en avant. */
+.station-group-title {
+  font-weight: 650;
+  color: var(--text);
+}
+
+.station-group-dot {
+  margin: 0 6px;
 }
 
 .station-card {

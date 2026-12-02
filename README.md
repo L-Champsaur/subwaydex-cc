@@ -9,13 +9,15 @@ The interface is in French.
 ## Features
 
 - **Stations**: browse all 321 stations, with search (case- and
-  accent-insensitive), filters by line, and sorting by name, line or
-  collection number. Swipe a station card left to mark it as visited.
+  accent-insensitive), filters by line, and sorting by name, collection
+  number or line (stations in the order the trains serve them, terminus to
+  terminus, with branches and loops listed separately). Swipe a station card left to mark it as visited.
 - **Station page**: district, opening date, lines, history and anecdotes.
   The history is locked until you visit the station: press and hold the
   button to stamp it.
 - **Collection**: your visited stations, as a list or as a binder with
-  empty slots for the ones still missing.
+  empty slots for the ones still missing; both can be sorted by name, line
+  or collection number.
 - **Map**: a schematic map drawn by the app, with the Seine, the
   boulevard périphérique, districts, parks and streets. Lines start grey
   and take on their colour as you visit neighbouring stations.

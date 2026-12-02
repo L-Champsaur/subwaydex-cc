@@ -5,6 +5,7 @@ export default function Explorer({ visited, onToggle, active }) {
   return (
     <StationBrowser
       title="Stations"
+      subtitle={`${stations.length} stations`}
       tab="explorer"
       stations={stations}
       visited={visited}

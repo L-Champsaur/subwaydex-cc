@@ -1,4 +1,5 @@
 import { lines } from '../data/lines.js'
+import { lineSegments } from './lineOrder.js'
 import { collectionNumber } from './numbers.js'
 import { normalize } from './search.js'
 
@@ -9,8 +10,10 @@ export const sorts = [
 ]
 
 // Attend des stations déjà triées par ordre alphabétique, comme dans stations.js.
-// Par ligne, une station figure dans chacune de ses lignes ; si une ligne est
-// filtrée, seul le groupe de cette ligne est affiché.
+// Par ligne, une station figure dans chacune de ses lignes, dans l'ordre de passage
+// des rames d'un terminus à l'autre ; une branche ou une boucle forme un groupe à
+// part, avec sa légende (`caption`). Si une ligne est filtrée, seuls les groupes
+// de cette ligne sont affichés.
 export function groupStations(stations, { sort, line }) {
   // Par numéro : ordre d'ouverture, par tranches de 50 (#1 – #50, #51 – #100…).
   if (sort === 'number') {
@@ -40,12 +43,16 @@ export function groupStations(stations, { sort, line }) {
     }))
   }
 
+  const byId = new Map(stations.map((station) => [station.id, station]))
   return lines
     .filter(({ id }) => line === null || id === line)
-    .map(({ id }) => ({
-      id,
-      title: `Ligne ${id}`,
-      stations: stations.filter((station) => station.lines.includes(id)),
-    }))
+    .flatMap(({ id }) =>
+      lineSegments[id].map(({ caption, ids }, index) => ({
+        id: `${id}-${index}`,
+        title: `Ligne ${id}`,
+        caption,
+        stations: ids.map((stationId) => byId.get(stationId)).filter(Boolean),
+      })),
+    )
     .filter((group) => group.stations.length > 0)
 }
