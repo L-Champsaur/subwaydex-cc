@@ -4,7 +4,12 @@ import Medal from '../components/Medal.jsx'
 import About from '../components/About.jsx'
 import Sheet, { openSheet } from '../components/Sheet.jsx'
 import { titleInfoIcon } from '../components/icons.jsx'
-import { formatPercent, lineProgress, networkProgress } from '../lib/progress.js'
+import {
+  formatPercent,
+  formatRoundPercent,
+  lineProgress,
+  networkProgress,
+} from '../lib/progress.js'
 import { titleFor, titles } from '../lib/titles.js'
 
 function Ring({ percent }) {
@@ -109,7 +114,7 @@ export default function Progression({ visited }) {
             <div className="progress" aria-hidden="true">
               <div style={{ width: `${percent}%` }} />
             </div>
-            <p className="line-percent">{formatPercent(percent)}</p>
+            <p className="line-percent">{formatRoundPercent(percent)}</p>
           </li>
         ))}
       </ul>

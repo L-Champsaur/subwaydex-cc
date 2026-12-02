@@ -19,5 +19,8 @@ export const lineProgress = (visited) =>
   }))
 
 // Une décimale : une seule station visitée ne représente que 0,3 % du réseau.
+// Ligne par ligne : arrondi à l'entier le plus proche (4,5 → 5 ; 4,4 → 4).
+export const formatRoundPercent = (value) => `${Math.round(value)}\u00a0%`
+
 export const formatPercent = (value) =>
   `${value.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`

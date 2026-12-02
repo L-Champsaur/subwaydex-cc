@@ -478,14 +478,15 @@ body.has-sheet .station-body {
   /* Nom long : coupé après deux lignes, avec des points de suspension. */
   display: -webkit-box;
   flex: none;
-  /* Interligne assez haut pour que les accents de la ligne coupée restent cachés. */
-  max-height: 2.6em;
+  /* La 3e ligne n'est que masquée : l'interligne doit être assez haut pour que
+     ses accents (É…), qui montent au-dessus de leur ligne, restent cachés. */
+  max-height: 2.9em;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
   font-size: 13px;
-  line-height: 1.3;
+  line-height: 1.45;
 }
 
 .album .line-badges {
