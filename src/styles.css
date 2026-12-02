@@ -433,11 +433,15 @@ svg {
 }
 
 .album-name {
+  /* Nom long : coupé après deux lignes, avec des points de suspension. */
+  display: -webkit-box;
   flex: 1;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
   font-size: 13px;
   line-height: 1.2;
-  hyphens: auto;
-  overflow-wrap: anywhere;
 }
 
 .album .line-badges {
@@ -597,7 +601,7 @@ svg {
 
 .map-station.is-visited circle {
   r: calc(var(--k) * (var(--dot, 3) + 2) * 1px);
-  fill: var(--primary);
+  fill: var(--text); /* couleur neutre : ne se mélange pas à celle des lignes */
   stroke: var(--card);
   stroke-width: 2;
 }
@@ -616,6 +620,7 @@ svg {
   display: none;
   fill: var(--text);
   font-size: calc(var(--k) * 11px);
+  font-weight: 560;
   stroke: none;
   transform: translate(calc(var(--k) * 8px), calc(var(--k) * 3.5px));
   transform-box: fill-box;
@@ -670,7 +675,7 @@ svg {
   gap: 4px;
   min-height: 32px;
   font-size: 10px;
-  color: var(--muted);
+  color: color-mix(in srgb, var(--muted) 55%, transparent);
 }
 
 .map-credits svg {

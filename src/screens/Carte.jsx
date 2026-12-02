@@ -33,9 +33,9 @@ function boundsOf(xys) {
   return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) }
 }
 
-// Portions de ligne découvertes : sur chaque ligne, les groupes d'au moins
-// DISCOVERY stations visitées qui se suivent ; tous les liens entre elles se colorent.
-const DISCOVERY = 3
+// Portions de ligne découvertes : sur chaque ligne, dès que DISCOVERY stations
+// visitées se suivent, le tracé entre elles se colore.
+const DISCOVERY = 2
 
 function discoveredEdges(visited) {
   const seen = new Set(visited)
