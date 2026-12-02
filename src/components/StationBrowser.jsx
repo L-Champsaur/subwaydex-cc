@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import Illustration from './Illustration.jsx'
 import { groupStations, sorts } from '../lib/group.js'
 import { filterStations } from '../lib/search.js'
-import { alphaIcon, metroIcon } from './icons.jsx'
+import { alphaIcon, closeIcon, metroIcon } from './icons.jsx'
 import LineFilter from './LineFilter.jsx'
 import Menu from './Menu.jsx'
 import StationList from './StationList.jsx'
@@ -9,9 +10,21 @@ import StationList from './StationList.jsx'
 const sortIcons = { alpha: alphaIcon, line: metroIcon }
 
 // Titre, tri, recherche, filtre et liste groupée : commun aux deux onglets.
-// `empty` remplace la navigation s'il n'y a aucune station à parcourir.
+function EmptyState({ kind, title, children }) {
+  return (
+    <div className="empty-state">
+      <Illustration kind={kind} />
+      <p className="empty-title">{title}</p>
+      {children && <p className="empty-hint">{children}</p>}
+    </div>
+  )
+}
+
+// `empty` remplace la navigation s'il n'y a aucune station à parcourir :
+// { title, hint }.
 export default function StationBrowser({ title, tab, stations, visited, empty = null }) {
   const [query, setQuery] = useState('')
+  const searchInput = useRef(null)
   const [line, setLine] = useState(null)
   const [sort, setSort] = useState('alpha')
   const isEmpty = stations.length === 0
@@ -37,7 +50,9 @@ export default function StationBrowser({ title, tab, stations, visited, empty = 
       </div>
 
       {isEmpty ? (
-        <p className="empty">{empty}</p>
+        <EmptyState kind="no-visit" title={empty.title}>
+          {empty.hint}
+        </EmptyState>
       ) : (
         <>
           <label className="search">
@@ -45,6 +60,7 @@ export default function StationBrowser({ title, tab, stations, visited, empty = 
               <path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm4.8 11.3L20 20" />
             </svg>
             <input
+              ref={searchInput}
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -55,6 +71,21 @@ export default function StationBrowser({ title, tab, stations, visited, empty = 
               spellCheck="false"
               enterKeyHint="search"
             />
+            {query && (
+              <button
+                type="button"
+                className="search-clear"
+                aria-label="Effacer la recherche"
+                onClick={() => {
+                  setQuery('')
+                  searchInput.current.focus()
+                }}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  {closeIcon}
+                </svg>
+              </button>
+            )}
           </label>
 
           <LineFilter line={line} onChange={setLine} />
@@ -67,7 +98,7 @@ export default function StationBrowser({ title, tab, stations, visited, empty = 
               </section>
             ))
           ) : (
-            <p className="empty">Aucune station ne correspond.</p>
+            <EmptyState kind="not-found" title="Aucune station ne correspond" />
           )}
         </>
       )}

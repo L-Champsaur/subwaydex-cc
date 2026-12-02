@@ -7,6 +7,7 @@ export default function Progression({ visited }) {
   return (
     <>
       <h1>Progression</h1>
+      <h2>Réseau global</h2>
       <div className="card progress-card">
         <div className="progress-summary">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -22,6 +23,7 @@ export default function Progression({ visited }) {
         </div>
       </div>
 
+      <h2 className="section-title">Ligne par ligne</h2>
       <ul className="card line-progress">
         {lineProgress(visited).map(({ id, color, done, total, percent }) => (
           <li key={id}>
