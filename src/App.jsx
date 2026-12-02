@@ -40,6 +40,8 @@ export default function App() {
   const [toReveal, setToReveal] = useState([])
 
   const [toast, setToast] = useState(null)
+  // Retoucher l'onglet Carte : la carte se recentre (compteur lu par la carte).
+  const [recenter, setRecenter] = useState(0)
 
   // Depuis la carte : le nom de la bulle se transforme en titre de la fiche
   // (API View Transitions). Sans elle, la fiche monte simplement en fondu.
@@ -120,7 +122,12 @@ export default function App() {
           />
         </Screen>
         <Screen motion={motion} active={!station && tab === 'carte'} className="map-screen">
-          <Carte visited={visited} onOpen={openFromMap} />
+          <Carte
+            visited={visited}
+            onOpen={openFromMap}
+            active={!station && tab === 'carte'}
+            recenter={recenter}
+          />
         </Screen>
         <Screen motion={motion} active={!station && tab === 'progression'}>
           <Progression visited={visited} />
@@ -148,8 +155,12 @@ export default function App() {
         current={tab}
         hasNews={hasNews}
         onReselect={() => {
-          // Retoucher l'onglet actif depuis sa liste : retour en haut.
+          // Retoucher l'onglet actif depuis sa liste : retour en haut (ou recentrage).
           if (station) return
+          if (tab === 'carte') {
+            setRecenter((n) => n + 1)
+            return
+          }
           document
             .querySelector('.screen:not(.is-hidden)')
             ?.scrollTo({ top: 0, behavior: 'smooth' })

@@ -75,7 +75,7 @@ export const lockIcon = (
 export const helpIcon = (
   <>
     <circle cx="12" cy="12" r="9.5" />
-    <path d="M10.3 10.2a1.8 1.8 0 1 1 2.5 1.65c-.5.22-.8.6-.8 1.15v.2M12 15.4h.01" />
+    <path d="M9.8 9.7a2.2 2.2 0 1 1 3.1 2c-.6.27-.9.73-.9 1.4v.25M12 16.3h.01" />
   </>
 )
 

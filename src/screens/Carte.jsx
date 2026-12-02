@@ -8,7 +8,6 @@ import { closeIcon, infoIcon } from '../components/icons.jsx'
 import { lineById } from '../data/lines.js'
 import { mapData } from '../data/map.js'
 import { stations } from '../data/stations.js'
-import { formatNumber } from '../lib/numbers.js'
 import { project } from '../lib/projection.js'
 
 // Carte schématique dessinée par l'app : la vue est une transformation
@@ -62,7 +61,9 @@ function discoveredEdges(visited) {
 const parisView = () =>
   boundsOf(points.filter(({ station }) => station.place.startsWith('Paris')).map(({ xy }) => xy))
 
-export default function Carte({ visited, onOpen }) {
+// `active` : faux quand l'utilisateur est ailleurs (la bulle se ferme alors).
+// `recenter` : compteur ; chaque incrément recadre la carte.
+export default function Carte({ visited, onOpen, active, recenter }) {
   const box = useRef(null)
   const layer = useRef(null)
   const svg = useRef(null)
@@ -225,6 +226,17 @@ export default function Carte({ visited, onOpen }) {
     setSelected(stationAt(point.x, point.y))
   }
 
+  useEffect(() => {
+    if (!active) setSelected(null)
+  }, [active])
+
+  useEffect(() => {
+    if (!recenter || size.current.width === 0) return
+    setSelected(null)
+    const xys = line ? points.filter(({ station }) => station.lines.includes(line)).map(({ xy }) => xy) : null
+    animateTo(fit(xys ? boundsOf(xys) : parisView()))
+  }, [recenter])
+
   const chooseLine = (id) => {
     setLine(id)
     setSelected(null)
@@ -311,6 +323,7 @@ export default function Carte({ visited, onOpen }) {
 
       {selected && (
         <div className="map-bubble card" role="dialog" aria-label={selected.name}>
+          {/* Le fond de la bulle s'étire jusqu'à devenir la fiche (View Transitions). */}
           <button
             type="button"
             className="map-bubble-close"
@@ -328,7 +341,6 @@ export default function Carte({ visited, onOpen }) {
             </span>
           </p>
           <div className="map-bubble-lines">
-            <span className="map-bubble-number">{formatNumber(selected.id)}</span>
             <span>{selected.lines.length > 1 ? 'Lignes' : 'Ligne'}</span>
             <span className="line-badges">
               {selected.lines.map((id) => (

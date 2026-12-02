@@ -605,7 +605,7 @@ svg {
 }
 
 .map-station.is-visited circle {
-  r: calc(var(--k) * (var(--dot, 3) + 2) * 1px);
+  r: calc(var(--k) * (var(--dot, 3) + 0.6) * 1px);
   fill: var(--text); /* couleur neutre : ne se mélange pas à celle des lignes */
   stroke: var(--card);
   stroke-width: 2;
@@ -679,16 +679,17 @@ svg {
   align-items: center;
   gap: 4px;
   min-height: 28px;
-  font-size: 9px;
+  font-size: 8px;
   color: color-mix(in srgb, var(--muted) 40%, transparent);
 }
 
 .map-credits svg {
-  width: 14px;
-  height: 14px;
+  width: 11px;
+  height: 11px;
 }
 
 .map-bubble {
+  view-transition-name: station-sheet;
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
@@ -741,6 +742,29 @@ svg {
 
 .station-screen .station-heading h1 {
   view-transition-name: station-title;
+}
+
+.station-screen {
+  view-transition-name: station-sheet;
+}
+
+/* Carte masquée (fiche ouverte) : sa bulle ne doit pas porter les mêmes noms
+   de transition que la fiche. */
+.screen.is-hidden .map-bubble,
+.screen.is-hidden .map-bubble-name {
+  view-transition-name: none;
+}
+
+::view-transition-group(station-sheet) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(station-sheet),
+::view-transition-new(station-sheet) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
 }
 
 ::view-transition-old(root) {

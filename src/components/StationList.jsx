@@ -58,6 +58,9 @@ function VisitMark({ isVisited }) {
 // `compact` : card réduite au nom (station visitée, onglet Stations).
 function SwipeCard({ station, tab, isVisited, showMark, showNumber, compact, onToggle }) {
   const [shift, setShift] = useState(0)
+  // Distance réelle, à jour à chaque mouvement : l'état affiché peut avoir un temps
+  // de retard, et un relâchement rapide doit décider sur la position du doigt.
+  const distance = useRef(0)
   const gesture = useRef(null)
   const swiped = useRef(false)
   const card = useRef(null)
@@ -91,6 +94,7 @@ function SwipeCard({ station, tab, isVisited, showMark, showNumber, compact, onT
 
   const reset = () => {
     gesture.current = null
+    distance.current = 0
     setShift(0)
   }
 
@@ -128,13 +132,14 @@ function SwipeCard({ station, tab, isVisited, showMark, showNumber, compact, onT
           if (g.axis !== 'x') return
           swiped.current = true
           const next = follow(-dx)
-          if (next >= THRESHOLD && shift < THRESHOLD) haptic()
+          if (next >= THRESHOLD && distance.current < THRESHOLD) haptic()
+          distance.current = next
           setShift(next)
         }}
         onPointerUp={() => {
           // Le clic qui suit immédiatement le glissement est ignoré, pas les suivants.
           if (swiped.current) setTimeout(() => (swiped.current = false), 0)
-          if (gesture.current?.axis === 'x' && shift >= THRESHOLD) {
+          if (gesture.current?.axis === 'x' && distance.current >= THRESHOLD) {
             haptic()
             onToggle(station.id)
           }
