@@ -74,8 +74,8 @@ export const lockIcon = (
 
 export const helpIcon = (
   <>
-    <circle cx="12" cy="12" r="8.5" />
-    <path d="M9.6 9.6a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.6v.3M12 16.8h.01" />
+    <circle cx="12" cy="12" r="9.5" />
+    <path d="M10.3 10.2a1.8 1.8 0 1 1 2.5 1.65c-.5.22-.8.6-.8 1.15v.2M12 15.4h.01" />
   </>
 )
 
@@ -96,12 +96,13 @@ export const rowsIcon = (
 )
 
 // Cible avec une fléchette plantée au centre : un fût et un empennage en V.
+// Décalée pour que le centre de la cible tombe au centre de l'icône.
 export const targetIcon = (
-  <>
+  <g transform="translate(1.5 -1.5)">
     <circle cx="10.5" cy="13.5" r="7.5" fill="currentColor" fillOpacity="0.2" />
     <circle cx="10.5" cy="13.5" r="3.5" />
     <path d="m10.5 13.5 8-8M18.5 5.5V2.5M18.5 5.5h3M16.5 7.5V4.5M16.5 7.5h3" />
-  </>
+  </g>
 )
 
 // Flèche qui revient en arrière (annuler).

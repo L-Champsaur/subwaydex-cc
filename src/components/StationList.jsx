@@ -8,6 +8,9 @@ import LineBadge from './LineBadge.jsx'
 const outline = scallop({ center: 12, radius: 8.1, depth: 0.6, waves: 14 })
 const THRESHOLD = 64
 const STRETCH = 44
+const LABEL_WIDTH = 56
+// Le libellé suit le bord de la card : centré dans la zone découverte au seuil.
+const LABEL_GAP = (THRESHOLD - LABEL_WIDTH) / 2
 
 // Distance parcourue vers la gauche : la card suit le doigt jusqu'au seuil, puis
 // s'étire de moins en moins (jusqu'à STRETCH px de plus), comme un élastique.
@@ -78,8 +81,8 @@ function SwipeCard({ station, tab, isVisited, showMark, compact, onToggle }) {
         className={isVisited ? 'swipe-action is-undo' : 'swipe-action is-visit'}
         aria-hidden="true"
       >
-        {/* Libellé centré dans la zone découverte, entre la card et le bord. */}
-        <span className="swipe-label" style={{ width: `${shift}px` }}>
+        {/* Libellé accroché au bord de la card : il avance à la même vitesse qu'elle. */}
+        <span className="swipe-label" style={{ right: `${shift - LABEL_GAP - LABEL_WIDTH}px` }}>
           <svg viewBox="0 0 24 24">{isVisited ? undoIcon : checkIcon}</svg>
           <span>{isVisited ? 'Annuler' : 'Visitée'}</span>
         </span>

@@ -454,82 +454,6 @@ svg {
   font-size: 6px;
 }
 
-/* Halo en haut des onglets : un dégradé très léger qui ondule lentement. */
-.screen:not(.station-screen) {
-  isolation: isolate;
-}
-
-.screen:not(.station-screen)::before,
-.screen:not(.station-screen)::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: -1;
-  height: 180px;
-  background-repeat: no-repeat;
-  -webkit-mask-image: linear-gradient(black 35%, transparent);
-  mask-image: linear-gradient(black 35%, transparent);
-  pointer-events: none;
-}
-
-/* Deux nappes qui dérivent à des rythmes différents : le mouvement ne se répète
-   jamais tout à fait, comme une vague. */
-.screen:not(.station-screen)::before {
-  background-image: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--green) 34%, transparent),
-    transparent
-  );
-  background-size: 70% 170%;
-  animation: drift-a 17s ease-in-out infinite;
-}
-
-.screen:not(.station-screen)::after {
-  background-image: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--highlight) 55%, transparent),
-    transparent
-  );
-  background-size: 60% 150%;
-  animation: drift-b 23s ease-in-out infinite;
-}
-
-@keyframes drift-a {
-  0%,
-  100% {
-    background-position: -10% -60%;
-  }
-  30% {
-    background-position: 45% -40%;
-  }
-  60% {
-    background-position: 110% -70%;
-  }
-  80% {
-    background-position: 60% -50%;
-  }
-}
-
-@keyframes drift-b {
-  0%,
-  100% {
-    background-position: 110% -50%;
-  }
-  35% {
-    background-position: 30% -75%;
-  }
-  65% {
-    background-position: -10% -45%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .screen:not(.station-screen)::before,
-  .screen:not(.station-screen)::after {
-    animation: none;
-  }
-}
-
 /* Barre d'onglets */
 
 .tab-bar {
@@ -1290,8 +1214,11 @@ svg {
 }
 
 .swipe-label {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 56px;
   display: flex;
-  flex: none;
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -1308,8 +1235,8 @@ svg {
 }
 
 .swipe-action.is-visit {
-  background: color-mix(in srgb, var(--action) 30%, var(--bg));
-  color: var(--on-action);
+  background: color-mix(in srgb, var(--green) 60%, var(--bg));
+  color: var(--on-green);
 }
 
 .swipe-action.is-visit .swipe-label {
@@ -1422,8 +1349,9 @@ svg {
 }
 
 .title-help svg {
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.4;
 }
 
 .title-step {
