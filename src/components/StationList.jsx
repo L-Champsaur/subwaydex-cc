@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { haptic } from '../lib/haptics.js'
 import { scallop } from '../lib/scallop.js'
-import { checkIcon, closeIcon } from './icons.jsx'
+import { checkIcon, undoIcon } from './icons.jsx'
 import LineBadge from './LineBadge.jsx'
 
 // Même forme que le tampon de la fiche, à la taille du cercle en pointillé.
@@ -80,7 +80,7 @@ function SwipeCard({ station, tab, isVisited, showMark, compact, onToggle }) {
       >
         {/* Libellé centré dans la zone découverte, entre la card et le bord. */}
         <span className="swipe-label" style={{ width: `${shift}px` }}>
-          <svg viewBox="0 0 24 24">{isVisited ? closeIcon : checkIcon}</svg>
+          <svg viewBox="0 0 24 24">{isVisited ? undoIcon : checkIcon}</svg>
           <span>{isVisited ? 'Annuler' : 'Visitée'}</span>
         </span>
       </div>

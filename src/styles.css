@@ -367,7 +367,7 @@ svg {
 
 .album {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 6px;
   margin-top: 12px;
   list-style: none;
@@ -379,8 +379,8 @@ svg {
   flex-direction: column;
   gap: 4px;
   height: 100%;
-  min-height: 96px;
-  padding: 10px;
+  min-height: 84px;
+  padding: 8px;
   border-radius: var(--radius);
 }
 
@@ -405,6 +405,24 @@ svg {
   }
 }
 
+.album-heading {
+  margin: 12px 0 0;
+}
+
+.album-heading + .album {
+  margin-top: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .album-slot {
+    background: color-mix(in srgb, var(--muted) 2.5%, transparent);
+  }
+
+  .album .album-slot .album-number {
+    color: color-mix(in srgb, var(--muted) 22%, transparent);
+  }
+}
+
 .album-number {
   font-size: 11px;
   color: var(--muted);
@@ -416,16 +434,24 @@ svg {
 
 .album-name {
   flex: 1;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.2;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
 
+.album .line-badges {
+  gap: 3px;
+}
+
 .album .line-badge {
-  width: 20px;
-  height: 20px;
-  font-size: 11px;
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+}
+
+.album .line-badge small {
+  font-size: 6px;
 }
 
 /* Halo en haut des onglets : un dégradé très léger qui ondule lentement. */
@@ -433,33 +459,73 @@ svg {
   isolation: isolate;
 }
 
-.screen:not(.station-screen)::before {
+.screen:not(.station-screen)::before,
+.screen:not(.station-screen)::after {
   content: '';
   position: absolute;
   inset: 0 0 auto;
   z-index: -1;
   height: 180px;
-  background:
-    radial-gradient(60% 90% at 20% 0%, color-mix(in srgb, var(--green) 32%, transparent), transparent 70%),
-    radial-gradient(55% 80% at 85% 10%, color-mix(in srgb, var(--highlight) 45%, transparent), transparent 70%);
-  background-size: 160% 100%, 160% 100%;
+  background-repeat: no-repeat;
   -webkit-mask-image: linear-gradient(black 35%, transparent);
   mask-image: linear-gradient(black 35%, transparent);
-  animation: waves 14s ease-in-out infinite alternate;
   pointer-events: none;
 }
 
-@keyframes waves {
-  from {
-    background-position: 0% 0%, 100% 0%;
+/* Deux nappes qui dérivent à des rythmes différents : le mouvement ne se répète
+   jamais tout à fait, comme une vague. */
+.screen:not(.station-screen)::before {
+  background-image: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--green) 34%, transparent),
+    transparent
+  );
+  background-size: 70% 170%;
+  animation: drift-a 17s ease-in-out infinite;
+}
+
+.screen:not(.station-screen)::after {
+  background-image: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--highlight) 55%, transparent),
+    transparent
+  );
+  background-size: 60% 150%;
+  animation: drift-b 23s ease-in-out infinite;
+}
+
+@keyframes drift-a {
+  0%,
+  100% {
+    background-position: -10% -60%;
   }
-  to {
-    background-position: 100% 30%, 0% 20%;
+  30% {
+    background-position: 45% -40%;
+  }
+  60% {
+    background-position: 110% -70%;
+  }
+  80% {
+    background-position: 60% -50%;
+  }
+}
+
+@keyframes drift-b {
+  0%,
+  100% {
+    background-position: 110% -50%;
+  }
+  35% {
+    background-position: 30% -75%;
+  }
+  65% {
+    background-position: -10% -45%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .screen:not(.station-screen)::before {
+  .screen:not(.station-screen)::before,
+  .screen:not(.station-screen)::after {
     animation: none;
   }
 }
@@ -1080,8 +1146,8 @@ svg {
 
 .tutorial-callout {
   position: absolute;
-  right: 24px;
-  bottom: calc(100% - 8px);
+  right: 44px;
+  bottom: calc(100% - 6px);
   width: 240px;
   pointer-events: none;
 }
@@ -1243,7 +1309,17 @@ svg {
 
 .swipe-action.is-visit {
   background: color-mix(in srgb, var(--action) 30%, var(--bg));
-  color: color-mix(in srgb, var(--on-action) 80%, transparent);
+  color: var(--on-action);
+}
+
+.swipe-action.is-visit .swipe-label {
+  font-size: 13px;
+}
+
+.swipe-action.is-visit .swipe-label svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.6;
 }
 
 .swipe-action.is-undo {
@@ -1342,16 +1418,16 @@ svg {
   place-items: center;
   width: 44px;
   height: 44px;
-  color: color-mix(in srgb, var(--text) 82%, transparent);
+  color: color-mix(in srgb, var(--muted) 45%, transparent);
 }
 
 .title-help svg {
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
 }
 
 .title-step {
-  width: 64%;
+  width: calc(100% - 16px);
   height: 4px;
   margin-top: 6px;
   border-radius: 999px;

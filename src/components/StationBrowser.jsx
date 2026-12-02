@@ -131,6 +131,7 @@ export default function StationBrowser({
 
           <LineFilter line={line} onChange={setLine} />
 
+          {hasResults && isAlbum && line !== null && <h2 className="album-heading">Ligne {line}</h2>}
           {hasResults && isAlbum ? (
             <Album
               stations={albumStations}

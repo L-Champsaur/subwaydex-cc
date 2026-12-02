@@ -4,7 +4,7 @@ import { metroIcon, stampIcon, targetIcon } from './icons.jsx'
 const tabs = [
   { id: 'explorer', label: 'Stations', icon: metroIcon },
   { id: 'collection', label: 'Collection', icon: stampIcon },
-  { id: 'progression', label: 'Succès', icon: targetIcon },
+  { id: 'progression', label: 'Progrès', icon: targetIcon },
 ]
 
 export const tabIds = tabs.map((tab) => tab.id)

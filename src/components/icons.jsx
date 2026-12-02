@@ -95,11 +95,14 @@ export const rowsIcon = (
   <path d="M6 4.5h12a1.5 1.5 0 0 1 1.5 1.5v3A1.5 1.5 0 0 1 18 10.5H6A1.5 1.5 0 0 1 4.5 9V6A1.5 1.5 0 0 1 6 4.5ZM6 13.5h12a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18v-3A1.5 1.5 0 0 1 6 13.5Z" />
 )
 
-// Cible avec une fléchette plantée au centre.
+// Cible avec une fléchette plantée au centre : un fût et un empennage en V.
 export const targetIcon = (
   <>
     <circle cx="10.5" cy="13.5" r="7.5" fill="currentColor" fillOpacity="0.2" />
     <circle cx="10.5" cy="13.5" r="3.5" />
-    <path d="m10.5 13.5 7-7M17.5 6.5l.6-2.6 2.4-.4-.6 2.4 2.6.6-2.4.6-2.6-.6" />
+    <path d="m10.5 13.5 8-8M18.5 5.5V2.5M18.5 5.5h3M16.5 7.5V4.5M16.5 7.5h3" />
   </>
 )
+
+// Flèche qui revient en arrière (annuler).
+export const undoIcon = <path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
