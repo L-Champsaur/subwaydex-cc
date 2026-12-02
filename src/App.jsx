@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import TabBar, { tabIds } from './components/TabBar.jsx'
 import { checkIcon } from './components/icons.jsx'
 import { useRoute } from './lib/useRoute.js'
@@ -40,6 +40,30 @@ export default function App() {
   const [toReveal, setToReveal] = useState([])
 
   const [toast, setToast] = useState(null)
+
+  // Depuis la carte : le nom de la bulle se transforme en titre de la fiche
+  // (API View Transitions). Sans elle, la fiche monte simplement en fondu.
+  const openFromMap = (id) => {
+    // La transition attend que la fiche soit affichée (voir l'effet plus bas).
+    const go = () =>
+      new Promise((resolve) => {
+        transitionDone.current = resolve
+        setTimeout(resolve, 400) // sécurité : ne jamais bloquer l'affichage
+        window.location.hash = `#/carte/${id}`
+      })
+    if (document.startViewTransition) document.startViewTransition(go)
+    else {
+      fromMap.current = true
+      go()
+    }
+  }
+  const fromMap = useRef(false)
+  const transitionDone = useRef(null)
+  useLayoutEffect(() => {
+    if (!station || !transitionDone.current) return
+    transitionDone.current()
+    transitionDone.current = null
+  }, [station])
   const markVisited = (id) => toggle(id)
 
   const toggleFromStations = (id) => {
@@ -66,6 +90,8 @@ export default function App() {
     const step = tabIds.indexOf(tab) - tabIds.indexOf(last.tab)
     let motion = step === 0 ? null : step > 0 ? 'enter-forward' : 'enter-back'
     if (returning.current && !station) motion = 'enter-return'
+    if (fromMap.current && station) motion = 'enter-up'
+    fromMap.current = false
     returning.current = false
     setLast({ tab, view, motion })
   }
@@ -94,13 +120,13 @@ export default function App() {
           />
         </Screen>
         <Screen motion={motion} active={!station && tab === 'carte'} className="map-screen">
-          <Carte visited={visited} onOpen={(id) => (window.location.hash = `#/carte/${id}`)} />
+          <Carte visited={visited} onOpen={openFromMap} />
         </Screen>
         <Screen motion={motion} active={!station && tab === 'progression'}>
           <Progression visited={visited} />
         </Screen>
         {station && (
-          <Screen key={station.id} active className="station-screen">
+          <Screen key={station.id} active motion={motion} className="station-screen">
             <Station
               station={station}
               tab={tab}

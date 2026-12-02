@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import About from '../components/About.jsx'
 import LineBadge from '../components/LineBadge.jsx'
 import LineFilter from '../components/LineFilter.jsx'
+import { VisitIcon } from '../components/StationList.jsx'
 import { openSheet } from '../components/Sheet.jsx'
 import { closeIcon, infoIcon } from '../components/icons.jsx'
 import { lineById } from '../data/lines.js'
@@ -21,6 +22,10 @@ const INSETS = { top: 80, bottom: 100, side: 16 } // place prise par les command
 
 // Paliers de zoom (pixels par mètre) : noms des grandes correspondances, puis de toutes les stations.
 const zoomClass = (s) => (s >= 0.13 ? 'zoom-3' : s >= 0.065 ? 'zoom-2' : 'zoom-1')
+
+// Taille des points (px) selon le zoom : petits en vue d'ensemble pour laisser
+// voir les lignes, plus gros en zoomant pour bien les repérer.
+const dotSize = (s) => Math.min(7, Math.max(1.8, 3 + Math.log2(s / 0.05) * 1.6))
 
 function boundsOf(xys) {
   const xs = xys.map(([x]) => x)
@@ -67,6 +72,7 @@ export default function Carte({ visited, onOpen }) {
     view.current = { ...next, s }
     layer.current.setAttribute('transform', `translate(${next.tx} ${next.ty}) scale(${s})`)
     layer.current.style.setProperty('--k', 1 / s)
+    layer.current.style.setProperty('--dot', dotSize(s))
     svg.current.setAttribute('class', `map-svg ${zoomClass(s)}`)
   }
 
@@ -218,6 +224,7 @@ export default function Carte({ visited, onOpen }) {
       >
         <g ref={layer}>
           <path className="map-park" d={mapData.parks} />
+          <path className="map-street is-minor" d={mapData.minorStreets} />
           <path className="map-street" d={mapData.streets} />
           <path className="map-seine" d={mapData.seine} />
           {mapData.arrondissements.map(({ n, d }) => (
@@ -283,11 +290,9 @@ export default function Carte({ visited, onOpen }) {
             </svg>
           </button>
           <p className="map-bubble-title">
+            <VisitIcon isVisited={visited.includes(selected.id)} />
             <span className="map-bubble-name">{selected.name}</span>
             <span className="map-bubble-number">{formatNumber(selected.id)}</span>
-          </p>
-          <p className="map-bubble-meta">
-            {visited.includes(selected.id) ? 'Visitée' : 'Pas encore visitée'}
           </p>
           <div className="map-bubble-lines">
             <span>{selected.lines.length > 1 ? 'Lignes' : 'Ligne'}</span>

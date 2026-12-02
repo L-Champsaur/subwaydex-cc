@@ -56,6 +56,12 @@ const streets = await cached(
   'https://overpass-api.de/api/interpreter',
   overpass('[out:json][timeout:120];way["highway"~"^(trunk|primary)$"](48.815,2.25,48.905,2.42);out geom;'),
 )
+// Rues secondaires, affichées seulement en zoomant.
+const minorStreets = await cached(
+  'petites-rues.json',
+  'https://overpass-api.de/api/interpreter',
+  overpass('[out:json][timeout:180];way["highway"~"^(secondary|tertiary)$"](48.815,2.25,48.905,2.42);out geom;'),
+)
 const PARKS = [
   'Bois de Boulogne',
   'Bois de Vincennes',
@@ -176,6 +182,7 @@ const data = {
   bounds,
   parks: toPath(parkRings.map((ring) => ring.map(({ lat, lon }) => project(lat, lon))), 15, true),
   streets: fromOsm(streets, 12),
+  minorStreets: fromOsm(minorStreets, 15),
   parisBounds,
   seine: fromOsm(seine, 12),
   peripherique: fromOsm(ring, 10),

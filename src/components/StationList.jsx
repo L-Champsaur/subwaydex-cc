@@ -17,6 +17,27 @@ const follow = (distance) => {
   return THRESHOLD + STRETCH * (1 - Math.exp(-(d - THRESHOLD) / 70))
 }
 
+// Petite icône d'état : badge festonné vert (visitée) ou cercle en pointillé.
+export function VisitIcon({ isVisited, className = '' }) {
+  return (
+    <svg
+      className={`visit-icon ${isVisited ? 'is-visited' : ''} ${className}`}
+      viewBox="0 0 24 24"
+      role="img"
+      aria-label={isVisited ? 'Visitée' : 'Pas encore visitée'}
+    >
+      {isVisited ? (
+        <>
+          <polygon points={outline} />
+          <path d="m8.8 12.3 2.2 2.2 4.2-4.6" />
+        </>
+      ) : (
+        <circle cx="12" cy="12" r="8" strokeDasharray="2.2 2.827" />
+      )}
+    </svg>
+  )
+}
+
 // Indicateur des stations visitées ; rien pour les autres.
 function VisitMark({ isVisited }) {
   if (!isVisited) return null

@@ -102,13 +102,13 @@ export default function Progression({ visited }) {
       <h2 className="section-title">Ligne par ligne</h2>
       <ul className="card line-progress">
         {lineProgress(visited).map(({ id, color, done, total, percent }) => (
-          <li key={id}>
+          <li key={id} style={{ '--line': color }}>
             <LineBadge id={id} />
             <span className="line-count">
               {done}/{total}
             </span>
             <div className="progress" aria-hidden="true">
-              <div style={{ width: `${percent}%`, background: color }} />
+              <div style={{ width: `${percent}%` }} />
             </div>
             <p className="line-percent">{formatPercent(percent)}</p>
           </li>
