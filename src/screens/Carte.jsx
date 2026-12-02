@@ -323,10 +323,12 @@ export default function Carte({ visited, onOpen }) {
           </button>
           <p className="map-bubble-title">
             <VisitIcon isVisited={visited.includes(selected.id)} />
-            <span className="map-bubble-name">{selected.name}</span>
-            <span className="map-bubble-number">{formatNumber(selected.id)}</span>
+            <span className={selected.name.length > 20 ? 'map-bubble-name is-long' : 'map-bubble-name'}>
+              {selected.name}
+            </span>
           </p>
           <div className="map-bubble-lines">
+            <span className="map-bubble-number">{formatNumber(selected.id)}</span>
             <span>{selected.lines.length > 1 ? 'Lignes' : 'Ligne'}</span>
             <span className="line-badges">
               {selected.lines.map((id) => (

@@ -147,8 +147,27 @@ for (const { properties, geometry } of traces.features) {
   const lines = geometry.type === 'LineString' ? [geometry.coordinates] : geometry.coordinates
   for (const line of lines) (lineParts[id] ??= []).push(toPoints(line))
 }
+// Raccords : une grande correspondance est placée à la moyenne de ses quais, parfois
+// à plus de 100 m du tracé d'une de ses lignes. Plutôt que de déplacer la station
+// (commune à plusieurs lignes), on fait passer la ligne par elle : un court segment
+// relie le point du tracé le plus proche au point de la station.
+const CONNECT = 15 // mètres
+const connectors = {}
+for (const station of stations) {
+  const xy = project(station.lat, station.lng)
+  for (const id of station.lines) {
+    let best = null
+    let distance = Infinity
+    for (const part of lineParts[id] ?? [])
+      for (const point of part) {
+        const d = Math.hypot(point[0] - xy[0], point[1] - xy[1])
+        if (d < distance) [best, distance] = [point, d]
+      }
+    if (best && distance > CONNECT) (connectors[id] ??= []).push([best, xy])
+  }
+}
 const lines = Object.fromEntries(
-  Object.entries(lineParts).map(([id, parts]) => [id, toPath(parts, 6)]),
+  Object.entries(lineParts).map(([id, parts]) => [id, toPath([...parts, ...(connectors[id] ?? [])], 6)]),
 )
 
 const districtShapes = districts.features
@@ -224,7 +243,14 @@ const lineEdges = Object.fromEntries(
         straight++
         slice = [stationXY[a], stationXY[b]]
       }
-      return [a, b, toPath([slice], 6)]
+      // La portion part du point de la station et y arrive (voir les raccords plus bas).
+      const [first, last] = [slice[0], slice.at(-1)]
+      const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1])
+      const [start, end] =
+        near(first, stationXY[a]) + near(last, stationXY[b]) <= near(first, stationXY[b]) + near(last, stationXY[a])
+          ? [stationXY[a], stationXY[b]]
+          : [stationXY[b], stationXY[a]]
+      return [a, b, toPath([[start, ...slice, end]], 6)]
     }),
   ]),
 )

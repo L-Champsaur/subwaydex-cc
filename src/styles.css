@@ -435,17 +435,20 @@ svg {
 .album-name {
   /* Nom long : coupé après deux lignes, avec des points de suspension. */
   display: -webkit-box;
-  flex: 1;
+  flex: none;
+  /* Interligne assez haut pour que les accents de la ligne coupée restent cachés. */
+  max-height: 2.6em;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
   font-size: 13px;
-  line-height: 1.2;
+  line-height: 1.3;
 }
 
 .album .line-badges {
   gap: 3px;
+  margin-top: auto;
 }
 
 .album .line-badge {
@@ -470,12 +473,14 @@ svg {
   inset: 0;
   --seine: #CFE0E6;
   --park: color-mix(in srgb, var(--green) 28%, transparent);
+  --line-grey: color-mix(in srgb, var(--muted) 50%, transparent);
 }
 
 @media (prefers-color-scheme: dark) {
   .map {
     --seine: #23343A;
     --park: color-mix(in srgb, var(--green) 55%, transparent);
+    --line-grey: color-mix(in srgb, var(--muted) 34%, transparent);
   }
 }
 
@@ -577,7 +582,7 @@ svg {
 
 /* Ligne pas encore découverte : grise. */
 .map-line {
-  stroke: color-mix(in srgb, var(--muted) 62%, transparent);
+  stroke: var(--line-grey);
   stroke-width: 2.8;
 }
 
@@ -618,7 +623,7 @@ svg {
 
 .map-station text {
   display: none;
-  fill: var(--text);
+  fill: color-mix(in srgb, var(--text) 68%, transparent);
   font-size: calc(var(--k) * 11px);
   font-weight: 560;
   stroke: none;
@@ -673,9 +678,9 @@ svg {
   display: flex;
   align-items: center;
   gap: 4px;
-  min-height: 32px;
-  font-size: 10px;
-  color: color-mix(in srgb, var(--muted) 55%, transparent);
+  min-height: 28px;
+  font-size: 9px;
+  color: color-mix(in srgb, var(--muted) 40%, transparent);
 }
 
 .map-credits svg {
@@ -710,7 +715,11 @@ svg {
 }
 
 .map-bubble-name {
+  min-width: 0;
+  overflow: hidden;
   font: 400 24px/1.15 var(--serif);
+  white-space: nowrap;
+  text-overflow: ellipsis;
   view-transition-name: station-title;
 }
 
@@ -773,8 +782,13 @@ svg {
   }
 }
 
+.map-bubble-name.is-long {
+  font-size: 20px;
+}
+
 .map-bubble-number {
   flex: none;
+  margin-right: 4px;
   font-size: 13px;
   color: var(--muted);
 }
