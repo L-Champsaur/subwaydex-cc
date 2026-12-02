@@ -1258,11 +1258,16 @@ body.has-sheet .station-body {
   padding: 10px 14px;
 }
 
-.station-card-number {
+.station-card-number,
+.station-card-dot {
   align-self: center;
-  margin-right: 4px;
   font-size: 12px;
-  color: var(--muted);
+  /* Information secondaire : en retrait. */
+  color: color-mix(in srgb, var(--muted) 60%, transparent);
+}
+
+.station-card-dot {
+  margin: 0 2px;
 }
 
 .station-card.is-compact {
@@ -1869,7 +1874,7 @@ body.has-sheet .station-body {
 }
 
 .title-card .medal {
-  margin: -6px 0 -10px;
+  margin: -6px 0 -16px;
 }
 
 .title-help {
@@ -1890,13 +1895,13 @@ body.has-sheet .station-body {
 }
 
 .title-help .info-i {
-  stroke-width: 2.2;
+  stroke-width: 1.7;
 }
 
 .title-step {
   width: calc(100% - 16px);
   height: 4px;
-  margin-top: 6px;
+  margin-top: 12px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--muted) 18%, transparent);
   overflow: hidden;
@@ -1997,7 +2002,7 @@ body.has-sheet .station-body {
 
 .line-progress li {
   display: grid;
-  grid-template-columns: 32px 34px 1fr 50px;
+  grid-template-columns: 32px 34px 1fr 38px;
   align-items: center;
   gap: 8px;
 }

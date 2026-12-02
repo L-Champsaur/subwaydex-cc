@@ -159,6 +159,7 @@ function SwipeCard({ station, tab, isVisited, showMark, compact, onToggle }) {
           {!compact && (
             <span className="line-badges">
               <span className="station-card-number">{formatNumber(station.id)}</span>
+              <span className="station-card-dot" aria-hidden="true">·</span>
               {station.lines.map((id) => (
                 <LineBadge key={id} id={id} />
               ))}
