@@ -1,0 +1,83 @@
+# Subwaydex
+
+A mobile-first web app to collect the 321 stations of the Paris Métro.
+Mark the stations you pass through, unlock their history, watch the map
+fill in line by line, and earn explorer titles along the way.
+
+The interface is in French.
+
+## Features
+
+- **Stations**: browse all 321 stations, with search (case- and
+  accent-insensitive), filters by line, and sorting by name, line or
+  collection number. Swipe a station card left to mark it as visited.
+- **Station page**: district, opening date, lines, history and anecdotes.
+  The history is locked until you visit the station: press and hold the
+  button to stamp it.
+- **Collection**: your visited stations, as a list or as a binder with
+  empty slots for the ones still missing.
+- **Map**: a schematic map drawn by the app, with the Seine, the
+  boulevard périphérique, districts, parks and streets. Lines start grey
+  and take on their colour as you visit neighbouring stations.
+- **Progress**: overall and per-line progress, plus 11 explorer titles
+  with medals from bronze to diamond.
+- **Light and dark mode**, following the phone's setting.
+- **Installable and offline**: add it to your home screen and it keeps
+  working without a network, which is handy underground.
+
+Everything stays on the device: visits are stored in `localStorage`, and
+there is no backend, account or tracking.
+
+## Getting started
+
+Requires Node.js 20 or later.
+
+```bash
+npm install
+npm run dev       # development server
+npm run build     # production build in dist/
+npm run preview   # serve the production build
+```
+
+The service worker (offline mode) is only registered in the production
+build.
+
+## Project structure
+
+```
+src/
+  screens/      one file per screen (Explorer, Collection, Carte, Progression, Station)
+  components/   shared UI: station list, bottom sheets, medal, stamp, icons…
+  lib/          search, grouping, collection numbers, progress, titles, projection
+  data/         stations, lines, histories, anecdotes, map shapes
+scripts/
+  build-map.mjs         downloads and simplifies the map data into src/data/map.js
+  line-adjacency.json   neighbouring stations on each line
+public/         favicon, app icons, web manifest, service worker
+```
+
+To rebuild the map data (requires network access):
+
+```bash
+node scripts/build-map.mjs
+```
+
+Downloads are cached in `scripts/.map-cache/`, which is git-ignored.
+
+## Data sources and licences
+
+| Data | Source | Licence |
+|---|---|---|
+| Stations, coordinates, line tracks and colours | Île-de-France Mobilités | ODbL |
+| District boundaries | Ville de Paris | ODbL |
+| Seine, boulevard périphérique, streets, parks | © OpenStreetMap contributors | ODbL |
+| Opening dates, histories, anecdotes | Written from French Wikipedia articles | CC BY-SA |
+| Instrument Sans and Instrument Serif fonts | Fontsource | SIL Open Font License |
+
+`src/data/map.js` is a database derived from ODbL sources and is
+distributed under the [ODbL](https://opendatacommons.org/licenses/odbl/).
+The app credits every source on its "À propos" screen.
+
+## Licence
+
+No licence has been chosen for the code yet.
