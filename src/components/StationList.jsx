@@ -6,15 +6,15 @@ import LineBadge from './LineBadge.jsx'
 
 // Même forme que le tampon de la fiche, à la taille du cercle en pointillé.
 const outline = scallop({ center: 12, radius: 8.1, depth: 0.6, waves: 14 })
-const THRESHOLD = 60
-const MAX_SHIFT = 96
+const THRESHOLD = 48
+const MAX_SHIFT = 76
 
-// Glissement vers la gauche : la card suit le doigt, freine après le seuil et
-// s'arrête net à MAX_SHIFT. Renvoie une distance positive.
-const follow = (dx) => {
-  const distance = Math.max(0, -dx)
-  if (distance <= THRESHOLD) return distance
-  return Math.min(MAX_SHIFT, THRESHOLD + (distance - THRESHOLD) * 0.5)
+// Distance parcourue dans le sens du geste : la card suit le doigt, freine après
+// le seuil et s'arrête net à MAX_SHIFT.
+const follow = (distance) => {
+  const d = Math.max(0, distance)
+  if (d <= THRESHOLD) return d
+  return Math.min(MAX_SHIFT, THRESHOLD + (d - THRESHOLD) * 0.5)
 }
 
 // Indicateur des stations visitées ; rien pour les autres.
@@ -31,25 +31,32 @@ function VisitMark({ isVisited }) {
   )
 }
 
-// Card glissable vers la gauche : relâchée au-delà du seuil, elle marque la
-// station comme visitée, ou annule la visite si elle l'était déjà.
+// Card glissable : vers la gauche pour visiter, vers la droite pour annuler.
+// Relâchée au-delà du seuil, elle change d'état ; sinon elle revient en rebondissant.
 // `compact` : card réduite au nom (station visitée, onglet Stations).
 function SwipeCard({ station, tab, isVisited, showMark, compact, onToggle }) {
   const [shift, setShift] = useState(0)
   const gesture = useRef(null)
   const swiped = useRef(false)
   const card = useRef(null)
+  const height = useRef(0)
   const wasVisited = useRef(isVisited)
+  const direction = isVisited ? 1 : -1
 
-  // Changement d'état (visite ou annulation) : petite animation de la card.
+  // Changement d'état : la hauteur passe en douceur de l'ancienne à la nouvelle.
   useLayoutEffect(() => {
+    const element = card.current
+    const previous = height.current
+    height.current = element.offsetHeight
     if (wasVisited.current === isVisited) return
     wasVisited.current = isVisited
-    const element = card.current
-    element.classList.remove('is-now-visited', 'is-now-unvisited')
-    void element.offsetWidth // relance l'animation si elle était déjà en cours
-    element.classList.add(isVisited ? 'is-now-visited' : 'is-now-unvisited')
-  }, [isVisited])
+    if (previous && previous !== height.current) {
+      element.animate([{ height: `${previous}px` }, { height: `${height.current}px` }], {
+        duration: 320,
+        easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      })
+    }
+  }, [isVisited, compact])
 
   const reset = () => {
     gesture.current = null
@@ -69,18 +76,13 @@ function SwipeCard({ station, tab, isVisited, showMark, compact, onToggle }) {
         aria-hidden="true"
       >
         <svg viewBox="0 0 24 24">{isVisited ? closeIcon : checkIcon}</svg>
-        <span>{isVisited ? 'Annuler la visite' : 'Visitée'}</span>
+        <span>{isVisited ? 'Annuler' : 'Visitée'}</span>
       </div>
       <a
         ref={card}
         href={`#/${tab}/${station.id}`}
-        onAnimationEnd={(event) => {
-          if (event.animationName.startsWith('state-')) {
-            event.currentTarget.classList.remove('is-now-visited', 'is-now-unvisited')
-          }
-        }}
         className={compact ? 'card station-card is-compact' : 'card station-card'}
-        style={{ transform: shift ? `translateX(${-shift}px)` : undefined }}
+        style={{ transform: shift ? `translateX(${shift * direction}px)` : undefined }}
         onPointerDown={(event) => {
           if (event.pointerType === 'mouse' && event.button !== 0) return
           gesture.current = { x: event.clientX, y: event.clientY, axis: null }
@@ -97,7 +99,7 @@ function SwipeCard({ station, tab, isVisited, showMark, compact, onToggle }) {
           }
           if (g.axis !== 'x') return
           swiped.current = true
-          const next = follow(dx)
+          const next = follow(dx * direction)
           if (next >= THRESHOLD && shift < THRESHOLD) haptic()
           setShift(next)
         }}

@@ -85,3 +85,17 @@ export const chartIcon = (
     <path d="M4 17.5 9 12l4 3.5 7-8M15 7.5h5v5" />
   </>
 )
+
+export const gridIcon = (
+  <path d="M5 5h5v5H5ZM14 5h5v5h-5ZM5 14h5v5H5ZM14 14h5v5h-5Z" />
+)
+
+export const listIcon = <path d="M5 7h14M5 12h14M5 17h14" />
+
+export const targetIcon = (
+  <>
+    <circle cx="11" cy="13" r="7.5" fill="currentColor" fillOpacity="0.2" />
+    <circle cx="11" cy="13" r="4" />
+    <path d="M11 13 19 5M16 5h3v3" />
+  </>
+)

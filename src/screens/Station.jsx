@@ -14,7 +14,9 @@ import {
 } from '../components/icons.jsx'
 import { anecdotes } from '../data/anecdotes.js'
 import { histories } from '../data/histories.js'
+import { stations } from '../data/stations.js'
 import { formatDate } from '../lib/date.js'
+import { formatNumber } from '../lib/numbers.js'
 
 // `box` : bords gauche et droit du dessin, trait compris. L'icône est recadrée
 // dessus pour que l'écart avec le texte soit le même quelle que soit sa forme.
@@ -39,10 +41,10 @@ function placeLabel(place) {
   return place.includes(' et ') ? `${base}s` : base
 }
 
-// Tutoriel de la première visite : voile sombre et flèche vers le bouton.
-function Tutorial({ pressing, onDismiss }) {
+// Bulle du tutoriel, au-dessus du bouton de validation.
+function TutorialCallout({ pressing }) {
   return (
-    <div className="tutorial" onClick={onDismiss}>
+    <div className="tutorial-callout">
       <p role="status">
         {pressing ? 'Restez appuyé…' : 'Maintenez le bouton appuyé pour visiter la station'}
       </p>
@@ -71,6 +73,7 @@ export default function Station({
   const [revealing, setRevealing] = useState(reveal)
   const [pressing, setPressing] = useState(false)
   const [tutorialClosed, setTutorialClosed] = useState(false)
+  const showTutorial = !isVisited && tutorial && !tutorialClosed
 
   useEffect(() => {
     if (reveal) onRevealed()
@@ -125,6 +128,13 @@ export default function Station({
         </div>
 
         <section className="card station-facts">
+          <div>
+            <h2 className="label">N°</h2>
+            <p className="station-number">
+              {formatNumber(station.id).slice(3)}
+              <span> / {stations.length}</span>
+            </p>
+          </div>
           <div>
             <Label icon={pinIcon} box={[4.25, 19.75]}>{placeLabel(station.place)}</Label>
             <p>{station.place}</p>
@@ -187,13 +197,16 @@ export default function Station({
             </div>
           </section>
         )}
+        {/* Dans le flux : flottant sur grand écran, sous le contenu sur petit écran. */}
+        {!isVisited && (
+          <HoldButton label="Station visitée" onComplete={handleVisit} onPressChange={setPressing}>
+            {showTutorial && <TutorialCallout pressing={pressing} />}
+          </HoldButton>
+        )}
       </div>
 
-      {!isVisited && tutorial && !tutorialClosed && (
-        <Tutorial pressing={pressing} onDismiss={() => setTutorialClosed(true)} />
-      )}
-      {!isVisited && (
-        <HoldButton label="Station visitée" onComplete={handleVisit} onPressChange={setPressing} />
+      {showTutorial && (
+        <div className="tutorial" onClick={() => setTutorialClosed(true)} aria-hidden="true" />
       )}
     </>
   )

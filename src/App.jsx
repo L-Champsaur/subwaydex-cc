@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import TabBar, { tabIds } from './components/TabBar.jsx'
+import { checkIcon } from './components/icons.jsx'
 import { useRoute } from './lib/useRoute.js'
 import { useVisited } from './lib/useVisited.js'
 import Collection from './screens/Collection.jsx'
@@ -14,6 +15,9 @@ function Toast({ toast, onDone }) {
   if (!toast) return null
   return (
     <p key={toast.id} className="toast" role="status" onAnimationEnd={onDone}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        {checkIcon}
+      </svg>
       {toast.text}
     </p>
   )
@@ -77,7 +81,7 @@ export default function App() {
     <div className="app">
       <main className="screens">
         <Screen motion={motion} active={!station && tab === 'explorer'} className="browser-screen">
-          <Explorer visited={visited} onToggle={toggleFromStations} />
+          <Explorer visited={visited} onToggle={toggleFromStations} active={tab === 'explorer'} />
         </Screen>
         <Screen motion={motion} active={isViewingCollection} className="browser-screen">
           <Collection
@@ -85,6 +89,7 @@ export default function App() {
             leaving={leaving}
             onLeft={() => setLeaving(null)}
             onToggle={unvisitWithExit}
+            active={tab === 'collection'}
           />
         </Screen>
         <Screen motion={motion} active={!station && tab === 'progression'}>
@@ -109,7 +114,17 @@ export default function App() {
         )}
       </main>
       <Toast toast={toast} onDone={() => setToast(null)} />
-      <TabBar current={tab} hasNews={hasNews} />
+      <TabBar
+        current={tab}
+        hasNews={hasNews}
+        onReselect={() => {
+          // Retoucher l'onglet actif depuis sa liste : retour en haut.
+          if (station) return
+          document
+            .querySelector('.screen:not(.is-hidden)')
+            ?.scrollTo({ top: 0, behavior: 'smooth' })
+        }}
+      />
     </div>
   )
 }

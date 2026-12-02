@@ -6,8 +6,9 @@ const DURATION = 500
 
 // Bouton rond à maintenir : il se remplit de vert, puis valide quand il est plein.
 // Relâché avant, il se vide et rien ne se passe. `onPressChange(true|false)`
-// signale le début et la fin de l'appui (pour le tutoriel).
-export default function HoldButton({ label, onComplete, onPressChange }) {
+// signale le début et la fin de l'appui. `children` : bulle placée au-dessus du
+// bouton (tutoriel), qui le suit quelle que soit sa position.
+export default function HoldButton({ label, onComplete, onPressChange, children }) {
   const button = useRef(null)
   const frame = useRef(0)
   const start = useRef(null)
@@ -49,6 +50,7 @@ export default function HoldButton({ label, onComplete, onPressChange }) {
 
   return (
     <div className="hold">
+      {children}
       <button
         ref={button}
         type="button"

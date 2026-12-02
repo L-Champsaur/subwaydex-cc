@@ -57,10 +57,10 @@ export default function Progression({ visited }) {
   const step = next ? (network.done - current.from) / (next.from - current.from) : 1
   return (
     <>
-      <h1>Progrès</h1>
+      <h1>Succès</h1>
       <div className="progress-cards">
         <div>
-          <h2>Réseau global</h2>
+          <h2>Progrès global</h2>
           <div className="card progress-card">
             <Ring percent={network.percent} />
             <p>du réseau exploré</p>

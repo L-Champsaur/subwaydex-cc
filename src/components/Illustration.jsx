@@ -1,16 +1,14 @@
-// Illustrations des écrans vides, chacune d'un seul tenant.
+// Illustrations des écrans vides, chacune d'un seul tenant et en gris discret.
 
-// Aucun résultat : un panneau de station sur deux poteaux, un « ? » à la place
-// du nom.
+// Aucun résultat : une entrée de tunnel, les rails qui s'y enfoncent et un « ? »
+// dans l'obscurité.
 function NotFound() {
   return (
     <>
-      <path d="M38 62v38M82 62v38M24 100h72" />
-      <rect className="ill-fill" x="20" y="22" width="80" height="42" rx="10" />
-      <path
-        className="ill-mark"
-        d="M54 34.5a6 6 0 1 1 8.4 5.5c-1.7.8-2.4 2-2.4 3.8M60 50h.01"
-      />
+      <path className="ill-fill" d="M22 98V58a38 38 0 0 1 76 0v40Z" />
+      <path className="ill-dark" d="M36 98V60a24 24 0 0 1 48 0v38Z" />
+      <path d="M14 98h92M48 98l7-22M72 98l-7-22M51 89h18M53 82h14" />
+      <path className="ill-mark" d="M55 51a5 5 0 1 1 7 4.6c-1.4.6-2 1.6-2 3.1M60 66h.01" />
     </>
   )
 }

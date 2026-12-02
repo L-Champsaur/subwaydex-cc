@@ -1,8 +1,10 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import Album from './Album.jsx'
 import Illustration from './Illustration.jsx'
 import { groupStations, sorts } from '../lib/group.js'
 import { filterStations } from '../lib/search.js'
-import { alphaIcon, closeIcon, metroIcon } from './icons.jsx'
+import { stationsByNumber } from '../lib/numbers.js'
+import { alphaIcon, closeIcon, gridIcon, listIcon, metroIcon } from './icons.jsx'
 import LineFilter from './LineFilter.jsx'
 import Menu from './Menu.jsx'
 import StationList from './StationList.jsx'
@@ -21,13 +23,19 @@ function EmptyState({ kind, title, children }) {
 }
 
 // `empty` remplace la navigation s'il n'y a aucune station à parcourir :
-// { title, hint }. Les autres props sont transmises à la liste.
+// { title, hint }. `subtitle` s'affiche sous le titre. `album` propose la vue
+// classeur (toutes les stations, emplacements vides compris). `active` : faux
+// quand l'utilisateur est sur un autre onglet ; la recherche est alors effacée.
+// Les autres props sont transmises à la liste.
 export default function StationBrowser({
   title,
   tab,
   stations,
   visited,
   empty = null,
+  subtitle = null,
+  album = false,
+  active = true,
   showMark = false,
   onToggle,
   leavingId = null,
@@ -37,14 +45,37 @@ export default function StationBrowser({
   const searchInput = useRef(null)
   const [line, setLine] = useState(null)
   const [sort, setSort] = useState('alpha')
+  const [view, setView] = useState('list')
+  const isAlbum = album && view === 'album'
+
+  useEffect(() => {
+    if (!active) setQuery('')
+  }, [active])
   const isEmpty = stations.length === 0
   const groups = groupStations(filterStations(stations, { query, line }), { sort, line })
+  const albumStations = isAlbum ? filterStations(stationsByNumber, { query, line }) : []
+  const hasResults = isAlbum ? albumStations.length > 0 : groups.length > 0
 
   return (
     <>
       <div className="screen-header">
-        <h1>{title}</h1>
-        {!isEmpty && (
+        <div>
+          <h1>{title}</h1>
+          {subtitle && <p className="screen-subtitle">{subtitle}</p>}
+        </div>
+        {!isEmpty && album && (
+          <button
+            type="button"
+            className="view-toggle"
+            aria-label={isAlbum ? 'Afficher en liste' : 'Afficher en classeur'}
+            onClick={() => setView(isAlbum ? 'list' : 'album')}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {isAlbum ? listIcon : gridIcon}
+            </svg>
+          </button>
+        )}
+        {!isEmpty && !isAlbum && (
           <Menu
             label="Trier les stations"
             icon={<path d="M4 7h9M4 12h7M4 17h5M17 6v12m0 0 3-3m-3 3-3-3" />}
@@ -100,7 +131,9 @@ export default function StationBrowser({
 
           <LineFilter line={line} onChange={setLine} />
 
-          {groups.length > 0 ? (
+          {hasResults && isAlbum ? (
+            <Album stations={albumStations} visited={visited} tab={tab} />
+          ) : hasResults ? (
             groups.map((group) => (
               <section key={`${sort}-${group.id}`} className="station-group">
                 <h2>{group.title}</h2>
