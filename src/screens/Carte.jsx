@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import About from '../components/About.jsx'
 import LineBadge from '../components/LineBadge.jsx'
 import LineFilter from '../components/LineFilter.jsx'
@@ -33,6 +33,30 @@ function boundsOf(xys) {
   return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) }
 }
 
+// Portions de ligne découvertes : sur chaque ligne, les groupes d'au moins
+// DISCOVERY stations visitées qui se suivent ; tous les liens entre elles se colorent.
+const DISCOVERY = 3
+
+function discoveredEdges(visited) {
+  const seen = new Set(visited)
+  const result = {}
+  for (const [line, edges] of Object.entries(mapData.lineEdges)) {
+    const links = edges.filter(([a, b]) => seen.has(a) && seen.has(b))
+    // Composantes connexes des stations visitées le long de la ligne.
+    const parent = {}
+    const find = (x) => (parent[x] === x ? x : (parent[x] = find(parent[x])))
+    for (const [a, b] of links) {
+      parent[a] ??= a
+      parent[b] ??= b
+      parent[find(a)] = find(b)
+    }
+    const size = {}
+    for (const x of Object.keys(parent)) size[find(x)] = (size[find(x)] ?? 0) + 1
+    result[line] = links.filter(([a]) => size[find(a)] >= DISCOVERY).map(([, , d]) => d)
+  }
+  return result
+}
+
 // Vue de départ : les stations situées dans Paris (les bois, très étendus,
 // décentreraient la carte).
 const parisView = () =>
@@ -51,6 +75,7 @@ export default function Carte({ visited, onOpen }) {
   const frame = useRef(0)
   const [selected, setSelected] = useState(null)
   const [line, setLine] = useState(null)
+  const discovered = useMemo(() => discoveredEdges(visited), [visited])
 
   // Vue qui fait tenir un cadre (en mètres) dans la zone libre de l'écran.
   const fit = (bounds) => {
@@ -224,6 +249,7 @@ export default function Carte({ visited, onOpen }) {
       >
         <g ref={layer}>
           <path className="map-park" d={mapData.parks} />
+          <path className="map-street is-small" d={mapData.smallStreets} />
           <path className="map-street is-minor" d={mapData.minorStreets} />
           <path className="map-street" d={mapData.streets} />
           <path className="map-seine" d={mapData.seine} />
@@ -236,14 +262,20 @@ export default function Carte({ visited, onOpen }) {
               {n === 1 ? '1er' : `${n}e`}
             </text>
           ))}
+          {/* Lignes en gris ; les portions découvertes reprennent leur couleur. */}
           {Object.entries(mapData.lines).map(([id, d]) => (
-            <path
-              key={id}
-              className={line && line !== id ? 'map-line is-dim' : 'map-line'}
-              d={d}
-              style={{ stroke: lineById[id].color }}
-            />
+            <path key={id} className={line && line !== id ? 'map-line is-dim' : 'map-line'} d={d} />
           ))}
+          {Object.entries(discovered).map(([id, paths]) =>
+            paths.length ? (
+              <path
+                key={id}
+                className={line && line !== id ? 'map-discovered is-dim' : 'map-discovered'}
+                d={paths.join('')}
+                style={{ stroke: lineById[id].color }}
+              />
+            ) : null,
+          )}
           {points.map(({ station, xy: [x, y] }) => {
             const dim = line && !station.lines.includes(line)
             const classes = [

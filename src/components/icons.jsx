@@ -134,3 +134,5 @@ export const infoIcon = (
     <path d="M12 11v5.5M12 7.8h.01" />
   </>
 )
+
+export const numberIcon = <path d="M9.5 4 7.5 20M16.5 4l-2 16M4.5 9h15M3.5 15h15" />

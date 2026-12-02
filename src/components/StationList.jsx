@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { haptic } from '../lib/haptics.js'
 import { scallop } from '../lib/scallop.js'
 import { checkIcon, undoIcon } from './icons.jsx'
+import { formatNumber } from '../lib/numbers.js'
 import LineBadge from './LineBadge.jsx'
 
 // Même forme que le tampon de la fiche, à la taille du cercle en pointillé.
@@ -55,7 +56,7 @@ function VisitMark({ isVisited }) {
 // Card glissable vers la gauche : relâchée au-delà du seuil, elle marque la
 // station comme visitée, ou annule la visite ; elle revient ensuite en rebondissant.
 // `compact` : card réduite au nom (station visitée, onglet Stations).
-function SwipeCard({ station, tab, isVisited, showMark, compact, onToggle }) {
+function SwipeCard({ station, tab, isVisited, showMark, showNumber, compact, onToggle }) {
   const [shift, setShift] = useState(0)
   const gesture = useRef(null)
   const swiped = useRef(false)
@@ -150,7 +151,10 @@ function SwipeCard({ station, tab, isVisited, showMark, compact, onToggle }) {
         onDragStart={(event) => event.preventDefault()}
       >
         <span>
-          <span className="station-name">{station.name}</span>
+          <span className="station-name">
+            {showNumber && <span className="station-card-number">{formatNumber(station.id)}</span>}
+            {station.name}
+          </span>
           {!compact && (
             <span className="line-badges">
               {station.lines.map((id) => (
@@ -172,6 +176,7 @@ export default function StationList({
   tab,
   visited,
   showMark,
+  showNumber,
   onToggle,
   leavingId,
   onLeft,
@@ -191,6 +196,7 @@ export default function StationList({
             tab={tab}
             isVisited={visited.includes(station.id)}
             showMark={showMark}
+            showNumber={showNumber}
             compact={showMark && visited.includes(station.id)}
             onToggle={onToggle}
           />

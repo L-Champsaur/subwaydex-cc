@@ -497,16 +497,25 @@ svg {
 
 .map-street {
   fill: none;
-  stroke: color-mix(in srgb, var(--muted) 16%, transparent);
+  stroke: color-mix(in srgb, var(--muted) 11%, transparent);
   stroke-width: 1;
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
 
+.map-street.is-small {
+  display: none;
+  stroke: color-mix(in srgb, var(--muted) 8%, transparent);
+}
+
+.zoom-3 .map-street.is-small {
+  display: inline;
+}
+
 .map-street.is-minor {
   display: none;
-  stroke: color-mix(in srgb, var(--muted) 12%, transparent);
+  stroke: color-mix(in srgb, var(--muted) 10%, transparent);
 }
 
 .zoom-2 .map-street.is-minor,
@@ -516,7 +525,7 @@ svg {
 
 .zoom-2 .map-street:not(.is-minor),
 .zoom-3 .map-street:not(.is-minor) {
-  stroke: color-mix(in srgb, var(--muted) 24%, transparent);
+  stroke: color-mix(in srgb, var(--muted) 18%, transparent);
   stroke-width: 1.5;
 }
 
@@ -553,33 +562,44 @@ svg {
   display: inline;
 }
 
-.map-line {
+.map-line,
+.map-discovered {
   fill: none;
-  stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
-  opacity: 0.55;
   vector-effect: non-scaling-stroke;
   transition: opacity 250ms;
 }
 
-.map-line.is-dim {
-  opacity: 0.08;
+/* Ligne pas encore découverte : grise. */
+.map-line {
+  stroke: color-mix(in srgb, var(--muted) 62%, transparent);
+  stroke-width: 2.8;
+}
+
+/* Portion découverte : couleur de la ligne. */
+.map-discovered {
+  stroke-width: 4;
+}
+
+.map-line.is-dim,
+.map-discovered.is-dim {
+  opacity: 0.12;
 }
 
 .map-station circle {
-  r: calc(var(--k) * var(--dot, 3) * 1px);
+  r: calc(var(--k) * (var(--dot, 3) - 0.6) * 1px);
   fill: var(--card);
-  stroke: color-mix(in srgb, var(--muted) 70%, transparent);
-  stroke-width: 1.3;
+  stroke: color-mix(in srgb, var(--muted) 45%, transparent);
+  stroke-width: 1.1;
   vector-effect: non-scaling-stroke;
 }
 
 .map-station.is-visited circle {
-  r: calc(var(--k) * (var(--dot, 3) + 1.2) * 1px);
+  r: calc(var(--k) * (var(--dot, 3) + 2) * 1px);
   fill: var(--primary);
   stroke: var(--card);
-  stroke-width: 1.5;
+  stroke-width: 2;
 }
 
 .map-station.is-selected circle {
@@ -596,11 +616,7 @@ svg {
   display: none;
   fill: var(--text);
   font-size: calc(var(--k) * 11px);
-  stroke: var(--bg);
-  stroke-width: 3;
-  stroke-linejoin: round;
-  paint-order: stroke;
-  vector-effect: non-scaling-stroke;
+  stroke: none;
   transform: translate(calc(var(--k) * 8px), calc(var(--k) * 3.5px));
   transform-box: fill-box;
 }
@@ -793,7 +809,7 @@ svg {
   align-items: center;
   gap: 4px;
   min-height: 44px;
-  margin-top: 4px;
+  margin-top: 14px;
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--muted) 9%, transparent);
   color: var(--text);
@@ -1135,6 +1151,12 @@ svg {
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
+}
+
+.station-card-number {
+  margin-right: 8px;
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .station-card.is-compact {

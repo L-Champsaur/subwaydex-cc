@@ -1,6 +1,8 @@
 // Prépare les fonds de la carte schématique : télécharge les données ouvertes,
 // les projette en mètres, les simplifie et écrit src/data/map.js.
 // Usage : node scripts/build-map.mjs [dossier de cache]
+// scripts/line-adjacency.json : stations voisines sur chaque ligne, relevées dans les
+// infobox Wikipédia (« station précédente / suivante »), boucle d'Auteuil complétée.
 // Sources (licence ODbL) : Île-de-France Mobilités (tracés des lignes),
 // Ville de Paris (arrondissements), contributeurs OpenStreetMap (Seine, périphérique,
 // grands axes, parcs).
@@ -61,6 +63,15 @@ const minorStreets = await cached(
   'petites-rues.json',
   'https://overpass-api.de/api/interpreter',
   overpass('[out:json][timeout:180];way["highway"~"^(secondary|tertiary)$"](48.815,2.25,48.905,2.42);out geom;'),
+)
+// Rues résidentielles nommées : seulement les tronçons d'au moins 200 m (les plus
+// visibles), affichées au zoom maximal.
+const residential = await cached(
+  'rues-residentielles.json',
+  'https://overpass-api.de/api/interpreter',
+  overpass(
+    '[out:json][timeout:180];way["highway"~"^(residential|unclassified|living_street)$"]["name"](48.815,2.25,48.905,2.42);out geom;',
+  ),
 )
 const PARKS = [
   'Bois de Boulogne',
@@ -178,11 +189,63 @@ const parkRings = parks.elements.flatMap((element) =>
     : (element.members ?? []).filter((m) => m.role === 'outer' && m.geometry).map((m) => m.geometry),
 )
 
+// Portions de tracé entre deux stations voisines : elles se colorent sur la carte
+// quand la partie de ligne est découverte. On prend, sur le segment de tracé qui
+// passe près des deux stations, la partie comprise entre elles ; à défaut, un trait
+// droit.
+const adjacency = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'line-adjacency.json'), 'utf8'))
+const stationXY = Object.fromEntries(stations.map((s) => [s.id, project(s.lat, s.lng)]))
+const nearest = (part, [x, y]) => {
+  let best = { index: -1, distance: Infinity }
+  part.forEach(([px, py], index) => {
+    const distance = Math.hypot(px - x, py - y)
+    if (distance < best.distance) best = { index, distance }
+  })
+  return best
+}
+let straight = 0
+const lineEdges = Object.fromEntries(
+  Object.entries(adjacency).map(([id, pairs]) => [
+    id,
+    pairs.map(([a, b]) => {
+      let slice = null
+      let score = 250 // mètres : au-delà, le segment de tracé ne relie pas ces deux stations
+      for (const part of lineParts[id] ?? []) {
+        const na = nearest(part, stationXY[a])
+        const nb = nearest(part, stationXY[b])
+        const worst = Math.max(na.distance, nb.distance)
+        if (worst < score && na.index !== nb.index) {
+          score = worst
+          const [from, to] = na.index < nb.index ? [na.index, nb.index] : [nb.index, na.index]
+          slice = part.slice(from, to + 1)
+        }
+      }
+      if (!slice) {
+        straight++
+        slice = [stationXY[a], stationXY[b]]
+      }
+      return [a, b, toPath([slice], 6)]
+    }),
+  ]),
+)
+
 const data = {
   bounds,
+  lineEdges,
   parks: toPath(parkRings.map((ring) => ring.map(({ lat, lon }) => project(lat, lon))), 15, true),
   streets: fromOsm(streets, 12),
   minorStreets: fromOsm(minorStreets, 15),
+  smallStreets: toPath(
+    residential.elements
+      .map((way) => way.geometry.map(({ lat, lon }) => project(lat, lon)))
+      .filter((points) => {
+        let length = 0
+        for (let i = 1; i < points.length; i++)
+          length += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1])
+        return length >= 200
+      }),
+    20,
+  ),
   parisBounds,
   seine: fromOsm(seine, 12),
   peripherique: fromOsm(ring, 10),
@@ -217,4 +280,5 @@ console.log(
   `map.js : ${Math.round(fs.statSync(path.join(import.meta.dirname, '../src/data/map.js')).size / 1024)} Ko,`,
   `${Object.keys(lines).length} lignes, ${districtShapes.length} arrondissements`,
 )
+console.log(`Liens entre stations : ${Object.values(lineEdges).flat().length}, dont ${straight} en trait droit`)
 console.log(far.length ? `Stations loin de leur tracé :\n${far.join('\n')}` : 'Toutes les stations sont sur leur tracé.')

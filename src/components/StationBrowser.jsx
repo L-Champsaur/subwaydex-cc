@@ -4,12 +4,12 @@ import Illustration from './Illustration.jsx'
 import { groupStations, sorts } from '../lib/group.js'
 import { filterStations } from '../lib/search.js'
 import { stationsByNumber } from '../lib/numbers.js'
-import { alphaIcon, closeIcon, gridIcon, metroIcon, rowsIcon } from './icons.jsx'
+import { alphaIcon, closeIcon, gridIcon, metroIcon, numberIcon, rowsIcon } from './icons.jsx'
 import LineFilter from './LineFilter.jsx'
 import Menu from './Menu.jsx'
 import StationList from './StationList.jsx'
 
-const sortIcons = { alpha: alphaIcon, line: metroIcon }
+const sortIcons = { alpha: alphaIcon, line: metroIcon, number: numberIcon }
 
 // Titre, tri, recherche, filtre et liste groupée : commun aux deux onglets.
 function EmptyState({ kind, title, children }) {
@@ -149,6 +149,7 @@ export default function StationBrowser({
                   tab={tab}
                   visited={visited}
                   showMark={showMark}
+                  showNumber={sort === 'number'}
                   onToggle={onToggle}
                   leavingId={leavingId}
                   onLeft={onLeft}
