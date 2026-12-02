@@ -3,6 +3,7 @@ import HoldButton from '../components/HoldButton.jsx'
 import LineBadge from '../components/LineBadge.jsx'
 import Menu from '../components/Menu.jsx'
 import Stamp from '../components/Stamp.jsx'
+import { VisitIcon } from '../components/StationList.jsx'
 import {
   bookIcon,
   bulbIcon,
@@ -125,11 +126,17 @@ export default function Station({
             <h1>{station.name}</h1>
             <p className="station-number">
               {formatNumber(station.id)} <span>/ {stations.length}</span>
-              {!isVisited && <span className="never-visited">Jamais visitée</span>}
             </p>
           </div>
           <div className="stamp-slot" role="status">
-            {isVisited && <Stamp animated={justStamped} />}
+            {isVisited ? (
+              <Stamp animated={justStamped} />
+            ) : (
+              <span className="never-visited">
+                <VisitIcon isVisited={false} />
+                Jamais visitée
+              </span>
+            )}
           </div>
         </div>
 

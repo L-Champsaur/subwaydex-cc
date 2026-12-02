@@ -72,13 +72,6 @@ export const lockIcon = (
   <path d="M8 11V8a4 4 0 0 1 8 0v3M7.5 11h9a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 18.5v-6A1.5 1.5 0 0 1 7.5 11ZM12 14.5v2" />
 )
 
-export const helpIcon = (
-  <>
-    <circle cx="12" cy="12" r="9.5" />
-    <path d="M9.8 9.7a2.2 2.2 0 1 1 3.1 2c-.6.27-.9.73-.9 1.4v.25M12 16.3h.01" />
-  </>
-)
-
 export const chartIcon = (
   <>
     <path fill="currentColor" fillOpacity="0.2" stroke="none" d="M4 17.5 9 12l4 3.5 7-8V20H4Z" />

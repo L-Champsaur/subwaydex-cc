@@ -93,6 +93,8 @@ export default function App() {
     let motion = step === 0 ? null : step > 0 ? 'enter-forward' : 'enter-back'
     if (returning.current && !station) motion = 'enter-return'
     if (fromMap.current && station) motion = 'enter-push'
+    // Ouverture d'une fiche depuis Collection : même glissement depuis la droite.
+    if (station && !last.view.split('/')[1] && tab === 'collection') motion = 'enter-push'
     fromMap.current = false
     returning.current = false
     setLast({ tab, view, motion })

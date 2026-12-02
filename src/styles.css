@@ -223,7 +223,16 @@ svg {
 }
 
 .sheet {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   overscroll-behavior: contain;
+  touch-action: none;
+}
+
+html,
+body {
+  overscroll-behavior: none;
 }
 
 /* Panneau ouvert : rien ne défile derrière. */
@@ -264,6 +273,10 @@ body:has(.sheet[open]) .station-body {
 }
 
 .sheet-content {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   padding: 12px var(--gutter) calc(20px + env(safe-area-inset-bottom));
 }
 
@@ -648,6 +661,12 @@ body:has(.sheet[open]) .station-body {
   display: inline;
 }
 
+.map-station.is-selected text {
+  fill: var(--text);
+  font-size: calc(var(--k) * 13px);
+  font-weight: 650;
+}
+
 .map-station.is-dim text {
   display: none;
 }
@@ -940,7 +959,7 @@ body:has(.sheet[open]) .station-body {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 5px;
+  gap: 2px;
   font-size: 12px;
   white-space: nowrap;
   line-height: 1.2;
@@ -1198,7 +1217,11 @@ body:has(.sheet[open]) .station-body {
 }
 
 .station-group h2 {
-  margin: 12px 0 6px;
+  margin: 24px 0 8px;
+}
+
+.station-group:first-of-type h2 {
+  margin-top: 14px;
 }
 
 .station-card {
@@ -1341,16 +1364,25 @@ body:has(.sheet[open]) .station-body {
   color: var(--muted);
 }
 
-.station-number .never-visited {
-  display: inline-flex;
+/* Badge « Jamais visitée » : à la place du tampon, aussi compact que lui. */
+.never-visited {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  margin-left: 8px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--muted) 12%, transparent);
-  color: var(--muted);
-  font-size: 11px;
-  vertical-align: 1px;
+  gap: 4px;
+  width: 76px;
+  padding: 10px 6px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--muted) 16%, var(--bg));
+  color: color-mix(in srgb, var(--text) 80%, transparent);
+  font-size: 12px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.never-visited .visit-icon {
+  width: 22px;
+  height: 22px;
 }
 
 .station-number span {

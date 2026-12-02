@@ -3,7 +3,7 @@ import LineBadge from '../components/LineBadge.jsx'
 import Medal from '../components/Medal.jsx'
 import About from '../components/About.jsx'
 import Sheet, { openSheet } from '../components/Sheet.jsx'
-import { helpIcon } from '../components/icons.jsx'
+import { infoIcon } from '../components/icons.jsx'
 import { formatPercent, lineProgress, networkProgress } from '../lib/progress.js'
 import { titleFor, titles } from '../lib/titles.js'
 
@@ -41,7 +41,6 @@ function TitleList({ count, currentLevel }) {
               <p>{name}</p>
               <p className="title-list-rule">
                 {from} station{from > 1 ? 's' : ''} visitée{from > 1 ? 's' : ''}
-                {level === currentLevel && ` · votre titre (${count})`}
               </p>
             </div>
           </li>
@@ -79,7 +78,7 @@ export default function Progression({ visited }) {
               onClick={() => openSheet(help)}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                {helpIcon}
+                {infoIcon}
               </svg>
             </button>
             <Medal level={current.level} />
