@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { haptic } from '../lib/haptics.js'
 import { scallop } from '../lib/scallop.js'
 import { checkIcon, closeIcon } from './icons.jsx'
@@ -6,8 +6,8 @@ import LineBadge from './LineBadge.jsx'
 
 // Même forme que le tampon de la fiche, à la taille du cercle en pointillé.
 const outline = scallop({ center: 12, radius: 8.1, depth: 0.6, waves: 14 })
-const THRESHOLD = 72
-const MAX_SHIFT = 156
+const THRESHOLD = 60
+const MAX_SHIFT = 96
 
 // Glissement vers la gauche : la card suit le doigt, freine après le seuil et
 // s'arrête net à MAX_SHIFT. Renvoie une distance positive.
@@ -17,14 +17,9 @@ const follow = (dx) => {
   return Math.min(MAX_SHIFT, THRESHOLD + (distance - THRESHOLD) * 0.5)
 }
 
+// Indicateur des stations visitées ; rien pour les autres.
 function VisitMark({ isVisited }) {
-  if (!isVisited) {
-    return (
-      <svg className="visit-mark" viewBox="0 0 24 24" role="img" aria-label="Non visitée">
-        <circle cx="12" cy="12" r="8" strokeDasharray="2.2 2.827" />
-      </svg>
-    )
-  }
+  if (!isVisited) return null
   return (
     <span className="visited-label">
       Visitée
@@ -43,6 +38,18 @@ function SwipeCard({ station, tab, isVisited, showMark, compact, onToggle }) {
   const [shift, setShift] = useState(0)
   const gesture = useRef(null)
   const swiped = useRef(false)
+  const card = useRef(null)
+  const wasVisited = useRef(isVisited)
+
+  // Changement d'état (visite ou annulation) : petite animation de la card.
+  useLayoutEffect(() => {
+    if (wasVisited.current === isVisited) return
+    wasVisited.current = isVisited
+    const element = card.current
+    element.classList.remove('is-now-visited', 'is-now-unvisited')
+    void element.offsetWidth // relance l'animation si elle était déjà en cours
+    element.classList.add(isVisited ? 'is-now-visited' : 'is-now-unvisited')
+  }, [isVisited])
 
   const reset = () => {
     gesture.current = null
@@ -62,10 +69,16 @@ function SwipeCard({ station, tab, isVisited, showMark, compact, onToggle }) {
         aria-hidden="true"
       >
         <svg viewBox="0 0 24 24">{isVisited ? closeIcon : checkIcon}</svg>
-        {isVisited ? 'Annuler la visite' : 'Visitée'}
+        <span>{isVisited ? 'Annuler la visite' : 'Visitée'}</span>
       </div>
       <a
+        ref={card}
         href={`#/${tab}/${station.id}`}
+        onAnimationEnd={(event) => {
+          if (event.animationName.startsWith('state-')) {
+            event.currentTarget.classList.remove('is-now-visited', 'is-now-unvisited')
+          }
+        }}
         className={compact ? 'card station-card is-compact' : 'card station-card'}
         style={{ transform: shift ? `translateX(${-shift}px)` : undefined }}
         onPointerDown={(event) => {

@@ -107,7 +107,7 @@ export default function Station({
                   label: 'Annuler la visite',
                   icon: closeIcon,
                   danger: true,
-                  // Retour à l'onglet Visitées, sans garder la fiche dans l'historique.
+                  // Retour à l'onglet Collection, sans garder la fiche dans l'historique.
                   onSelect: () => {
                     onUndo()
                     window.location.replace('#/collection')

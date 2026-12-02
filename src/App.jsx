@@ -9,16 +9,6 @@ import Station from './screens/Station.jsx'
 
 // Les écrans d'onglet restent montés et sont seulement masqués : recherche,
 // filtre et défilement sont conservés au retour d'une fiche.
-const TUTORIAL_KEY = 'subwaydex:tutorial-done'
-
-function readTutorialDone() {
-  try {
-    return localStorage.getItem(TUTORIAL_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
 // Petite pastille flottante qui confirme une action, puis disparaît seule.
 function Toast({ toast, onDone }) {
   if (!toast) return null
@@ -38,27 +28,14 @@ export default function App() {
   const { tab, station } = useRoute(tabIds)
   const { visited, unseen, toggle, markSeen } = useVisited()
 
-  // Station retirée des visites : elle s'efface en animation dans l'onglet Visitées.
+  // Station retirée des visites : elle s'efface en animation dans l'onglet Collection.
   const [leaving, setLeaving] = useState(null)
   // Stations visitées depuis une liste : leur histoire se dévoile en animation
   // à la prochaine ouverture de leur fiche.
   const [toReveal, setToReveal] = useState([])
 
   const [toast, setToast] = useState(null)
-  // Tutoriel de la première visite : montré tant qu'aucune station n'a été visitée.
-  const [tutorialDone, setTutorialDone] = useState(readTutorialDone)
-
-  const markVisited = (id) => {
-    if (!tutorialDone) {
-      setTutorialDone(true)
-      try {
-        localStorage.setItem(TUTORIAL_KEY, '1')
-      } catch {
-        // Stockage indisponible : le tutoriel pourra réapparaître.
-      }
-    }
-    toggle(id)
-  }
+  const markVisited = (id) => toggle(id)
 
   const toggleFromStations = (id) => {
     if (visited.includes(id)) {
@@ -76,14 +53,14 @@ export default function App() {
 
   // Au changement d'onglet, le nouvel écran arrive du côté où se trouve son onglet.
   // Ouvrir ou fermer une fiche dans le même onglet ne déclenche pas cette animation.
-  // Après une annulation depuis la fiche, Visitées revient en glissant depuis la gauche.
+  // Après une annulation depuis la fiche, Collection revient en douceur.
   const view = `${tab}/${station?.id ?? ''}`
   const [last, setLast] = useState({ tab, view, motion: null })
   const returning = useRef(false)
   if (last.view !== view) {
     const step = tabIds.indexOf(tab) - tabIds.indexOf(last.tab)
     let motion = step === 0 ? null : step > 0 ? 'enter-forward' : 'enter-back'
-    if (returning.current && !station) motion = 'enter-back'
+    if (returning.current && !station) motion = 'enter-return'
     returning.current = false
     setLast({ tab, view, motion })
   }
@@ -121,7 +98,7 @@ export default function App() {
               isVisited={visited.includes(station.id)}
               reveal={toReveal.includes(station.id)}
               onRevealed={() => setToReveal((ids) => ids.filter((id) => id !== station.id))}
-              tutorial={!tutorialDone && visited.length === 0}
+              tutorial={visited.length === 0}
               onVisit={() => markVisited(station.id)}
               onUndo={() => {
                 returning.current = true

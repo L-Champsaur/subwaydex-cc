@@ -1,10 +1,10 @@
 import { haptic } from '../lib/haptics.js'
-import { cupIcon, metroIcon, stampIcon } from './icons.jsx'
+import { chartIcon, metroIcon, stampIcon } from './icons.jsx'
 
 const tabs = [
   { id: 'explorer', label: 'Stations', icon: metroIcon },
-  { id: 'collection', label: 'Visitées', icon: stampIcon },
-  { id: 'progression', label: 'Progrès', icon: cupIcon },
+  { id: 'collection', label: 'Collection', icon: stampIcon },
+  { id: 'progression', label: 'Progrès', icon: chartIcon },
 ]
 
 export const tabIds = tabs.map((tab) => tab.id)
@@ -30,7 +30,7 @@ export default function TabBar({ current, hasNews }) {
               </svg>
               {badge && <span className="tab-badge" />}
             </span>
-            {label}
+            <span className="tab-label">{label}</span>
           </a>
         )
       })}

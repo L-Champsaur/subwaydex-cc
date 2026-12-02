@@ -1,28 +1,33 @@
-// Illustrations des écrans vides, chacune d'un seul tenant :
-// - aucun résultat : un panneau de station sur son poteau, un « ? » à la place du nom ;
-// - aucune visite : une loupe dont la lentille encadre une rame de métro.
+// Illustrations des écrans vides, chacune d'un seul tenant.
+
+// Aucun résultat : un panneau de station sur deux poteaux, un « ? » à la place
+// du nom.
 function NotFound() {
   return (
     <>
-      <path d="M60 64v38M44 104h32" />
-      <circle className="ill-fill" cx="60" cy="40" r="26" />
-      <circle className="ill-ring" cx="60" cy="40" r="19" />
-      <path className="ill-mark" d="M53 34a7 7 0 1 1 9.8 6.4c-2 .9-2.8 2.3-2.8 4.4M60 52h.01" />
+      <path d="M38 62v38M82 62v38M24 100h72" />
+      <rect className="ill-fill" x="20" y="22" width="80" height="42" rx="10" />
+      <path
+        className="ill-mark"
+        d="M54 34.5a6 6 0 1 1 8.4 5.5c-1.7.8-2.4 2-2.4 3.8M60 50h.01"
+      />
     </>
   )
 }
 
+// Aucune visite : un carnet de tampons ouvert. Page de gauche : quelques lignes ;
+// page de droite : l'emplacement vide d'un tampon, en pointillé.
 function NoVisit() {
   return (
     <>
-      <path className="ill-handle" d="m80 80 20 20" />
-      <circle className="ill-fill" cx="54" cy="54" r="34" />
-      <g className="ill-train">
-        <path d="M40 58a14 14 0 0 1 28 0v11a6 6 0 0 1-6 6H46a6 6 0 0 1-6-6Z" />
-        <path className="ill-window" d="M45 61v-3a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v3Z" />
-        <path d="M47 68h.01M61 68h.01" className="ill-lights" />
-        <path d="m47 75-3 5m17-5 3 5" />
-      </g>
+      <path
+        className="ill-fill"
+        d="M60 32c-10-6-26-8-40-6v62c14-2 30 0 40 6 10-6 26-8 40-6V26c-14-2-30 0-40 6Z"
+      />
+      <path d="M60 32v62" />
+      <path className="ill-dim" d="M29 44h21M29 54h21M29 64h14" />
+      <circle className="ill-slot" cx="80" cy="58" r="13" />
+      <path className="ill-plus" d="M80 52.5v11M74.5 58h11" />
     </>
   )
 }

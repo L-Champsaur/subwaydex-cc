@@ -4,7 +4,7 @@ import { BrandTrain } from './icons.jsx'
 
 // Dégradé clair → sombre → clair pour l'effet métallique, puis teinte du motif.
 const metals = {
-  grey: { stops: ['#D9D9D9', '#C9C9C9', '#B8B8B8', '#D2D2D2'], ink: '#8A8A8A' },
+  grey: { stops: ['#A8A8A8', '#9A9A9A', '#8C8C8C', '#A2A2A2'], ink: '#5E5E5E' },
   bronze: { stops: ['#F6CFA8', '#CD8E50', '#8B5429', '#E7B282'], ink: '#5E3517' },
   silver: { stops: ['#FFFFFF', '#D3D8DE', '#8F97A1', '#EEF1F4'], ink: '#4A515B' },
   gold: { stops: ['#FFF3B8', '#F2C94C', '#B8860B', '#FCE79A'], ink: '#6B4C00' },

@@ -79,13 +79,9 @@ export const helpIcon = (
   </>
 )
 
-export const cupIcon = (
+export const chartIcon = (
   <>
-    <path
-      fill="currentColor"
-      fillOpacity="0.2"
-      d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0Z"
-    />
-    <path d="M7.5 6H5v1.5A3 3 0 0 0 8 10.5M16.5 6H19v1.5a3 3 0 0 1-3 3M12 14v4M8.5 20h7M10 18h4" />
+    <path fill="currentColor" fillOpacity="0.2" stroke="none" d="M4 17.5 9 12l4 3.5 7-8V20H4Z" />
+    <path d="M4 17.5 9 12l4 3.5 7-8M15 7.5h5v5" />
   </>
 )

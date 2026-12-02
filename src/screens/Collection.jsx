@@ -6,7 +6,7 @@ import { stations } from '../data/stations.js'
 export default function Collection({ visited, leaving, onLeft, onToggle }) {
   return (
     <StationBrowser
-      title="Visitées"
+      title="Collection"
       tab="collection"
       stations={stations.filter(({ id }) => visited.includes(id) || id === leaving)}
       visited={visited}
@@ -15,7 +15,7 @@ export default function Collection({ visited, leaving, onLeft, onToggle }) {
       onLeft={onLeft}
       empty={{
         title: 'Aucune visite pour l’instant',
-        hint: 'Glissez une station vers la gauche pour la valider.',
+        hint: 'Visitez une station pour la voir apparaître dans votre collection.',
       }}
     />
   )

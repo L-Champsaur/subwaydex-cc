@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { haptic } from '../lib/haptics.js'
 import { checkIcon } from './icons.jsx'
 
-const DURATION = 700
+const DURATION = 500
 
 // Bouton rond à maintenir : il se remplit de vert, puis valide quand il est plein.
 // Relâché avant, il se vide et rien ne se passe. `onPressChange(true|false)`

@@ -102,15 +102,13 @@ export default function Progression({ visited }) {
         {lineProgress(visited).map(({ id, color, done, total, percent }) => (
           <li key={id}>
             <LineBadge id={id} />
+            <span className="line-count">
+              {done}/{total}
+            </span>
             <div className="progress" aria-hidden="true">
               <div style={{ width: `${percent}%`, background: color }} />
             </div>
-            <p>
-              <span className="line-percent">{formatPercent(percent)}</span>
-              <span className="line-count">
-                {done}/{total}
-              </span>
-            </p>
+            <p className="line-percent">{formatPercent(percent)}</p>
           </li>
         ))}
       </ul>

@@ -116,7 +116,9 @@ export default function StationBrowser({
               </section>
             ))
           ) : (
-            <EmptyState kind="not-found" title="Aucune station ne correspond" />
+            <EmptyState kind="not-found" title="Aucune station ne correspond">
+              Essayez une autre recherche.
+            </EmptyState>
           )}
         </>
       )}
