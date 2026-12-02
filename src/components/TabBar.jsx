@@ -1,9 +1,10 @@
 import { haptic } from '../lib/haptics.js'
-import { metroIcon, stampIcon, targetIcon } from './icons.jsx'
+import { mapIcon, metroIcon, stampIcon, targetIcon } from './icons.jsx'
 
 const tabs = [
   { id: 'explorer', label: 'Stations', icon: metroIcon },
   { id: 'collection', label: 'Collection', icon: stampIcon },
+  { id: 'carte', label: 'Carte', icon: mapIcon },
   { id: 'progression', label: 'Progrès', icon: targetIcon },
 ]
 

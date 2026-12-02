@@ -3,6 +3,7 @@ import TabBar, { tabIds } from './components/TabBar.jsx'
 import { checkIcon } from './components/icons.jsx'
 import { useRoute } from './lib/useRoute.js'
 import { useVisited } from './lib/useVisited.js'
+import Carte from './screens/Carte.jsx'
 import Collection from './screens/Collection.jsx'
 import Explorer from './screens/Explorer.jsx'
 import Progression from './screens/Progression.jsx'
@@ -91,6 +92,9 @@ export default function App() {
             onToggle={unvisitWithExit}
             active={tab === 'collection'}
           />
+        </Screen>
+        <Screen motion={motion} active={!station && tab === 'carte'} className="map-screen">
+          <Carte visited={visited} onOpen={(id) => (window.location.hash = `#/carte/${id}`)} />
         </Screen>
         <Screen motion={motion} active={!station && tab === 'progression'}>
           <Progression visited={visited} />

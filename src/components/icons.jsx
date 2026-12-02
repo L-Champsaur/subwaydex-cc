@@ -107,3 +107,30 @@ export const targetIcon = (
 
 // Flèche qui revient en arrière (annuler).
 export const undoIcon = <path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+
+export const mapIcon = (
+  <>
+    <path
+      fill="currentColor"
+      fillOpacity="0.2"
+      stroke="none"
+      d="M9 4.5 15 6.5v13l-6-2Z"
+    />
+    <path d="M9 4.5 3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5 9 4.5ZM9 4.5v13M15 6.5v13" />
+  </>
+)
+
+export const locateIcon = (
+  <>
+    <circle cx="12" cy="12" r="6.5" />
+    <circle cx="12" cy="12" r="2" fill="currentColor" />
+    <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
+  </>
+)
+
+export const infoIcon = (
+  <>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5.5M12 7.8h.01" />
+  </>
+)

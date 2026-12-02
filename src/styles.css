@@ -454,6 +454,288 @@ svg {
   font-size: 6px;
 }
 
+/* Carte */
+
+.map-screen {
+  padding: 0;
+  overflow: hidden;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  --seine: #CFE0E6;
+}
+
+@media (prefers-color-scheme: dark) {
+  .map {
+    --seine: #23343A;
+  }
+}
+
+.map-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  stroke-width: 1;
+}
+
+.map-svg:active {
+  cursor: grabbing;
+}
+
+.map-seine {
+  fill: none;
+  stroke: var(--seine);
+  stroke-width: 130; /* mètres : la largeur réelle du fleuve, qui grossit au zoom */
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map-district {
+  fill: none;
+  stroke: color-mix(in srgb, var(--muted) 22%, transparent);
+  vector-effect: non-scaling-stroke;
+}
+
+.map-ring {
+  fill: none;
+  stroke: color-mix(in srgb, var(--muted) 40%, transparent);
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-district-label {
+  display: none;
+  fill: color-mix(in srgb, var(--muted) 45%, transparent);
+  font-size: calc(var(--k) * 13px);
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.zoom-2 .map-district-label {
+  display: inline;
+}
+
+.map-line {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+  transition: opacity 250ms;
+}
+
+.map-line.is-dim {
+  opacity: 0.08;
+}
+
+.map-station circle {
+  r: calc(var(--k) * 3.5px);
+  fill: var(--card);
+  stroke: color-mix(in srgb, var(--muted) 70%, transparent);
+  stroke-width: 1.3;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-station.is-visited circle {
+  r: calc(var(--k) * 5px);
+  fill: var(--primary);
+  stroke: var(--card);
+  stroke-width: 1.5;
+}
+
+.map-station.is-selected circle {
+  r: calc(var(--k) * 8px);
+  stroke: var(--text);
+  stroke-width: 2.5;
+}
+
+.map-station.is-dim {
+  opacity: 0.12;
+}
+
+.map-station text {
+  display: none;
+  fill: var(--text);
+  font-size: calc(var(--k) * 11px);
+  stroke: var(--bg);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  vector-effect: non-scaling-stroke;
+  transform: translate(calc(var(--k) * 8px), calc(var(--k) * 3.5px));
+  transform-box: fill-box;
+}
+
+.zoom-2 .map-station.is-hub text,
+.zoom-3 .map-station text,
+.map-station.is-selected text {
+  display: inline;
+}
+
+.map-station.is-dim text {
+  display: none;
+}
+
+/* Commandes posées sur la carte */
+
+.map-top {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: calc(var(--gutter) + env(safe-area-inset-top)) var(--gutter) 0;
+  background: linear-gradient(var(--bg) 70%, transparent);
+  pointer-events: none;
+}
+
+.map-top > * {
+  pointer-events: auto;
+}
+
+.map-top h1 {
+  margin-bottom: 4px;
+}
+
+.map-top .line-filter {
+  position: static;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 4px 0 10px;
+  background: none;
+}
+
+.map-tools {
+  position: absolute;
+  right: var(--gutter);
+  bottom: calc(var(--tab-height) + var(--gutter) + 8px);
+}
+
+.map-tools button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.14);
+  color: var(--text);
+}
+
+.map-tools svg {
+  width: 22px;
+  height: 22px;
+}
+
+.map-credits {
+  position: absolute;
+  left: var(--gutter);
+  bottom: calc(var(--tab-height) + 10px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.map-credits svg {
+  width: 14px;
+  height: 14px;
+}
+
+.map-bubble {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: calc(var(--tab-height) + var(--gutter));
+  z-index: 2;
+  display: grid;
+  gap: 6px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.18);
+  animation: bubble-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.map-bubble-name {
+  padding-right: 40px;
+  font: 400 24px/1.15 var(--serif);
+}
+
+.map-bubble-meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.map-bubble-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--muted);
+}
+
+.map-bubble-close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.map-bubble-open {
+  min-height: 44px;
+  margin-top: 4px;
+  border-radius: var(--radius);
+  background: var(--action);
+  color: var(--on-action);
+}
+
+/* À propos */
+
+.about {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 8px;
+  font-size: 15px;
+}
+
+.about h2 {
+  margin: 6px 0 0;
+}
+
+.about ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 18px;
+  list-style: disc;
+  color: var(--text);
+}
+
+.about-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.about-link {
+  display: block;
+  margin: 24px auto 8px;
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Barre d'onglets */
 
 .tab-bar {
@@ -1216,8 +1498,8 @@ svg {
 .swipe-label {
   position: absolute;
   top: 0;
+  right: 0;
   bottom: 0;
-  width: 56px;
   display: flex;
   flex-direction: column;
   justify-content: center;
