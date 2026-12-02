@@ -12,17 +12,17 @@ export const sorts = [
 // Par ligne, une station figure dans chacune de ses lignes ; si une ligne est
 // filtrée, seul le groupe de cette ligne est affiché.
 export function groupStations(stations, { sort, line }) {
-  // Par numéro : ordre d'ouverture, regroupé par décennie d'ouverture.
+  // Par numéro : ordre d'ouverture, par tranches de 50 (#1 – #50, #51 – #100…).
   if (sort === 'number') {
     const groups = new Map()
     const ordered = [...stations].sort((a, b) => collectionNumber(a.id) - collectionNumber(b.id))
     for (const station of ordered) {
-      const decade = `${station.opened.slice(0, 3)}0`
-      groups.set(decade, [...(groups.get(decade) ?? []), station])
+      const start = Math.floor((collectionNumber(station.id) - 1) / 50) * 50 + 1
+      groups.set(start, [...(groups.get(start) ?? []), station])
     }
-    return [...groups].map(([decade, members]) => ({
-      id: decade,
-      title: `Ouvertes dans les années ${decade}`,
+    return [...groups].map(([start, members]) => ({
+      id: String(start),
+      title: `#${start} – #${Math.min(start + 49, 321)}`,
       stations: members,
     }))
   }

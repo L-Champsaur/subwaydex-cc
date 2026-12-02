@@ -43,8 +43,8 @@ export default function App() {
   // Retoucher l'onglet Carte : la carte se recentre (compteur lu par la carte).
   const [recenter, setRecenter] = useState(0)
 
-  // Depuis la carte : le nom de la bulle se transforme en titre de la fiche
-  // (API View Transitions). Sans elle, la fiche monte simplement en fondu.
+  // Depuis la carte : la fiche arrive par la droite, comme une page qu'on pousse
+  // (API View Transitions ; à défaut, une simple animation CSS).
   const openFromMap = (id) => {
     // La transition attend que la fiche soit affichée (voir l'effet plus bas).
     const go = () =>
@@ -92,7 +92,7 @@ export default function App() {
     const step = tabIds.indexOf(tab) - tabIds.indexOf(last.tab)
     let motion = step === 0 ? null : step > 0 ? 'enter-forward' : 'enter-back'
     if (returning.current && !station) motion = 'enter-return'
-    if (fromMap.current && station) motion = 'enter-up'
+    if (fromMap.current && station) motion = 'enter-push'
     fromMap.current = false
     returning.current = false
     setLast({ tab, view, motion })

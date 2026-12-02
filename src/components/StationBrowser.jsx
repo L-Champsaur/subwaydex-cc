@@ -149,7 +149,6 @@ export default function StationBrowser({
                   tab={tab}
                   visited={visited}
                   showMark={showMark}
-                  showNumber={sort === 'number'}
                   onToggle={onToggle}
                   leavingId={leavingId}
                   onLeft={onLeft}

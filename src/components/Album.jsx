@@ -28,8 +28,10 @@ export default function Album({ stations, visited, tab, leavingId, onLeft }) {
             </a>
           </li>
         ) : (
-          <li key={station.id} className="album-slot" aria-label="Emplacement vide">
-            <span className="album-number">{formatNumber(station.id)}</span>
+          <li key={station.id}>
+            <a className="album-slot" href={`#/${tab}/${station.id}`} aria-label={`${formatNumber(station.id)}, pas encore visitée`}>
+              <span className="album-number">{formatNumber(station.id)}</span>
+            </a>
           </li>
         ),
       )}

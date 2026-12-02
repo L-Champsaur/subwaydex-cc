@@ -20,7 +20,7 @@
   --serif: 'Instrument Serif', Georgia, serif;
   --radius: 14px;
   --gutter: 16px;
-  --tab-height: calc(84px + env(safe-area-inset-bottom));
+  --tab-height: calc(72px + env(safe-area-inset-bottom));
   color-scheme: light dark;
 }
 
@@ -222,6 +222,16 @@ svg {
   color: var(--text);
 }
 
+.sheet {
+  overscroll-behavior: contain;
+}
+
+/* Panneau ouvert : rien ne défile derrière. */
+body:has(.sheet[open]) .screen,
+body:has(.sheet[open]) .station-body {
+  overflow: hidden;
+}
+
 .sheet::backdrop {
   background: rgb(0 0 0 / 0.4);
 }
@@ -390,6 +400,7 @@ svg {
 
 .album-slot {
   justify-content: center;
+  color: inherit;
   align-items: center;
   background: color-mix(in srgb, var(--muted) 4%, transparent);
 }
@@ -473,14 +484,14 @@ svg {
   inset: 0;
   --seine: #CFE0E6;
   --park: color-mix(in srgb, var(--green) 28%, transparent);
-  --line-grey: color-mix(in srgb, var(--muted) 50%, transparent);
+  --line-grey: color-mix(in srgb, var(--muted) 50%, var(--bg));
 }
 
 @media (prefers-color-scheme: dark) {
   .map {
     --seine: #23343A;
     --park: color-mix(in srgb, var(--green) 55%, transparent);
-    --line-grey: color-mix(in srgb, var(--muted) 34%, transparent);
+    --line-grey: color-mix(in srgb, var(--muted) 34%, var(--bg));
   }
 }
 
@@ -623,7 +634,7 @@ svg {
 
 .map-station text {
   display: none;
-  fill: color-mix(in srgb, var(--text) 68%, transparent);
+  fill: color-mix(in srgb, var(--text) 52%, transparent);
   font-size: calc(var(--k) * 11px);
   font-weight: 560;
   stroke: none;
@@ -664,9 +675,44 @@ svg {
   white-space: nowrap;
 }
 
+.map-search {
+  position: relative;
+}
+
+.map-search .search {
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.08);
+}
+
+.map-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 3;
+  padding: 4px 0;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.16);
+}
+
+.map-results button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  text-align: left;
+}
+
+.map-results-empty {
+  padding: 12px 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
 .map-top .line-filter {
   position: static;
-  margin: 0 calc(-1 * var(--gutter));
+  margin: 4px calc(-1 * var(--gutter)) 0;
   padding: 4px 0 10px;
   background: none;
 }
@@ -689,7 +735,6 @@ svg {
 }
 
 .map-bubble {
-  view-transition-name: station-sheet;
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
@@ -721,7 +766,6 @@ svg {
   font: 400 24px/1.15 var(--serif);
   white-space: nowrap;
   text-overflow: ellipsis;
-  view-transition-name: station-title;
 }
 
 .visit-icon {
@@ -740,68 +784,37 @@ svg {
   stroke: none;
 }
 
-.station-screen .station-heading h1 {
-  view-transition-name: station-title;
-}
-
-.station-screen {
-  view-transition-name: station-sheet;
-}
-
-/* Carte masquée (fiche ouverte) : sa bulle ne doit pas porter les mêmes noms
-   de transition que la fiche. */
-.screen.is-hidden .map-bubble,
-.screen.is-hidden .map-bubble-name {
-  view-transition-name: none;
-}
-
-::view-transition-group(station-sheet) {
-  animation-duration: 460ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-::view-transition-old(station-sheet),
-::view-transition-new(station-sheet) {
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-}
-
+/* Ouverture d'une fiche depuis la carte : la fiche glisse depuis la droite
+   pendant que la carte recule un peu vers la gauche. */
 ::view-transition-old(root) {
-  animation: 220ms ease-out both vt-out;
+  animation: 380ms cubic-bezier(0.22, 1, 0.36, 1) both push-out;
 }
 
 ::view-transition-new(root) {
-  animation: 380ms cubic-bezier(0.22, 1, 0.36, 1) both vt-in;
+  animation: 380ms cubic-bezier(0.22, 1, 0.36, 1) both push-in;
 }
 
-::view-transition-group(station-title) {
-  animation-duration: 420ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes vt-out {
+@keyframes push-out {
   to {
-    opacity: 0;
+    transform: translateX(-24%);
+    opacity: 0.6;
   }
 }
 
-@keyframes vt-in {
+@keyframes push-in {
   from {
-    opacity: 0;
-    transform: translateY(24px);
+    transform: translateX(100%);
   }
 }
 
-.enter-up {
-  animation: vt-in 380ms cubic-bezier(0.22, 1, 0.36, 1);
+.enter-push {
+  animation: push-in 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*),
-  .enter-up {
+  .enter-push {
     animation: none;
   }
 }
@@ -894,8 +907,8 @@ svg {
   display: block;
   margin: 24px auto 8px;
   min-height: 44px;
-  font-size: 14px;
-  color: var(--muted);
+  font-size: 13px;
+  color: color-mix(in srgb, var(--muted) 55%, transparent);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -950,8 +963,8 @@ svg {
 }
 
 .tab-icon svg {
-  width: 32px;
-  height: 32px;
+  width: 27px;
+  height: 27px;
   stroke-width: 1.25;
 }
 
@@ -1197,7 +1210,8 @@ svg {
 }
 
 .station-card-number {
-  margin-right: 8px;
+  align-self: center;
+  margin-right: 4px;
   font-size: 12px;
   color: var(--muted);
 }
@@ -1230,7 +1244,6 @@ svg {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 4px;
   font-size: 12px;
   color: color-mix(in srgb, var(--on-green) 40%, transparent);
 }
@@ -1326,6 +1339,18 @@ svg {
   margin-top: 4px;
   font-size: 14px;
   color: var(--muted);
+}
+
+.station-number .never-visited {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 12%, transparent);
+  color: var(--muted);
+  font-size: 11px;
+  vertical-align: 1px;
 }
 
 .station-number span {
@@ -1898,13 +1923,6 @@ svg {
 .line-progress {
   display: grid;
   gap: 20px;
-  --tint: 42%;
-}
-
-@media (prefers-color-scheme: dark) {
-  .line-progress {
-    --tint: 55%;
-  }
 }
 
 .line-progress .progress div {

@@ -44,8 +44,7 @@ function VisitMark({ isVisited }) {
   if (!isVisited) return null
   return (
     <span className="visited-label">
-      Visitée
-      <svg className="visit-mark is-visited" viewBox="0 0 24 24" aria-hidden="true">
+      <svg className="visit-mark is-visited" viewBox="0 0 24 24" role="img" aria-label="Visitée">
         <polygon points={outline} />
         <path d="m8.8 12.3 2.2 2.2 4.2-4.6" />
       </svg>
@@ -56,7 +55,7 @@ function VisitMark({ isVisited }) {
 // Card glissable vers la gauche : relâchée au-delà du seuil, elle marque la
 // station comme visitée, ou annule la visite ; elle revient ensuite en rebondissant.
 // `compact` : card réduite au nom (station visitée, onglet Stations).
-function SwipeCard({ station, tab, isVisited, showMark, showNumber, compact, onToggle }) {
+function SwipeCard({ station, tab, isVisited, showMark, compact, onToggle }) {
   const [shift, setShift] = useState(0)
   // Distance réelle, à jour à chaque mouvement : l'état affiché peut avoir un temps
   // de retard, et un relâchement rapide doit décider sur la position du doigt.
@@ -156,12 +155,10 @@ function SwipeCard({ station, tab, isVisited, showMark, showNumber, compact, onT
         onDragStart={(event) => event.preventDefault()}
       >
         <span>
-          <span className="station-name">
-            {showNumber && <span className="station-card-number">{formatNumber(station.id)}</span>}
-            {station.name}
-          </span>
+          <span className="station-name">{station.name}</span>
           {!compact && (
             <span className="line-badges">
+              <span className="station-card-number">{formatNumber(station.id)}</span>
               {station.lines.map((id) => (
                 <LineBadge key={id} id={id} />
               ))}
@@ -181,7 +178,6 @@ export default function StationList({
   tab,
   visited,
   showMark,
-  showNumber,
   onToggle,
   leavingId,
   onLeft,
@@ -201,7 +197,6 @@ export default function StationList({
             tab={tab}
             isVisited={visited.includes(station.id)}
             showMark={showMark}
-            showNumber={showNumber}
             compact={showMark && visited.includes(station.id)}
             onToggle={onToggle}
           />

@@ -5,9 +5,10 @@ import LineFilter from '../components/LineFilter.jsx'
 import { VisitIcon } from '../components/StationList.jsx'
 import { openSheet } from '../components/Sheet.jsx'
 import { closeIcon, infoIcon } from '../components/icons.jsx'
+import { filterStations } from '../lib/search.js'
 import { lineById } from '../data/lines.js'
 import { mapData } from '../data/map.js'
-import { stations } from '../data/stations.js'
+import { stationById, stations } from '../data/stations.js'
 import { project } from '../lib/projection.js'
 
 // Carte schématique dessinée par l'app : la vue est une transformation
@@ -17,7 +18,7 @@ import { project } from '../lib/projection.js'
 const points = stations.map((station) => ({ station, xy: project(station.lat, station.lng) }))
 const MAX_ZOOM = 40 // par rapport à la vue d'ensemble du réseau
 const TAP_RADIUS = 28 // px : on choisit la station la plus proche du doigt
-const INSETS = { top: 80, bottom: 100, side: 16 } // place prise par les commandes
+const INSETS = { top: 130, bottom: 100, side: 16 } // place prise par les commandes
 
 // Paliers de zoom (pixels par mètre) : noms des grandes correspondances, puis de toutes les stations.
 const zoomClass = (s) => (s >= 0.13 ? 'zoom-3' : s >= 0.065 ? 'zoom-2' : 'zoom-1')
@@ -76,6 +77,19 @@ export default function Carte({ visited, onOpen, active, recenter }) {
   const frame = useRef(0)
   const [selected, setSelected] = useState(null)
   const [line, setLine] = useState(null)
+  const [query, setQuery] = useState('')
+  const matches = query ? filterStations(stations, { query, line: null }).slice(0, 6) : []
+
+  // Recherche : la carte zoome sur la station choisie et ouvre sa bulle.
+  const goToStation = (station) => {
+    setQuery('')
+    setLine(null)
+    setSelected(station)
+    const [x, y] = project(station.lat, station.lng)
+    const { width, height } = size.current
+    const s = Math.max(view.current.s, 0.16)
+    animateTo({ s, tx: width / 2 - x * s, ty: (height - INSETS.bottom) / 2 - y * s }, 480)
+  }
   const discovered = useMemo(() => discoveredEdges(visited), [visited])
 
   // Vue qui fait tenir un cadre (en mètres) dans la zone libre de l'écran.
@@ -223,7 +237,10 @@ export default function Carte({ visited, onOpen, active, recenter }) {
       return
     }
     lastTap.current = { ...point, time: now }
-    setSelected(stationAt(point.x, point.y))
+    // Un nom de station touché sélectionne sa station ; sinon, la plus proche du doigt.
+    const label = document.elementFromPoint(event.clientX, event.clientY)?.closest('.map-station')
+    const byLabel = label && !label.classList.contains('is-dim') ? stationById[label.dataset.id] : null
+    setSelected(byLabel ?? stationAt(point.x, point.y))
   }
 
   useEffect(() => {
@@ -298,7 +315,7 @@ export default function Carte({ visited, onOpen, active, recenter }) {
               selected?.id === station.id && 'is-selected',
             ]
             return (
-              <g key={station.id} className={classes.filter(Boolean).join(' ')}>
+              <g key={station.id} data-id={station.id} className={classes.filter(Boolean).join(' ')}>
                 <circle cx={x} cy={y} />
                 <text x={x} y={y}>
                   {station.name}
@@ -311,6 +328,54 @@ export default function Carte({ visited, onOpen, active, recenter }) {
 
       <div className="map-top">
         <h1 className="visually-hidden">Carte</h1>
+        <div className="map-search">
+          <label className="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm4.8 11.3L20 20" />
+            </svg>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && matches[0]) goToStation(matches[0])
+              }}
+              placeholder="Rechercher une station"
+              aria-label="Rechercher une station sur la carte"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck="false"
+              enterKeyHint="search"
+            />
+            {query && (
+              <button type="button" className="search-clear" aria-label="Effacer la recherche" onClick={() => setQuery('')}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  {closeIcon}
+                </svg>
+              </button>
+            )}
+          </label>
+          {query && (
+            <ul className="map-results card">
+              {matches.length ? (
+                matches.map((station) => (
+                  <li key={station.id}>
+                    <button type="button" onClick={() => goToStation(station)}>
+                      <span>{station.name}</span>
+                      <span className="line-badges">
+                        {station.lines.map((id) => (
+                          <LineBadge key={id} id={id} />
+                        ))}
+                      </span>
+                    </button>
+                  </li>
+                ))
+              ) : (
+                <li className="map-results-empty">Aucune station ne correspond</li>
+              )}
+            </ul>
+          )}
+        </div>
         <LineFilter line={line} onChange={chooseLine} />
       </div>
 
@@ -349,7 +414,7 @@ export default function Carte({ visited, onOpen, active, recenter }) {
             </span>
           </div>
           <button type="button" className="map-bubble-open" onClick={() => onOpen(selected.id)}>
-            Voir la fiche
+            Voir la station
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m9 5 7 7-7 7" />
             </svg>

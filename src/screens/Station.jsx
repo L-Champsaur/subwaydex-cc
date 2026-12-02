@@ -125,6 +125,7 @@ export default function Station({
             <h1>{station.name}</h1>
             <p className="station-number">
               {formatNumber(station.id)} <span>/ {stations.length}</span>
+              {!isVisited && <span className="never-visited">Jamais visitée</span>}
             </p>
           </div>
           <div className="stamp-slot" role="status">
