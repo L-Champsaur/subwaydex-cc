@@ -3,7 +3,7 @@ import About from '../components/About.jsx'
 import LineBadge from '../components/LineBadge.jsx'
 import LineFilter from '../components/LineFilter.jsx'
 import { openSheet } from '../components/Sheet.jsx'
-import { closeIcon, infoIcon, locateIcon } from '../components/icons.jsx'
+import { closeIcon, infoIcon } from '../components/icons.jsx'
 import { lineById } from '../data/lines.js'
 import { mapData } from '../data/map.js'
 import { stations } from '../data/stations.js'
@@ -17,7 +17,7 @@ import { project } from '../lib/projection.js'
 const points = stations.map((station) => ({ station, xy: project(station.lat, station.lng) }))
 const MAX_ZOOM = 40 // par rapport à la vue d'ensemble du réseau
 const TAP_RADIUS = 28 // px : on choisit la station la plus proche du doigt
-const INSETS = { top: 150, bottom: 100, side: 16 } // place prise par les commandes
+const INSETS = { top: 80, bottom: 100, side: 16 } // place prise par les commandes
 
 // Paliers de zoom (pixels par mètre) : noms des grandes correspondances, puis de toutes les stations.
 const zoomClass = (s) => (s >= 0.13 ? 'zoom-3' : s >= 0.065 ? 'zoom-2' : 'zoom-1')
@@ -27,6 +27,11 @@ function boundsOf(xys) {
   const ys = xys.map(([, y]) => y)
   return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) }
 }
+
+// Vue de départ : les stations situées dans Paris (les bois, très étendus,
+// décentreraient la carte).
+const parisView = () =>
+  boundsOf(points.filter(({ station }) => station.place.startsWith('Paris')).map(({ xy }) => xy))
 
 export default function Carte({ visited, onOpen }) {
   const box = useRef(null)
@@ -95,7 +100,7 @@ export default function Carte({ visited, onOpen }) {
       if (!width || !height) return
       const first = size.current.width === 0
       size.current = { width, height }
-      if (first) apply(fit(mapData.parisBounds))
+      if (first) apply(fit(parisView()))
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -196,12 +201,7 @@ export default function Carte({ visited, onOpen }) {
     const xys = id
       ? points.filter(({ station }) => station.lines.includes(id)).map(({ xy }) => xy)
       : null
-    animateTo(fit(xys ? boundsOf(xys) : mapData.parisBounds))
-  }
-
-  const recenter = () => {
-    const xys = line ? points.filter(({ station }) => station.lines.includes(line)).map(({ xy }) => xy) : null
-    animateTo(fit(xys ? boundsOf(xys) : mapData.parisBounds))
+    animateTo(fit(xys ? boundsOf(xys) : parisView()))
   }
 
   return (
@@ -217,6 +217,8 @@ export default function Carte({ visited, onOpen }) {
         aria-label="Carte des stations du métro"
       >
         <g ref={layer}>
+          <path className="map-park" d={mapData.parks} />
+          <path className="map-street" d={mapData.streets} />
           <path className="map-seine" d={mapData.seine} />
           {mapData.arrondissements.map(({ n, d }) => (
             <path key={n} className="map-district" d={d} />
@@ -257,16 +259,8 @@ export default function Carte({ visited, onOpen }) {
       </svg>
 
       <div className="map-top">
-        <h1>Carte</h1>
+        <h1 className="visually-hidden">Carte</h1>
         <LineFilter line={line} onChange={chooseLine} />
-      </div>
-
-      <div className="map-tools">
-        <button type="button" aria-label="Recentrer la carte" onClick={recenter}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            {locateIcon}
-          </svg>
-        </button>
       </div>
 
       <button type="button" className="map-credits" onClick={() => openSheet(about)}>
@@ -288,18 +282,26 @@ export default function Carte({ visited, onOpen }) {
               {closeIcon}
             </svg>
           </button>
-          <p className="map-bubble-name">{selected.name}</p>
+          <p className="map-bubble-title">
+            <span className="map-bubble-name">{selected.name}</span>
+            <span className="map-bubble-number">{formatNumber(selected.id)}</span>
+          </p>
           <p className="map-bubble-meta">
-            {formatNumber(selected.id)} ·{' '}
             {visited.includes(selected.id) ? 'Visitée' : 'Pas encore visitée'}
           </p>
-          <div className="line-badges">
-            {selected.lines.map((id) => (
-              <LineBadge key={id} id={id} />
-            ))}
+          <div className="map-bubble-lines">
+            <span>{selected.lines.length > 1 ? 'Lignes' : 'Ligne'}</span>
+            <span className="line-badges">
+              {selected.lines.map((id) => (
+                <LineBadge key={id} id={id} />
+              ))}
+            </span>
           </div>
           <button type="button" className="map-bubble-open" onClick={() => onOpen(selected.id)}>
             Voir la fiche
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9 5 7 7-7 7" />
+            </svg>
           </button>
         </div>
       )}

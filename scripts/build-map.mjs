@@ -2,7 +2,8 @@
 // les projette en mètres, les simplifie et écrit src/data/map.js.
 // Usage : node scripts/build-map.mjs [dossier de cache]
 // Sources (licence ODbL) : Île-de-France Mobilités (tracés des lignes),
-// Ville de Paris (arrondissements), contributeurs OpenStreetMap (Seine, périphérique).
+// Ville de Paris (arrondissements), contributeurs OpenStreetMap (Seine, périphérique,
+// grands axes, parcs).
 import fs from 'node:fs'
 import path from 'node:path'
 import { project } from '../src/lib/projection.js'
@@ -49,6 +50,37 @@ const ring = await cached(
   ),
 )
 
+// Détails : grands axes (routes principales) et grands espaces verts de Paris.
+const streets = await cached(
+  'rues.json',
+  'https://overpass-api.de/api/interpreter',
+  overpass('[out:json][timeout:120];way["highway"~"^(trunk|primary)$"](48.815,2.25,48.905,2.42);out geom;'),
+)
+const PARKS = [
+  'Bois de Boulogne',
+  'Bois de Vincennes',
+  'Parc des Buttes-Chaumont',
+  'Jardin du Luxembourg',
+  'Jardin des Tuileries',
+  'Parc Montsouris',
+  'Parc de la Villette',
+  'Champ-de-Mars',
+  'Jardin des Plantes',
+  'Parc Monceau',
+  'Parc André-Citroën',
+  'Parc de Bercy',
+  'Cimetière du Père-Lachaise',
+  'Cimetière du Montparnasse',
+  'Cimetière de Montmartre',
+]
+const parks = await cached(
+  'parcs.json',
+  'https://overpass-api.de/api/interpreter',
+  overpass(
+    `[out:json][timeout:120];(wr["name"~"^(${PARKS.join('|')})$"]["leisure"](48.80,2.20,48.92,2.47);wr["name"~"^(${PARKS.join('|')})$"]["landuse"](48.80,2.20,48.92,2.47););out geom;`,
+  ),
+)
+
 // Douglas-Peucker sur des points projetés.
 function simplify(points, tolerance) {
   if (points.length < 3) return points
@@ -73,9 +105,19 @@ function simplify(points, tolerance) {
 }
 
 const toPoints = (coordinates) => coordinates.map(([lng, lat]) => project(lat, lng))
+// Contour fermé : simplifié en deux moitiés (sinon les extrémités confondues
+// rendent la distance au segment indéfinie).
+const simplifyRing = (points, tolerance) => {
+  const half = Math.floor(points.length / 2)
+  return [
+    ...simplify(points.slice(0, half + 1), tolerance).slice(0, -1),
+    ...simplify(points.slice(half), tolerance),
+  ]
+}
+
 const toPath = (parts, tolerance, close = false) =>
   parts
-    .map((points) => simplify(points, tolerance))
+    .map((points) => (close ? simplifyRing(points, tolerance) : simplify(points, tolerance)))
     .filter((points) => points.length > 1)
     .map((points) => `M${points.map(([x, y]) => `${x} ${y}`).join('L')}${close ? 'Z' : ''}`)
     .join('')
@@ -123,8 +165,17 @@ const parisBounds = {
   maxY: Math.max(...paris.map(([, y]) => y)),
 }
 
+// Parcs : contours extérieurs (chemins fermés ou membres « outer » des relations).
+const parkRings = parks.elements.flatMap((element) =>
+  element.type === 'way'
+    ? [element.geometry]
+    : (element.members ?? []).filter((m) => m.role === 'outer' && m.geometry).map((m) => m.geometry),
+)
+
 const data = {
   bounds,
+  parks: toPath(parkRings.map((ring) => ring.map(({ lat, lon }) => project(lat, lon))), 15, true),
+  streets: fromOsm(streets, 12),
   parisBounds,
   seine: fromOsm(seine, 12),
   peripherique: fromOsm(ring, 10),
@@ -138,7 +189,7 @@ fs.writeFileSync(
 // Coordonnées en mètres depuis le centre de Paris (voir src/lib/projection.js).
 // Données sous licence ODbL : © Île-de-France Mobilités (tracés des lignes),
 // © Ville de Paris (arrondissements), © contributeurs OpenStreetMap (Seine,
-// boulevard périphérique). Ce fichier, base de données dérivée, est lui aussi
+// boulevard périphérique, grands axes, parcs). Ce fichier, base de données dérivée, est lui aussi
 // diffusé sous licence ODbL (https://opendatacommons.org/licenses/odbl/).
 export const mapData = ${JSON.stringify(data)}
 `,

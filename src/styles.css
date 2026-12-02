@@ -465,11 +465,13 @@ svg {
   position: absolute;
   inset: 0;
   --seine: #CFE0E6;
+  --park: color-mix(in srgb, var(--green) 28%, transparent);
 }
 
 @media (prefers-color-scheme: dark) {
   .map {
     --seine: #23343A;
+    --park: color-mix(in srgb, var(--green) 55%, transparent);
   }
 }
 
@@ -486,6 +488,26 @@ svg {
 
 .map-svg:active {
   cursor: grabbing;
+}
+
+.map-park {
+  fill: var(--park);
+  stroke: none;
+}
+
+.map-street {
+  fill: none;
+  stroke: color-mix(in srgb, var(--muted) 16%, transparent);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.zoom-2 .map-street,
+.zoom-3 .map-street {
+  stroke: color-mix(in srgb, var(--muted) 24%, transparent);
+  stroke-width: 1.5;
 }
 
 .map-seine {
@@ -597,8 +619,13 @@ svg {
   pointer-events: auto;
 }
 
-.map-top h1 {
-  margin-bottom: 4px;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .map-top .line-filter {
@@ -606,28 +633,6 @@ svg {
   margin: 0 calc(-1 * var(--gutter));
   padding: 4px 0 10px;
   background: none;
-}
-
-.map-tools {
-  position: absolute;
-  right: var(--gutter);
-  bottom: calc(var(--tab-height) + var(--gutter) + 8px);
-}
-
-.map-tools button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--card);
-  box-shadow: 0 2px 12px rgb(0 0 0 / 0.14);
-  color: var(--text);
-}
-
-.map-tools svg {
-  width: 22px;
-  height: 22px;
 }
 
 .map-credits {
@@ -666,9 +671,29 @@ svg {
   }
 }
 
-.map-bubble-name {
+.map-bubble-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
   padding-right: 40px;
+}
+
+.map-bubble-name {
   font: 400 24px/1.15 var(--serif);
+}
+
+.map-bubble-number {
+  flex: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.map-bubble-lines {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .map-bubble-meta {
@@ -693,11 +718,21 @@ svg {
 }
 
 .map-bubble-open {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
   min-height: 44px;
   margin-top: 4px;
   border-radius: var(--radius);
-  background: var(--action);
-  color: var(--on-action);
+  background: color-mix(in srgb, var(--muted) 9%, transparent);
+  color: var(--text);
+  font-size: 15px;
+}
+
+.map-bubble-open svg {
+  width: 18px;
+  height: 18px;
 }
 
 /* À propos */
