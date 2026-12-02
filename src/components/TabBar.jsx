@@ -1,9 +1,10 @@
-import { medalIcon, metroIcon, stampIcon } from './icons.jsx'
+import { haptic } from '../lib/haptics.js'
+import { cupIcon, metroIcon, stampIcon } from './icons.jsx'
 
 const tabs = [
   { id: 'explorer', label: 'Stations', icon: metroIcon },
   { id: 'collection', label: 'Visitées', icon: stampIcon },
-  { id: 'progression', label: 'Progrès', icon: medalIcon },
+  { id: 'progression', label: 'Progrès', icon: cupIcon },
 ]
 
 export const tabIds = tabs.map((tab) => tab.id)
@@ -18,6 +19,9 @@ export default function TabBar({ current, hasNews }) {
             key={id}
             href={`#/${id}`}
             aria-current={id === current ? 'page' : undefined}
+            onClick={() => {
+              if (id !== current) haptic()
+            }}
             aria-label={badge ? `${label}, nouvelle station` : label}
           >
             <span className="tab-icon">

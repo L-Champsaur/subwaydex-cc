@@ -14,8 +14,8 @@ export default function Collection({ visited, leaving, onLeft, onToggle }) {
       leavingId={leaving}
       onLeft={onLeft}
       empty={{
-        title: 'Aucune station visitée pour le moment',
-        hint: 'Ouvrez une station et maintenez le bouton de validation, ou faites glisser sa carte vers la droite.',
+        title: 'Aucune visite pour l’instant',
+        hint: 'Glissez une station vers la gauche pour la valider.',
       }}
     />
   )

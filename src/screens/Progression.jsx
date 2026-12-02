@@ -39,8 +39,8 @@ function TitleList({ count, currentLevel }) {
             <div>
               <p>{name}</p>
               <p className="title-list-rule">
-                {from === 0 ? 'Au départ' : `Dès ${from} station${from > 1 ? 's' : ''}`}
-                {level === currentLevel && ` · votre titre, avec ${count}`}
+                {from} station{from > 1 ? 's' : ''} visitée{from > 1 ? 's' : ''}
+                {level === currentLevel && ` · votre titre (${count})`}
               </p>
             </div>
           </li>
@@ -106,8 +106,8 @@ export default function Progression({ visited }) {
               <div style={{ width: `${percent}%`, background: color }} />
             </div>
             <p>
-              {formatPercent(percent)}
-              <span>
+              <span className="line-percent">{formatPercent(percent)}</span>
+              <span className="line-count">
                 {done}/{total}
               </span>
             </p>

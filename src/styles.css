@@ -292,6 +292,39 @@ svg {
   padding-top: calc(var(--gutter) + env(safe-area-inset-top));
 }
 
+/* Pastille de confirmation */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--tab-height) + 16px);
+  z-index: 6;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 14px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.2);
+  pointer-events: none;
+  animation: toast 1500ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes toast {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 12px) scale(0.9);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+}
+
 /* Barre d'onglets */
 
 .tab-bar {
@@ -304,7 +337,13 @@ svg {
   background: color-mix(in srgb, var(--card) 86%, transparent);
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
   backdrop-filter: blur(20px) saturate(1.6);
-  box-shadow: 0 -4px 24px rgb(0 0 0 / 0.07);
+  box-shadow: 0 -2px 6px rgb(0 0 0 / 0.06), 0 -8px 32px rgb(0 0 0 / 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+  .tab-bar {
+    box-shadow: 0 -2px 8px rgb(0 0 0 / 0.35), 0 -10px 36px rgb(0 0 0 / 0.55);
+  }
 }
 
 .tab-bar a {
@@ -463,35 +502,38 @@ svg {
   stroke-width: 2.5;
 }
 
-.ill-body {
-  fill: color-mix(in srgb, var(--green) 45%, transparent);
+.ill-fill {
+  fill: color-mix(in srgb, var(--green) 35%, var(--card));
 }
 
-.ill-window {
+.ill-ring {
   fill: var(--card);
-}
-
-.ill-lights {
-  stroke-width: 6;
-}
-
-.ill-badge {
-  fill: var(--action);
-  stroke: none;
+  stroke-width: 2;
 }
 
 .ill-mark {
-  stroke: var(--on-action);
-  stroke-width: 3;
-}
-
-.ill-lens {
-  fill: color-mix(in srgb, var(--card) 85%, transparent);
+  stroke: var(--primary);
   stroke-width: 4;
 }
 
+.ill-train {
+  stroke-width: 2.5;
+}
+
+.ill-train > path:first-child {
+  fill: var(--card);
+}
+
+.ill-window {
+  fill: color-mix(in srgb, var(--green) 35%, var(--card));
+}
+
+.ill-lights {
+  stroke-width: 5;
+}
+
 .ill-handle {
-  stroke-width: 6;
+  stroke-width: 9;
 }
 
 /* Reste en haut pendant le défilement : le filtre choisi est toujours accessible. */
@@ -575,6 +617,14 @@ svg {
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
+}
+
+.station-card.is-compact {
+  padding-block: 9px;
+}
+
+.station-card.is-compact .station-name {
+  margin-bottom: 0;
 }
 
 .station-card .line-badges {
@@ -798,15 +848,6 @@ svg {
   gap: 12px;
 }
 
-.hold-hint {
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--card);
-  box-shadow: 0 2px 12px rgb(0 0 0 / 0.08);
-  font-size: 13px;
-  color: var(--muted);
-}
-
 .hold-button {
   --p: 0;
   position: relative;
@@ -844,12 +885,113 @@ svg {
   stroke-width: 2;
 }
 
-/* Histoire masquée tant que la station n'est pas visitée */
-
-.locked p {
-  color: var(--muted);
+/* Tutoriel de la première visite : voile sous le bouton, au-dessus du reste. */
+.tutorial {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  background: rgb(0 0 0 / 0.62);
+  animation: fade-in 250ms ease-out;
 }
 
+.tutorial p {
+  position: absolute;
+  right: calc(var(--gutter) + 40px);
+  bottom: calc(var(--tab-height) + var(--gutter) + 150px);
+  max-width: 230px;
+  color: #FFFFFF;
+  font: 400 24px/1.2 var(--serif);
+  text-align: right;
+}
+
+.tutorial-arrow {
+  position: absolute;
+  right: calc(var(--gutter) + 52px);
+  bottom: calc(var(--tab-height) + var(--gutter) + 40px);
+  width: 120px;
+  height: 90px;
+  color: #FFFFFF;
+  stroke-width: 2.5;
+}
+
+.hold {
+  z-index: 5;
+}
+
+/* Histoire masquée tant que la station n'est pas visitée */
+
+.station-body .card.locked {
+  position: relative;
+  margin-top: 8px;
+  padding: 22px var(--text-inset);
+  overflow: hidden;
+  background: repeating-linear-gradient(
+      -45deg,
+      transparent 0 10px,
+      color-mix(in srgb, var(--muted) 6%, transparent) 10px 20px
+    ),
+    var(--card);
+}
+
+/* Faux texte flouté derrière le cadenas. */
+.locked-lines {
+  display: grid;
+  gap: 10px;
+  filter: blur(3px);
+  opacity: 0.5;
+}
+
+.locked-lines span {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--muted);
+}
+
+.locked-lines span:nth-child(2) {
+  width: 85%;
+}
+
+.locked-lines span:nth-child(3) {
+  width: 92%;
+}
+
+.locked-lines span:nth-child(5) {
+  width: 55%;
+}
+
+.locked-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.locked-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--card);
+}
+
+.locked-icon svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+}
+
+.station-body .card.locked p {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.discoveries,
 .discoveries > .card + .card {
   margin-top: 8px;
 }
@@ -886,9 +1028,10 @@ svg {
   position: absolute;
   inset: 0;
   display: flex;
+  justify-content: flex-end;
   align-items: center;
   gap: 6px;
-  padding-left: 16px;
+  padding-right: 16px;
   border-radius: var(--radius);
   font-size: 14px;
   opacity: 0;
@@ -946,19 +1089,10 @@ svg {
 
 .station-list li.is-leaving {
   overflow: hidden;
-  animation: leave 650ms 250ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-.station-list li.is-leaving .station-card {
-  animation: leave-card 650ms 250ms ease-in forwards;
+  animation: leave 320ms 150ms ease-in forwards;
 }
 
 @keyframes leave {
-  60% {
-    grid-template-rows: 1fr;
-    margin-bottom: 0;
-    opacity: 1;
-  }
   to {
     grid-template-rows: 0fr;
     margin-bottom: -6px;
@@ -966,19 +1100,8 @@ svg {
   }
 }
 
-@keyframes leave-card {
-  40% {
-    background: color-mix(in srgb, var(--danger) 14%, var(--card));
-  }
-  to {
-    background: color-mix(in srgb, var(--danger) 14%, var(--card));
-    transform: translateX(48px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .station-list li.is-leaving,
-  .station-list li.is-leaving .station-card {
+  .station-list li.is-leaving {
     animation-duration: 1ms;
     animation-delay: 0s;
   }
@@ -1025,18 +1148,18 @@ svg {
 
 .title-help {
   position: absolute;
-  top: 2px;
-  right: 2px;
+  top: 0;
+  right: 0;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  color: var(--muted);
+  width: 44px;
+  height: 44px;
+  color: color-mix(in srgb, var(--text) 62%, transparent);
 }
 
 .title-help svg {
-  width: 20px;
-  height: 20px;
+  width: 26px;
+  height: 26px;
 }
 
 .title-step {
@@ -1130,7 +1253,7 @@ svg {
 
 .line-progress {
   display: grid;
-  gap: 14px;
+  gap: 20px;
 }
 
 .section-title {
@@ -1149,7 +1272,12 @@ svg {
   text-align: right;
 }
 
-.line-progress p span {
+.line-percent {
+  display: block;
+  font: 400 19px/1.05 var(--serif);
+}
+
+.line-progress p .line-count {
   display: block;
   font-size: 11px;
   color: color-mix(in srgb, var(--muted) 75%, transparent);

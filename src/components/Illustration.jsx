@@ -1,37 +1,36 @@
-// Petites illustrations des écrans vides : rame de métro vue de face, avec un
-// point d'interrogation (aucun résultat) ou une loupe (aucune visite).
-function Train() {
+// Illustrations des écrans vides, chacune d'un seul tenant :
+// - aucun résultat : un panneau de station sur son poteau, un « ? » à la place du nom ;
+// - aucune visite : une loupe dont la lentille encadre une rame de métro.
+function NotFound() {
   return (
-    <g>
-      <path
-        className="ill-body"
-        d="M30 60a30 30 0 0 1 60 0v22a12 12 0 0 1-12 12H42a12 12 0 0 1-12-12Z"
-      />
-      <path className="ill-window" d="M40 66v-7a10 10 0 0 1 10-10h20a10 10 0 0 1 10 10v7Z" />
-      <path d="M41 80h.01M79 80h.01" className="ill-lights" />
-      <path d="m42 94-7 10m43-10 7 10M22 106h76" />
-    </g>
+    <>
+      <path d="M60 64v38M44 104h32" />
+      <circle className="ill-fill" cx="60" cy="40" r="26" />
+      <circle className="ill-ring" cx="60" cy="40" r="19" />
+      <path className="ill-mark" d="M53 34a7 7 0 1 1 9.8 6.4c-2 .9-2.8 2.3-2.8 4.4M60 52h.01" />
+    </>
+  )
+}
+
+function NoVisit() {
+  return (
+    <>
+      <path className="ill-handle" d="m80 80 20 20" />
+      <circle className="ill-fill" cx="54" cy="54" r="34" />
+      <g className="ill-train">
+        <path d="M40 58a14 14 0 0 1 28 0v11a6 6 0 0 1-6 6H46a6 6 0 0 1-6-6Z" />
+        <path className="ill-window" d="M45 61v-3a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v3Z" />
+        <path d="M47 68h.01M61 68h.01" className="ill-lights" />
+        <path d="m47 75-3 5m17-5 3 5" />
+      </g>
+    </>
   )
 }
 
 export default function Illustration({ kind }) {
   return (
     <svg className="illustration" viewBox="0 0 120 120" aria-hidden="true">
-      {kind === 'not-found' ? (
-        <>
-          <Train />
-          <circle className="ill-badge" cx="92" cy="28" r="16" />
-          <path className="ill-mark" d="M86.5 23.5a5.5 5.5 0 1 1 7.8 5c-1.6.8-2.3 1.8-2.3 3.5M92 38.5h.01" />
-        </>
-      ) : (
-        <>
-          <g transform="translate(-12 0)">
-            <Train />
-          </g>
-          <circle className="ill-lens" cx="86" cy="70" r="17" />
-          <path className="ill-handle" d="m98.5 82.5 11 11" />
-        </>
-      )}
+      {kind === 'not-found' ? <NotFound /> : <NoVisit />}
     </svg>
   )
 }

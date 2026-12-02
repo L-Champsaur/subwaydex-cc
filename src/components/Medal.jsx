@@ -4,7 +4,7 @@ import { BrandTrain } from './icons.jsx'
 
 // Dégradé clair → sombre → clair pour l'effet métallique, puis teinte du motif.
 const metals = {
-  grey: { stops: ['#EDEDED', '#B4B4B4', '#7E7E7E', '#D6D6D6'], ink: '#5A5A5A' },
+  grey: { stops: ['#D9D9D9', '#C9C9C9', '#B8B8B8', '#D2D2D2'], ink: '#8A8A8A' },
   bronze: { stops: ['#F6CFA8', '#CD8E50', '#8B5429', '#E7B282'], ink: '#5E3517' },
   silver: { stops: ['#FFFFFF', '#D3D8DE', '#8F97A1', '#EEF1F4'], ink: '#4A515B' },
   gold: { stops: ['#FFF3B8', '#F2C94C', '#B8860B', '#FCE79A'], ink: '#6B4C00' },
@@ -82,7 +82,9 @@ export default function Medal({ level }) {
       </defs>
       {laurels > 0 && <Laurels size={laurels} color={stops[2]} />}
       <circle cx="60" cy="58" r="34" fill={`url(#${id}m)`} />
-      <circle cx="60" cy="58" r="27.5" fill="none" stroke={`url(#${id}r)`} strokeWidth="2.5" />
+      {metal !== 'grey' && (
+        <circle cx="60" cy="58" r="27.5" fill="none" stroke={`url(#${id}r)`} strokeWidth="2.5" />
+      )}
       <g transform="translate(39 37) scale(1.75)">
         <BrandTrain color={ink} window={stops[1]} />
       </g>

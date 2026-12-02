@@ -7,11 +7,15 @@ import LineBadge from './LineBadge.jsx'
 // Même forme que le tampon de la fiche, à la taille du cercle en pointillé.
 const outline = scallop({ center: 12, radius: 8.1, depth: 0.6, waves: 14 })
 const THRESHOLD = 72
-const MAX_SHIFT = 190
+const MAX_SHIFT = 156
 
-// Au-delà du seuil, la card suit le doigt avec une légère résistance.
-const follow = (dx) =>
-  dx <= THRESHOLD ? Math.max(0, dx) : Math.min(MAX_SHIFT, THRESHOLD + (dx - THRESHOLD) * 0.7)
+// Glissement vers la gauche : la card suit le doigt, freine après le seuil et
+// s'arrête net à MAX_SHIFT. Renvoie une distance positive.
+const follow = (dx) => {
+  const distance = Math.max(0, -dx)
+  if (distance <= THRESHOLD) return distance
+  return Math.min(MAX_SHIFT, THRESHOLD + (distance - THRESHOLD) * 0.5)
+}
 
 function VisitMark({ isVisited }) {
   if (!isVisited) {
@@ -32,9 +36,10 @@ function VisitMark({ isVisited }) {
   )
 }
 
-// Card glissable vers la droite : relâchée au-delà du seuil, elle marque la
+// Card glissable vers la gauche : relâchée au-delà du seuil, elle marque la
 // station comme visitée, ou annule la visite si elle l'était déjà.
-function SwipeCard({ station, tab, isVisited, showMark, onToggle }) {
+// `compact` : card réduite au nom (station visitée, onglet Stations).
+function SwipeCard({ station, tab, isVisited, showMark, compact, onToggle }) {
   const [shift, setShift] = useState(0)
   const gesture = useRef(null)
   const swiped = useRef(false)
@@ -60,9 +65,9 @@ function SwipeCard({ station, tab, isVisited, showMark, onToggle }) {
         {isVisited ? 'Annuler la visite' : 'Visitée'}
       </div>
       <a
-        className="card station-card"
         href={`#/${tab}/${station.id}`}
-        style={{ transform: shift ? `translateX(${shift}px)` : undefined }}
+        className={compact ? 'card station-card is-compact' : 'card station-card'}
+        style={{ transform: shift ? `translateX(${-shift}px)` : undefined }}
         onPointerDown={(event) => {
           if (event.pointerType === 'mouse' && event.button !== 0) return
           gesture.current = { x: event.clientX, y: event.clientY, axis: null }
@@ -84,7 +89,12 @@ function SwipeCard({ station, tab, isVisited, showMark, onToggle }) {
           setShift(next)
         }}
         onPointerUp={() => {
-          if (gesture.current?.axis === 'x' && shift >= THRESHOLD) onToggle(station.id)
+          // Le clic qui suit immédiatement le glissement est ignoré, pas les suivants.
+          if (swiped.current) setTimeout(() => (swiped.current = false), 0)
+          if (gesture.current?.axis === 'x' && shift >= THRESHOLD) {
+            haptic()
+            onToggle(station.id)
+          }
           reset()
         }}
         onPointerCancel={reset}
@@ -99,11 +109,13 @@ function SwipeCard({ station, tab, isVisited, showMark, onToggle }) {
       >
         <span>
           <span className="station-name">{station.name}</span>
-          <span className="line-badges">
-            {station.lines.map((id) => (
-              <LineBadge key={id} id={id} />
-            ))}
-          </span>
+          {!compact && (
+            <span className="line-badges">
+              {station.lines.map((id) => (
+                <LineBadge key={id} id={id} />
+              ))}
+            </span>
+          )}
         </span>
         {showMark && <VisitMark isVisited={isVisited} />}
       </a>
@@ -137,6 +149,7 @@ export default function StationList({
             tab={tab}
             isVisited={visited.includes(station.id)}
             showMark={showMark}
+            compact={showMark && visited.includes(station.id)}
             onToggle={onToggle}
           />
         </li>

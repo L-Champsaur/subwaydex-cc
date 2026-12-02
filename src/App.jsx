@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import TabBar, { tabIds } from './components/TabBar.jsx'
 import { useRoute } from './lib/useRoute.js'
 import { useVisited } from './lib/useVisited.js'
@@ -9,6 +9,26 @@ import Station from './screens/Station.jsx'
 
 // Les écrans d'onglet restent montés et sont seulement masqués : recherche,
 // filtre et défilement sont conservés au retour d'une fiche.
+const TUTORIAL_KEY = 'subwaydex:tutorial-done'
+
+function readTutorialDone() {
+  try {
+    return localStorage.getItem(TUTORIAL_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+// Petite pastille flottante qui confirme une action, puis disparaît seule.
+function Toast({ toast, onDone }) {
+  if (!toast) return null
+  return (
+    <p key={toast.id} className="toast" role="status" onAnimationEnd={onDone}>
+      {toast.text}
+    </p>
+  )
+}
+
 function Screen({ active, motion, className = '', children }) {
   const state = active ? (motion ?? '') : 'is-hidden'
   return <section className={`screen ${className} ${state}`}>{children}</section>
@@ -24,9 +44,30 @@ export default function App() {
   // à la prochaine ouverture de leur fiche.
   const [toReveal, setToReveal] = useState([])
 
-  const toggleFromStations = (id) => {
-    if (!visited.includes(id)) setToReveal((ids) => [...ids, id])
+  const [toast, setToast] = useState(null)
+  // Tutoriel de la première visite : montré tant qu'aucune station n'a été visitée.
+  const [tutorialDone, setTutorialDone] = useState(readTutorialDone)
+
+  const markVisited = (id) => {
+    if (!tutorialDone) {
+      setTutorialDone(true)
+      try {
+        localStorage.setItem(TUTORIAL_KEY, '1')
+      } catch {
+        // Stockage indisponible : le tutoriel pourra réapparaître.
+      }
+    }
     toggle(id)
+  }
+
+  const toggleFromStations = (id) => {
+    if (visited.includes(id)) {
+      toggle(id)
+      return
+    }
+    setToReveal((ids) => [...ids, id])
+    setToast({ id: Date.now(), text: 'Station visitée' })
+    markVisited(id)
   }
   const unvisitWithExit = (id) => {
     setLeaving(id)
@@ -35,11 +76,15 @@ export default function App() {
 
   // Au changement d'onglet, le nouvel écran arrive du côté où se trouve son onglet.
   // Ouvrir ou fermer une fiche dans le même onglet ne déclenche pas cette animation.
+  // Après une annulation depuis la fiche, Visitées revient en glissant depuis la gauche.
   const view = `${tab}/${station?.id ?? ''}`
   const [last, setLast] = useState({ tab, view, motion: null })
+  const returning = useRef(false)
   if (last.view !== view) {
     const step = tabIds.indexOf(tab) - tabIds.indexOf(last.tab)
-    const motion = step === 0 ? null : step > 0 ? 'enter-forward' : 'enter-back'
+    let motion = step === 0 ? null : step > 0 ? 'enter-forward' : 'enter-back'
+    if (returning.current && !station) motion = 'enter-back'
+    returning.current = false
     setLast({ tab, view, motion })
   }
   const { motion } = last
@@ -76,12 +121,17 @@ export default function App() {
               isVisited={visited.includes(station.id)}
               reveal={toReveal.includes(station.id)}
               onRevealed={() => setToReveal((ids) => ids.filter((id) => id !== station.id))}
-              onVisit={() => toggle(station.id)}
-              onUndo={() => unvisitWithExit(station.id)}
+              tutorial={!tutorialDone && visited.length === 0}
+              onVisit={() => markVisited(station.id)}
+              onUndo={() => {
+                returning.current = true
+                unvisitWithExit(station.id)
+              }}
             />
           </Screen>
         )}
       </main>
+      <Toast toast={toast} onDone={() => setToast(null)} />
       <TabBar current={tab} hasNews={hasNews} />
     </div>
   )

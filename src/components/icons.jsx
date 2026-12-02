@@ -79,10 +79,13 @@ export const helpIcon = (
   </>
 )
 
-export const medalIcon = (
+export const cupIcon = (
   <>
-    <path d="m9 10.5-3-7.5h4l2 4.5 2-4.5h4l-3 7.5" />
-    <circle cx="12" cy="15" r="6" fill="currentColor" fillOpacity="0.2" />
-    <circle cx="12" cy="15" r="2.5" />
+    <path
+      fill="currentColor"
+      fillOpacity="0.2"
+      d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0Z"
+    />
+    <path d="M7.5 6H5v1.5A3 3 0 0 0 8 10.5M16.5 6H19v1.5a3 3 0 0 1-3 3M12 14v4M8.5 20h7M10 18h4" />
   </>
 )

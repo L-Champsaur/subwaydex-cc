@@ -39,12 +39,28 @@ function placeLabel(place) {
   return place.includes(' et ') ? `${base}s` : base
 }
 
+// Tutoriel de la première visite : voile sombre et flèche vers le bouton.
+function Tutorial({ pressing, onDismiss }) {
+  return (
+    <div className="tutorial" onClick={onDismiss}>
+      <p role="status">
+        {pressing ? 'Restez appuyé…' : 'Maintenez le bouton appuyé pour visiter la station'}
+      </p>
+      <svg className="tutorial-arrow" viewBox="0 0 120 90" aria-hidden="true">
+        <path d="M14 10c10 44 44 66 90 70M92 66l13 14-17 6" />
+      </svg>
+    </div>
+  )
+}
+
 // `reveal` : la station vient d'être visitée depuis une liste ; son histoire se
 // dévoile en animation à l'ouverture de la fiche.
+// `tutorial` : afficher le tutoriel de la première visite.
 export default function Station({
   station,
   tab,
   isVisited,
+  tutorial,
   reveal,
   onRevealed,
   onVisit,
@@ -53,6 +69,8 @@ export default function Station({
   // Le tampon ne s'anime qu'à la validation, pas à l'ouverture d'une station déjà visitée.
   const [justStamped, setJustStamped] = useState(false)
   const [revealing, setRevealing] = useState(reveal)
+  const [pressing, setPressing] = useState(false)
+  const [tutorialClosed, setTutorialClosed] = useState(false)
 
   useEffect(() => {
     if (reveal) onRevealed()
@@ -152,15 +170,31 @@ export default function Station({
           </div>
         ) : (
           <section className="card locked">
-            <Label icon={lockIcon} box={[5.25, 18.75]}>
-              Histoire
-            </Label>
-            <p>Visite cette station pour en apprendre plus.</p>
+            <div className="locked-lines" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
+            <div className="locked-content">
+              <span className="locked-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  {lockIcon}
+                </svg>
+              </span>
+              <p>Visite cette station pour en apprendre plus.</p>
+            </div>
           </section>
         )}
       </div>
 
-      {!isVisited && <HoldButton label="Station visitée" onComplete={handleVisit} />}
+      {!isVisited && tutorial && !tutorialClosed && (
+        <Tutorial pressing={pressing} onDismiss={() => setTutorialClosed(true)} />
+      )}
+      {!isVisited && (
+        <HoldButton label="Station visitée" onComplete={handleVisit} onPressChange={setPressing} />
+      )}
     </>
   )
 }

@@ -1,7 +1,7 @@
 // Titres d'explorateur, selon le nombre de stations visitées.
 // Paliers de médaille : 0 gris, 1-3 bronze, 4-6 argent, 7-9 or, 10 diamant.
 export const titles = [
-  { level: 0, name: 'Voyageur en partance', from: 0 },
+  { level: 0, name: 'Nouveau voyageur', from: 0 },
   { level: 1, name: 'Explorateur novice', from: 1 },
   { level: 2, name: 'Passager curieux', from: 10 },
   { level: 3, name: 'Habitué des correspondances', from: 25 },

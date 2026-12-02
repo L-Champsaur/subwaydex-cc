@@ -5,8 +5,9 @@ import { checkIcon } from './icons.jsx'
 const DURATION = 700
 
 // Bouton rond à maintenir : il se remplit de vert, puis valide quand il est plein.
-// Relâché avant, il se vide et rien ne se passe.
-export default function HoldButton({ label, onComplete }) {
+// Relâché avant, il se vide et rien ne se passe. `onPressChange(true|false)`
+// signale le début et la fin de l'appui (pour le tutoriel).
+export default function HoldButton({ label, onComplete, onPressChange }) {
   const button = useRef(null)
   const frame = useRef(0)
   const start = useRef(null)
@@ -32,6 +33,7 @@ export default function HoldButton({ label, onComplete }) {
   const press = () => {
     if (start.current !== null || done.current) return
     start.current = performance.now()
+    onPressChange?.(true)
     frame.current = requestAnimationFrame(tick)
   }
 
@@ -40,15 +42,13 @@ export default function HoldButton({ label, onComplete }) {
     cancelAnimationFrame(frame.current)
     start.current = null
     set(0, true)
+    onPressChange?.(false)
   }
 
   useEffect(() => () => cancelAnimationFrame(frame.current), [])
 
   return (
     <div className="hold">
-      <span className="hold-hint" aria-hidden="true">
-        Maintenez pour valider
-      </span>
       <button
         ref={button}
         type="button"
