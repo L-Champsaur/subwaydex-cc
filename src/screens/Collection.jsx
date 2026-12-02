@@ -8,7 +8,7 @@ export default function Collection({ visited, leaving, onLeft, onToggle, active 
   return (
     <StationBrowser
       title="Collection"
-      subtitle={count > 0 ? `${count} station${count > 1 ? 's' : ''}` : null}
+      subtitle={count > 0 ? `${count} station${count > 1 ? 's visitées' : ' visitée'}` : null}
       album
       active={active}
       tab="collection"

@@ -6,15 +6,15 @@ import LineBadge from './LineBadge.jsx'
 
 // Même forme que le tampon de la fiche, à la taille du cercle en pointillé.
 const outline = scallop({ center: 12, radius: 8.1, depth: 0.6, waves: 14 })
-const THRESHOLD = 48
-const MAX_SHIFT = 76
+const THRESHOLD = 64
+const STRETCH = 44
 
-// Distance parcourue dans le sens du geste : la card suit le doigt, freine après
-// le seuil et s'arrête net à MAX_SHIFT.
+// Distance parcourue vers la gauche : la card suit le doigt jusqu'au seuil, puis
+// s'étire de moins en moins (jusqu'à STRETCH px de plus), comme un élastique.
 const follow = (distance) => {
   const d = Math.max(0, distance)
   if (d <= THRESHOLD) return d
-  return Math.min(MAX_SHIFT, THRESHOLD + (d - THRESHOLD) * 0.5)
+  return THRESHOLD + STRETCH * (1 - Math.exp(-(d - THRESHOLD) / 70))
 }
 
 // Indicateur des stations visitées ; rien pour les autres.
@@ -31,8 +31,8 @@ function VisitMark({ isVisited }) {
   )
 }
 
-// Card glissable : vers la gauche pour visiter, vers la droite pour annuler.
-// Relâchée au-delà du seuil, elle change d'état ; sinon elle revient en rebondissant.
+// Card glissable vers la gauche : relâchée au-delà du seuil, elle marque la
+// station comme visitée, ou annule la visite ; elle revient ensuite en rebondissant.
 // `compact` : card réduite au nom (station visitée, onglet Stations).
 function SwipeCard({ station, tab, isVisited, showMark, compact, onToggle }) {
   const [shift, setShift] = useState(0)
@@ -41,19 +41,28 @@ function SwipeCard({ station, tab, isVisited, showMark, compact, onToggle }) {
   const card = useRef(null)
   const height = useRef(0)
   const wasVisited = useRef(isVisited)
-  const direction = isVisited ? 1 : -1
 
-  // Changement d'état : la hauteur passe en douceur de l'ancienne à la nouvelle.
+  // Changement d'état : la hauteur glisse de l'ancienne à la nouvelle, pendant que
+  // le contenu réapparaît en fondu.
   useLayoutEffect(() => {
     const element = card.current
     const previous = height.current
     height.current = element.offsetHeight
     if (wasVisited.current === isVisited) return
     wasVisited.current = isVisited
+    const easing = 'cubic-bezier(0.22, 1, 0.36, 1)'
     if (previous && previous !== height.current) {
       element.animate([{ height: `${previous}px` }, { height: `${height.current}px` }], {
-        duration: 320,
-        easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        duration: 480,
+        easing,
+      })
+    }
+    for (const child of element.children) {
+      child.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], {
+        duration: 420,
+        delay: 80,
+        easing,
+        fill: 'backwards',
       })
     }
   }, [isVisited, compact])
@@ -66,23 +75,20 @@ function SwipeCard({ station, tab, isVisited, showMark, compact, onToggle }) {
   return (
     <div className={shift > 0 ? 'swipe is-swiping' : 'swipe'}>
       <div
-        className={[
-          'swipe-action',
-          isVisited ? 'is-undo' : 'is-visit',
-          shift >= THRESHOLD && 'is-armed',
-        ]
-          .filter(Boolean)
-          .join(' ')}
+        className={isVisited ? 'swipe-action is-undo' : 'swipe-action is-visit'}
         aria-hidden="true"
       >
-        <svg viewBox="0 0 24 24">{isVisited ? closeIcon : checkIcon}</svg>
-        <span>{isVisited ? 'Annuler' : 'Visitée'}</span>
+        {/* Libellé centré dans la zone découverte, entre la card et le bord. */}
+        <span className="swipe-label" style={{ width: `${shift}px` }}>
+          <svg viewBox="0 0 24 24">{isVisited ? closeIcon : checkIcon}</svg>
+          <span>{isVisited ? 'Annuler' : 'Visitée'}</span>
+        </span>
       </div>
       <a
         ref={card}
         href={`#/${tab}/${station.id}`}
         className={compact ? 'card station-card is-compact' : 'card station-card'}
-        style={{ transform: shift ? `translateX(${shift * direction}px)` : undefined }}
+        style={{ transform: shift ? `translateX(${-shift}px)` : undefined }}
         onPointerDown={(event) => {
           if (event.pointerType === 'mouse' && event.button !== 0) return
           gesture.current = { x: event.clientX, y: event.clientY, axis: null }
@@ -99,7 +105,7 @@ function SwipeCard({ station, tab, isVisited, showMark, compact, onToggle }) {
           }
           if (g.axis !== 'x') return
           swiped.current = true
-          const next = follow(dx * direction)
+          const next = follow(-dx)
           if (next >= THRESHOLD && shift < THRESHOLD) haptic()
           setShift(next)
         }}

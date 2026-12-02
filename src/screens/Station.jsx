@@ -121,20 +121,18 @@ export default function Station({
           )}
         </div>
         <div className="station-heading">
-          <h1>{station.name}</h1>
+          <div>
+            <h1>{station.name}</h1>
+            <p className="station-number">
+              {formatNumber(station.id)} <span>/ {stations.length}</span>
+            </p>
+          </div>
           <div className="stamp-slot" role="status">
             {isVisited && <Stamp animated={justStamped} />}
           </div>
         </div>
 
         <section className="card station-facts">
-          <div>
-            <h2 className="label">N°</h2>
-            <p className="station-number">
-              {formatNumber(station.id).slice(3)}
-              <span> / {stations.length}</span>
-            </p>
-          </div>
           <div>
             <Label icon={pinIcon} box={[4.25, 19.75]}>{placeLabel(station.place)}</Label>
             <p>{station.place}</p>
@@ -206,7 +204,18 @@ export default function Station({
       </div>
 
       {showTutorial && (
-        <div className="tutorial" onClick={() => setTutorialClosed(true)} aria-hidden="true" />
+        <div className="tutorial" onClick={() => setTutorialClosed(true)}>
+          <button
+            type="button"
+            className="tutorial-close"
+            aria-label="Fermer le tutoriel"
+            onClick={() => setTutorialClosed(true)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {closeIcon}
+            </svg>
+          </button>
+        </div>
       )}
     </>
   )

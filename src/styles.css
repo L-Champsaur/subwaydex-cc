@@ -391,7 +391,18 @@ svg {
 .album-slot {
   justify-content: center;
   align-items: center;
-  background: color-mix(in srgb, var(--muted) 7%, transparent);
+  background: color-mix(in srgb, var(--muted) 4%, transparent);
+}
+
+.album li.is-leaving .album-card {
+  animation: album-leave 420ms 200ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes album-leave {
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+  }
 }
 
 .album-number {
@@ -400,7 +411,7 @@ svg {
 }
 
 .album-slot .album-number {
-  color: color-mix(in srgb, var(--muted) 60%, transparent);
+  color: color-mix(in srgb, var(--muted) 38%, transparent);
 }
 
 .album-name {
@@ -415,6 +426,42 @@ svg {
   width: 20px;
   height: 20px;
   font-size: 11px;
+}
+
+/* Halo en haut des onglets : un dégradé très léger qui ondule lentement. */
+.screen:not(.station-screen) {
+  isolation: isolate;
+}
+
+.screen:not(.station-screen)::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 180px;
+  background:
+    radial-gradient(60% 90% at 20% 0%, color-mix(in srgb, var(--green) 32%, transparent), transparent 70%),
+    radial-gradient(55% 80% at 85% 10%, color-mix(in srgb, var(--highlight) 45%, transparent), transparent 70%);
+  background-size: 160% 100%, 160% 100%;
+  -webkit-mask-image: linear-gradient(black 35%, transparent);
+  mask-image: linear-gradient(black 35%, transparent);
+  animation: waves 14s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes waves {
+  from {
+    background-position: 0% 0%, 100% 0%;
+  }
+  to {
+    background-position: 100% 30%, 0% 20%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen:not(.station-screen)::before {
+    animation: none;
+  }
 }
 
 /* Barre d'onglets */
@@ -579,12 +626,13 @@ svg {
 
 .empty-title {
   font-size: 17px;
+  color: color-mix(in srgb, var(--text) 60%, transparent);
 }
 
 .empty-hint {
   max-width: 280px;
   font-size: 14px;
-  color: var(--muted);
+  color: color-mix(in srgb, var(--muted) 70%, transparent);
 }
 
 .illustration {
@@ -719,7 +767,7 @@ svg {
 
 .station-card.is-compact .station-name {
   margin-bottom: 0;
-  color: var(--muted);
+  color: color-mix(in srgb, var(--muted) 72%, transparent);
 }
 
 .station-card .line-badges {
@@ -742,7 +790,7 @@ svg {
   align-items: center;
   gap: 4px;
   font-size: 12px;
-  color: color-mix(in srgb, var(--on-green) 55%, transparent);
+  color: color-mix(in srgb, var(--on-green) 40%, transparent);
 }
 
 .visit-mark {
@@ -828,13 +876,18 @@ svg {
 
 .station-facts {
   display: grid;
-  grid-template-columns: auto 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 16px;
 }
 
-.station-number span {
-  font-size: 12px;
+.station-number {
+  margin-top: 4px;
+  font-size: 14px;
   color: var(--muted);
+}
+
+.station-number span {
+  color: color-mix(in srgb, var(--muted) 65%, transparent);
 }
 
 .station-facts h2 {
@@ -1008,6 +1061,23 @@ svg {
   animation: fade-in 250ms ease-out;
 }
 
+.tutorial-close {
+  position: absolute;
+  top: calc(8px + env(safe-area-inset-top));
+  right: max(8px, (100vw - 560px) / 2 + 8px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #FFFFFF;
+}
+
+.tutorial-close svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2;
+}
+
 .tutorial-callout {
   position: absolute;
   right: 24px;
@@ -1070,6 +1140,7 @@ svg {
 .locked-content {
   position: absolute;
   inset: 0;
+  background: radial-gradient(ellipse 60% 70% at center, var(--card) 45%, transparent 100%);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1098,6 +1169,7 @@ svg {
 .station-body .card.locked p {
   font-size: 14px;
   color: var(--text);
+  text-shadow: 0 0 8px var(--card), 0 0 2px var(--card);
 }
 
 .locked-lines span {
@@ -1141,15 +1213,9 @@ svg {
   position: absolute;
   inset: 0;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 2px;
-  padding-right: 14px;
+  justify-content: flex-end;
   border-radius: var(--radius);
-  font-size: 12px;
-  line-height: 1.15;
-  text-align: center;
+  overflow: hidden;
   opacity: 0;
 }
 
@@ -1157,43 +1223,32 @@ svg {
   opacity: 1;
 }
 
-/* Icône centrée au-dessus du libellé, dans une colonne de 64 px. */
-.swipe-action svg {
+.swipe-label {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.swipe-label svg {
   width: 18px;
   height: 18px;
-  margin-right: 23px;
   stroke-width: 2;
 }
 
-.swipe-action span {
-  width: 64px;
-}
-
-.swipe-action.is-undo {
-  align-items: flex-start;
-  padding: 0 0 0 14px;
-}
-
-.swipe-action.is-undo svg {
-  margin: 0 0 0 23px;
-}
-
 .swipe-action.is-visit {
-  background: color-mix(in srgb, var(--action) 45%, var(--bg));
-  color: var(--on-action);
+  background: color-mix(in srgb, var(--action) 30%, var(--bg));
+  color: color-mix(in srgb, var(--on-action) 80%, transparent);
 }
 
 .swipe-action.is-undo {
-  background: color-mix(in srgb, var(--danger) 18%, var(--bg));
-  color: var(--danger);
-}
-
-.swipe-action.is-visit.is-armed {
-  background: var(--action);
-}
-
-.swipe-action.is-undo.is-armed {
-  background: color-mix(in srgb, var(--danger) 32%, var(--bg));
+  background: color-mix(in srgb, var(--danger) 10%, var(--bg));
+  color: color-mix(in srgb, var(--danger) 85%, transparent);
 }
 
 .swipe .station-card {

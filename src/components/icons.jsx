@@ -90,12 +90,16 @@ export const gridIcon = (
   <path d="M5 5h5v5H5ZM14 5h5v5h-5ZM5 14h5v5H5ZM14 14h5v5h-5Z" />
 )
 
-export const listIcon = <path d="M5 7h14M5 12h14M5 17h14" />
+// Vue en liste : des cartes empilées (et non trois traits, qui évoquent un menu).
+export const rowsIcon = (
+  <path d="M6 4.5h12a1.5 1.5 0 0 1 1.5 1.5v3A1.5 1.5 0 0 1 18 10.5H6A1.5 1.5 0 0 1 4.5 9V6A1.5 1.5 0 0 1 6 4.5ZM6 13.5h12a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18v-3A1.5 1.5 0 0 1 6 13.5Z" />
+)
 
+// Cible avec une fléchette plantée au centre.
 export const targetIcon = (
   <>
-    <circle cx="11" cy="13" r="7.5" fill="currentColor" fillOpacity="0.2" />
-    <circle cx="11" cy="13" r="4" />
-    <path d="M11 13 19 5M16 5h3v3" />
+    <circle cx="10.5" cy="13.5" r="7.5" fill="currentColor" fillOpacity="0.2" />
+    <circle cx="10.5" cy="13.5" r="3.5" />
+    <path d="m10.5 13.5 7-7M17.5 6.5l.6-2.6 2.4-.4-.6 2.4 2.6.6-2.4.6-2.6-.6" />
   </>
 )

@@ -4,9 +4,9 @@ import { BrandTrain } from './icons.jsx'
 
 // Dégradé clair → sombre → clair pour l'effet métallique, puis teinte du motif.
 const metals = {
-  grey: { stops: ['#7E7E7E', '#727272', '#666666', '#7A7A7A'], ink: '#454545' },
+  grey: { stops: ['#5C5C5C', '#535353', '#4A4A4A', '#585858'], ink: '#2E2E2E' },
   bronze: { stops: ['#F6CFA8', '#CD8E50', '#8B5429', '#E7B282'], ink: '#5E3517' },
-  silver: { stops: ['#FFFFFF', '#EEF2F6', '#A9B2BC', '#FFFFFF'], ink: '#4A515B' },
+  silver: { stops: ['#FFFFFF', '#F7FAFD', '#C3CBD4', '#FFFFFF'], ink: '#4A515B' },
   gold: { stops: ['#FFF3B8', '#F2C94C', '#B8860B', '#FCE79A'], ink: '#6B4C00' },
   diamond: { stops: ['#F4FCFF', '#BDEBFF', '#74C3E8', '#E3F7FF'], ink: '#1D5D7A' },
 }
@@ -84,6 +84,17 @@ export default function Medal({ level }) {
       <circle cx="60" cy="58" r="34" fill={`url(#${id}m)`} />
       {metal !== 'grey' && (
         <circle cx="60" cy="58" r="27.5" fill="none" stroke={`url(#${id}r)`} strokeWidth="2.5" />
+      )}
+      {metal === 'silver' && (
+        <ellipse
+          cx="50"
+          cy="42"
+          rx="17"
+          ry="7"
+          transform="rotate(-35 50 42)"
+          fill="#FFFFFF"
+          opacity="0.75"
+        />
       )}
       <g transform="translate(39 37) scale(1.75)">
         <BrandTrain color={ink} window={stops[1]} />

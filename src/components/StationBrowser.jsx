@@ -4,7 +4,7 @@ import Illustration from './Illustration.jsx'
 import { groupStations, sorts } from '../lib/group.js'
 import { filterStations } from '../lib/search.js'
 import { stationsByNumber } from '../lib/numbers.js'
-import { alphaIcon, closeIcon, gridIcon, listIcon, metroIcon } from './icons.jsx'
+import { alphaIcon, closeIcon, gridIcon, metroIcon, rowsIcon } from './icons.jsx'
 import LineFilter from './LineFilter.jsx'
 import Menu from './Menu.jsx'
 import StationList from './StationList.jsx'
@@ -45,7 +45,7 @@ export default function StationBrowser({
   const searchInput = useRef(null)
   const [line, setLine] = useState(null)
   const [sort, setSort] = useState('alpha')
-  const [view, setView] = useState('list')
+  const [view, setView] = useState(album ? 'album' : 'list')
   const isAlbum = album && view === 'album'
 
   useEffect(() => {
@@ -71,7 +71,7 @@ export default function StationBrowser({
             onClick={() => setView(isAlbum ? 'list' : 'album')}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              {isAlbum ? listIcon : gridIcon}
+              {isAlbum ? rowsIcon : gridIcon}
             </svg>
           </button>
         )}
@@ -132,7 +132,13 @@ export default function StationBrowser({
           <LineFilter line={line} onChange={setLine} />
 
           {hasResults && isAlbum ? (
-            <Album stations={albumStations} visited={visited} tab={tab} />
+            <Album
+              stations={albumStations}
+              visited={visited}
+              tab={tab}
+              leavingId={leavingId}
+              onLeft={onLeft}
+            />
           ) : hasResults ? (
             groups.map((group) => (
               <section key={`${sort}-${group.id}`} className="station-group">
