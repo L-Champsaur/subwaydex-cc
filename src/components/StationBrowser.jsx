@@ -21,8 +21,18 @@ function EmptyState({ kind, title, children }) {
 }
 
 // `empty` remplace la navigation s'il n'y a aucune station à parcourir :
-// { title, hint }.
-export default function StationBrowser({ title, tab, stations, visited, empty = null }) {
+// { title, hint }. Les autres props sont transmises à la liste.
+export default function StationBrowser({
+  title,
+  tab,
+  stations,
+  visited,
+  empty = null,
+  showMark = false,
+  onToggle,
+  leavingId = null,
+  onLeft,
+}) {
   const [query, setQuery] = useState('')
   const searchInput = useRef(null)
   const [line, setLine] = useState(null)
@@ -94,7 +104,15 @@ export default function StationBrowser({ title, tab, stations, visited, empty = 
             groups.map((group) => (
               <section key={`${sort}-${group.id}`} className="station-group">
                 <h2>{group.title}</h2>
-                <StationList stations={group.stations} tab={tab} visited={visited} />
+                <StationList
+                  stations={group.stations}
+                  tab={tab}
+                  visited={visited}
+                  showMark={showMark}
+                  onToggle={onToggle}
+                  leavingId={leavingId}
+                  onLeft={onLeft}
+                />
               </section>
             ))
           ) : (

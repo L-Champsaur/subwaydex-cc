@@ -202,7 +202,7 @@ svg {
 .sheet {
   width: 100%;
   max-width: 560px;
-  max-height: 80vh;
+  max-height: 85vh;
   margin: auto auto 0;
   border-radius: 24px 24px 0 0;
   outline: none;
@@ -337,7 +337,7 @@ svg {
 .tab-icon svg {
   width: 32px;
   height: 32px;
-  stroke-width: 1.6;
+  stroke-width: 1.25;
 }
 
 .tab-badge {
@@ -365,17 +365,10 @@ svg {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--line);
-  color: #FFFFFF;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.line-badge.is-soft {
   background: color-mix(in srgb, var(--line) var(--tint), var(--card));
   color: var(--text);
-  font-weight: 400;
+  font-size: 13px;
+  line-height: 1;
 }
 
 .line-badge small {
@@ -608,7 +601,7 @@ svg {
 }
 
 .visit-mark {
-  color: var(--muted);
+  color: color-mix(in srgb, var(--muted) 55%, transparent);
 }
 
 .visit-mark.is-visited {
@@ -648,7 +641,8 @@ svg {
   overflow-x: hidden;
   overflow-y: auto;
   --text-inset: 12px; /* aligne titre, flèche, icônes et textes des encadrés */
-  padding: calc(8px + env(safe-area-inset-top)) 8px var(--gutter);
+  /* Place laissée en bas pour le bouton flottant. */
+  padding: calc(8px + env(safe-area-inset-top)) 8px 104px;
 }
 
 .station-nav {
@@ -700,7 +694,7 @@ svg {
 .label {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
 .station-nav .menu-trigger {
@@ -793,26 +787,200 @@ svg {
   }
 }
 
-.station-action {
-  padding: 8px 8px var(--gutter);
+/* Bouton à maintenir */
+
+.hold {
+  position: absolute;
+  right: var(--gutter);
+  bottom: calc(var(--tab-height) + var(--gutter));
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.primary {
-  width: 100%;
-  min-height: 48px;
-  border-radius: var(--radius);
+.hold-hint {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.08);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.hold-button {
+  --p: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 4px 20px rgb(0 0 0 / 0.16);
+  color: var(--text);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+.hold-fill {
+  position: absolute;
+  inset: 0;
   background: var(--action);
+  transform: scaleY(var(--p));
+  transform-origin: bottom;
+}
+
+.hold-button.is-releasing .hold-fill {
+  transition: transform 200ms ease-out;
+}
+
+.hold-button svg {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  stroke-width: 2;
+}
+
+/* Histoire masquée tant que la station n'est pas visitée */
+
+.locked p {
+  color: var(--muted);
+}
+
+.discoveries > .card + .card {
+  margin-top: 8px;
+}
+
+.discoveries.is-revealing > .card {
+  animation: discover 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.discoveries.is-revealing > .card + .card {
+  animation-delay: 180ms;
+}
+
+@keyframes discover {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(16px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .discoveries.is-revealing > .card {
+    animation: none;
+  }
+}
+
+/* Cards glissables */
+
+.swipe {
+  position: relative;
+}
+
+.swipe-action {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 16px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  opacity: 0;
+}
+
+.swipe.is-swiping .swipe-action {
+  opacity: 1;
+}
+
+.swipe-action svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+}
+
+.swipe-action.is-visit {
+  background: color-mix(in srgb, var(--action) 45%, var(--bg));
   color: var(--on-action);
-  font-size: 17px;
 }
 
-.primary:active {
-  background: var(--action-hover);
+.swipe-action.is-undo {
+  background: color-mix(in srgb, var(--danger) 18%, var(--bg));
+  color: var(--danger);
 }
 
-@media (hover: hover) {
-  .primary:hover {
-    background: var(--action-hover);
+.swipe-action.is-visit.is-armed {
+  background: var(--action);
+}
+
+.swipe-action.is-undo.is-armed {
+  background: color-mix(in srgb, var(--danger) 32%, var(--bg));
+}
+
+.swipe .station-card {
+  position: relative;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.swipe.is-swiping .station-card {
+  transition: none;
+}
+
+/* Station retirée des visites : elle glisse, rougit, puis se replie. */
+.station-list li {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.station-list li > * {
+  min-height: 0;
+}
+
+.station-list li.is-leaving {
+  overflow: hidden;
+  animation: leave 650ms 250ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.station-list li.is-leaving .station-card {
+  animation: leave-card 650ms 250ms ease-in forwards;
+}
+
+@keyframes leave {
+  60% {
+    grid-template-rows: 1fr;
+    margin-bottom: 0;
+    opacity: 1;
+  }
+  to {
+    grid-template-rows: 0fr;
+    margin-bottom: -6px;
+    opacity: 0;
+  }
+}
+
+@keyframes leave-card {
+  40% {
+    background: color-mix(in srgb, var(--danger) 14%, var(--card));
+  }
+  to {
+    background: color-mix(in srgb, var(--danger) 14%, var(--card));
+    transform: translateX(48px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .station-list li.is-leaving,
+  .station-list li.is-leaving .station-card {
+    animation-duration: 1ms;
+    animation-delay: 0s;
   }
 }
 
@@ -824,6 +992,15 @@ svg {
   gap: 8px;
 }
 
+.progress-cards > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.progress-cards .card {
+  flex: 1;
+}
+
 .progress-card,
 .title-card {
   display: flex;
@@ -831,6 +1008,75 @@ svg {
   align-items: center;
   gap: 6px;
   text-align: center;
+}
+
+.progress-card {
+  justify-content: center;
+}
+
+.title-card {
+  position: relative;
+  gap: 4px;
+}
+
+.title-card .medal {
+  margin: -6px 0 -10px;
+}
+
+.title-help {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--muted);
+}
+
+.title-help svg {
+  width: 20px;
+  height: 20px;
+}
+
+.title-step {
+  width: 64%;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+  overflow: hidden;
+}
+
+.title-step div {
+  height: 100%;
+  background: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+
+.title-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 0;
+}
+
+.title-list .medal {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+
+.title-list li.is-locked {
+  opacity: 0.45;
+}
+
+.title-list li.is-current p:first-child {
+  color: var(--primary);
+}
+
+.title-list-rule {
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .progress-card p {
@@ -882,11 +1128,6 @@ svg {
   font: 400 19px/1.15 var(--serif);
 }
 
-.title-next {
-  font-size: 12px;
-  color: var(--muted);
-}
-
 .line-progress {
   display: grid;
   gap: 14px;
@@ -910,8 +1151,8 @@ svg {
 
 .line-progress p span {
   display: block;
-  font-size: 12px;
-  color: var(--muted);
+  font-size: 11px;
+  color: color-mix(in srgb, var(--muted) 75%, transparent);
 }
 
 .progress {

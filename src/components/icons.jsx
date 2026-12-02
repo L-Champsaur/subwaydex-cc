@@ -65,3 +65,24 @@ export function BrandTrain({ color, window }) {
     </g>
   )
 }
+
+export const checkIcon = <path d="m5 12.5 4.5 4.5L19 7.5" />
+
+export const lockIcon = (
+  <path d="M8 11V8a4 4 0 0 1 8 0v3M7.5 11h9a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 18.5v-6A1.5 1.5 0 0 1 7.5 11ZM12 14.5v2" />
+)
+
+export const helpIcon = (
+  <>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M9.6 9.6a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.6v.3M12 16.8h.01" />
+  </>
+)
+
+export const medalIcon = (
+  <>
+    <path d="m9 10.5-3-7.5h4l2 4.5 2-4.5h4l-3 7.5" />
+    <circle cx="12" cy="15" r="6" fill="currentColor" fillOpacity="0.2" />
+    <circle cx="12" cy="15" r="2.5" />
+  </>
+)

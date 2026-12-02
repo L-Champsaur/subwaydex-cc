@@ -18,6 +18,21 @@ export default function App() {
   const { tab, station } = useRoute(tabIds)
   const { visited, unseen, toggle, markSeen } = useVisited()
 
+  // Station retirée des visites : elle s'efface en animation dans l'onglet Visitées.
+  const [leaving, setLeaving] = useState(null)
+  // Stations visitées depuis une liste : leur histoire se dévoile en animation
+  // à la prochaine ouverture de leur fiche.
+  const [toReveal, setToReveal] = useState([])
+
+  const toggleFromStations = (id) => {
+    if (!visited.includes(id)) setToReveal((ids) => [...ids, id])
+    toggle(id)
+  }
+  const unvisitWithExit = (id) => {
+    setLeaving(id)
+    toggle(id)
+  }
+
   // Au changement d'onglet, le nouvel écran arrive du côté où se trouve son onglet.
   // Ouvrir ou fermer une fiche dans le même onglet ne déclenche pas cette animation.
   const view = `${tab}/${station?.id ?? ''}`
@@ -40,10 +55,15 @@ export default function App() {
     <div className="app">
       <main className="screens">
         <Screen motion={motion} active={!station && tab === 'explorer'} className="browser-screen">
-          <Explorer visited={visited} />
+          <Explorer visited={visited} onToggle={toggleFromStations} />
         </Screen>
         <Screen motion={motion} active={isViewingCollection} className="browser-screen">
-          <Collection visited={visited} />
+          <Collection
+            visited={visited}
+            leaving={leaving}
+            onLeft={() => setLeaving(null)}
+            onToggle={unvisitWithExit}
+          />
         </Screen>
         <Screen motion={motion} active={!station && tab === 'progression'}>
           <Progression visited={visited} />
@@ -54,7 +74,10 @@ export default function App() {
               station={station}
               tab={tab}
               isVisited={visited.includes(station.id)}
-              onToggle={() => toggle(station.id)}
+              reveal={toReveal.includes(station.id)}
+              onRevealed={() => setToReveal((ids) => ids.filter((id) => id !== station.id))}
+              onVisit={() => toggle(station.id)}
+              onUndo={() => unvisitWithExit(station.id)}
             />
           </Screen>
         )}

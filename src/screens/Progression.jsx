@@ -1,7 +1,10 @@
+import { useRef } from 'react'
 import LineBadge from '../components/LineBadge.jsx'
 import Medal from '../components/Medal.jsx'
+import Sheet, { openSheet } from '../components/Sheet.jsx'
+import { helpIcon } from '../components/icons.jsx'
 import { formatPercent, lineProgress, networkProgress } from '../lib/progress.js'
-import { titleFor } from '../lib/titles.js'
+import { titleFor, titles } from '../lib/titles.js'
 
 function Ring({ percent }) {
   const radius = 42
@@ -24,26 +27,73 @@ function Ring({ percent }) {
   )
 }
 
+function TitleList({ count, currentLevel }) {
+  return (
+    <ol className="title-list">
+      {titles.map(({ level, name, from }) => {
+        const state =
+          level === currentLevel ? 'is-current' : level < currentLevel ? 'is-done' : 'is-locked'
+        return (
+          <li key={level} className={state}>
+            <Medal level={level} />
+            <div>
+              <p>{name}</p>
+              <p className="title-list-rule">
+                {from === 0 ? 'Au départ' : `Dès ${from} station${from > 1 ? 's' : ''}`}
+                {level === currentLevel && ` · votre titre, avec ${count}`}
+              </p>
+            </div>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
 export default function Progression({ visited }) {
+  const help = useRef(null)
   const network = networkProgress(visited)
   const { current, next } = titleFor(network.done)
+  const step = next ? (network.done - current.from) / (next.from - current.from) : 1
   return (
     <>
-      <h1>Progression</h1>
-      <h2>Réseau global</h2>
+      <h1>Progrès</h1>
       <div className="progress-cards">
-        <div className="card progress-card">
-          <Ring percent={network.percent} />
-          <p>du réseau exploré</p>
+        <div>
+          <h2>Réseau global</h2>
+          <div className="card progress-card">
+            <Ring percent={network.percent} />
+            <p>du réseau exploré</p>
+          </div>
         </div>
-        <div className="card title-card">
-          <Medal level={current.level} />
-          <p className="title-name">{current.name}</p>
-          <p className="title-next">
-            {next
-              ? `Prochain titre à ${next.from} station${next.from > 1 ? 's' : ''}`
-              : 'Titre suprême atteint'}
-          </p>
+        <div>
+          <h2>Titre</h2>
+          <div className="card title-card">
+            <button
+              type="button"
+              className="title-help"
+              aria-label="Voir tous les titres"
+              aria-haspopup="dialog"
+              onClick={() => openSheet(help)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {helpIcon}
+              </svg>
+            </button>
+            <Medal level={current.level} />
+            <p className="title-name">{current.name}</p>
+            <div
+              className="title-step"
+              role="img"
+              aria-label={
+                next
+                  ? `${network.done - current.from} sur ${next.from - current.from} stations vers le titre suivant`
+                  : 'Dernier titre atteint'
+              }
+            >
+              <div style={{ width: `${step * 100}%` }} />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -58,12 +108,16 @@ export default function Progression({ visited }) {
             <p>
               {formatPercent(percent)}
               <span>
-                {done} sur {total}
+                {done}/{total}
               </span>
             </p>
           </li>
         ))}
       </ul>
+
+      <Sheet ref={help} label="Titres d’explorateur">
+        <TitleList count={network.done} currentLevel={current.level} />
+      </Sheet>
     </>
   )
 }

@@ -1,8 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import HoldButton from '../components/HoldButton.jsx'
 import LineBadge from '../components/LineBadge.jsx'
 import Menu from '../components/Menu.jsx'
 import Stamp from '../components/Stamp.jsx'
-import { bookIcon, bulbIcon, calendarIcon, closeIcon, pinIcon, routeIcon } from '../components/icons.jsx'
+import {
+  bookIcon,
+  bulbIcon,
+  calendarIcon,
+  closeIcon,
+  lockIcon,
+  pinIcon,
+  routeIcon,
+} from '../components/icons.jsx'
 import { anecdotes } from '../data/anecdotes.js'
 import { histories } from '../data/histories.js'
 import { formatDate } from '../lib/date.js'
@@ -30,9 +39,24 @@ function placeLabel(place) {
   return place.includes(' et ') ? `${base}s` : base
 }
 
-export default function Station({ station, tab, isVisited, onToggle }) {
-  // Le tampon ne s'anime qu'à l'appui, pas à l'ouverture d'une station déjà visitée.
+// `reveal` : la station vient d'être visitée depuis une liste ; son histoire se
+// dévoile en animation à l'ouverture de la fiche.
+export default function Station({
+  station,
+  tab,
+  isVisited,
+  reveal,
+  onRevealed,
+  onVisit,
+  onUndo,
+}) {
+  // Le tampon ne s'anime qu'à la validation, pas à l'ouverture d'une station déjà visitée.
   const [justStamped, setJustStamped] = useState(false)
+  const [revealing, setRevealing] = useState(reveal)
+
+  useEffect(() => {
+    if (reveal) onRevealed()
+  }, [reveal, onRevealed])
 
   // Remplace l'entrée d'historique : le retour du téléphone ne rouvre pas la fiche.
   const goBack = (event) => {
@@ -40,9 +64,10 @@ export default function Station({ station, tab, isVisited, onToggle }) {
     window.location.replace(`#/${tab}`)
   }
 
-  const handleToggle = () => {
-    setJustStamped(!isVisited)
-    onToggle()
+  const handleVisit = () => {
+    setJustStamped(true)
+    setRevealing(true)
+    onVisit()
   }
 
   return (
@@ -66,7 +91,7 @@ export default function Station({ station, tab, isVisited, onToggle }) {
                   danger: true,
                   // Retour à l'onglet Visitées, sans garder la fiche dans l'historique.
                   onSelect: () => {
-                    onToggle()
+                    onUndo()
                     window.location.replace('#/collection')
                   },
                 },
@@ -107,35 +132,35 @@ export default function Station({ station, tab, isVisited, onToggle }) {
           </div>
         </section>
 
-        <section className="card">
-          <Label icon={bookIcon} box={[3.25, 20.75]}>Histoire</Label>
-          {histories[station.id] ? (
-            <p>{histories[station.id]}</p>
-          ) : (
-            <p className="upcoming">
-              Histoire à venir ! Le texte de cette station arrivera dans une prochaine mise à
-              jour.
-            </p>
-          )}
-        </section>
+        {isVisited ? (
+          <div className={revealing ? 'discoveries is-revealing' : 'discoveries'}>
+            <section className="card">
+              <Label icon={bookIcon} box={[3.25, 20.75]}>
+                Histoire
+              </Label>
+              <p>{histories[station.id]}</p>
+            </section>
 
-        {anecdotes[station.id] && (
-          <section className="card">
-            <Label icon={bulbIcon} box={[5.25, 18.75]}>
-              Anecdote
+            {anecdotes[station.id] && (
+              <section className="card">
+                <Label icon={bulbIcon} box={[5.25, 18.75]}>
+                  Anecdote
+                </Label>
+                <p>{anecdotes[station.id]}</p>
+              </section>
+            )}
+          </div>
+        ) : (
+          <section className="card locked">
+            <Label icon={lockIcon} box={[5.25, 18.75]}>
+              Histoire
             </Label>
-            <p>{anecdotes[station.id]}</p>
+            <p>Visite cette station pour en apprendre plus.</p>
           </section>
         )}
       </div>
 
-      {!isVisited && (
-        <div className="station-action">
-          <button type="button" className="primary" onClick={handleToggle}>
-            Station visitée
-          </button>
-        </div>
-      )}
+      {!isVisited && <HoldButton label="Station visitée" onComplete={handleVisit} />}
     </>
   )
 }
