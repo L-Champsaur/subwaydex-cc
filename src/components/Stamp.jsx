@@ -2,14 +2,26 @@ import { scallop } from '../lib/scallop.js'
 
 const outline = scallop({ center: 50, radius: 47, depth: 2, waves: 24 })
 
-export default function Stamp({ animated }) {
+// `ghost` : contours gris seulement, pour une station jamais visitée.
+export default function Stamp({ animated, ghost = false }) {
+  const className = ['stamp', animated && 'is-animated', ghost && 'is-ghost'].filter(Boolean).join(' ')
   return (
-    <span className={animated ? 'stamp is-animated' : 'stamp'}>
+    <span className={className}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <polygon points={outline} />
         <circle cx="50" cy="50" r="40" />
       </svg>
-      <span>Visitée</span>
+      <span>
+        {ghost ? (
+          <>
+            Jamais
+            <br />
+            visitée
+          </>
+        ) : (
+          'Visitée'
+        )}
+      </span>
     </span>
   )
 }

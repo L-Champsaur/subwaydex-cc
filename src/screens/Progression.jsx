@@ -3,7 +3,7 @@ import LineBadge from '../components/LineBadge.jsx'
 import Medal from '../components/Medal.jsx'
 import About from '../components/About.jsx'
 import Sheet, { openSheet } from '../components/Sheet.jsx'
-import { infoIcon } from '../components/icons.jsx'
+import { titleInfoIcon } from '../components/icons.jsx'
 import { formatPercent, lineProgress, networkProgress } from '../lib/progress.js'
 import { titleFor, titles } from '../lib/titles.js'
 
@@ -78,7 +78,7 @@ export default function Progression({ visited }) {
               onClick={() => openSheet(help)}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                {infoIcon}
+                {titleInfoIcon}
               </svg>
             </button>
             <Medal level={current.level} />

@@ -129,3 +129,11 @@ export const infoIcon = (
 )
 
 export const numberIcon = <path d="M9.5 4 7.5 20M16.5 4l-2 16M4.5 9h15M3.5 15h15" />
+
+// i d'info de l'encadré Titre : trait court et épais, bien centré dans le cercle.
+export const titleInfoIcon = (
+  <>
+    <circle cx="12" cy="12" r="9" />
+    <path className="info-i" d="M12 11.3v4.2M12 8.2h.01" />
+  </>
+)

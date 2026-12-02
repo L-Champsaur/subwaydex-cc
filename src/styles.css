@@ -222,7 +222,9 @@ svg {
   color: var(--text);
 }
 
-.sheet {
+/* Seul un panneau ouvert est affiché (un `display` sur .sheet annulerait le
+   masquage des panneaux fermés). */
+.sheet[open] {
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -236,8 +238,8 @@ body {
 }
 
 /* Panneau ouvert : rien ne défile derrière. */
-body:has(.sheet[open]) .screen,
-body:has(.sheet[open]) .station-body {
+body.has-sheet .screen,
+body.has-sheet .station-body {
   overflow: hidden;
 }
 
@@ -278,6 +280,22 @@ body:has(.sheet[open]) .station-body {
   overscroll-behavior: contain;
   touch-action: pan-y;
   padding: 12px var(--gutter) calc(20px + env(safe-area-inset-bottom));
+}
+
+.sheet-grabber {
+  width: 36px;
+  height: 5px;
+  margin: 0 auto 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 30%, transparent);
+}
+
+.sheet.is-dragging {
+  transition: none;
+}
+
+.sheet.is-settling {
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .sheet-header {
@@ -637,8 +655,8 @@ body:has(.sheet[open]) .station-body {
 
 .map-station.is-selected circle {
   r: calc(var(--k) * (var(--dot, 3) + 4) * 1px);
-  stroke: var(--text);
-  stroke-width: 2.5;
+  stroke: var(--primary);
+  stroke-width: 3;
 }
 
 .map-station.is-dim {
@@ -665,6 +683,8 @@ body:has(.sheet[open]) .station-body {
   fill: var(--text);
   font-size: calc(var(--k) * 13px);
   font-weight: 650;
+  /* Décalé au-delà du point agrandi. */
+  transform: translate(calc(var(--k) * (var(--dot, 3) + 9) * 1px), calc(var(--k) * 4.5px));
 }
 
 .map-station.is-dim text {
@@ -1216,6 +1236,11 @@ body:has(.sheet[open]) .station-body {
   height: 16px;
 }
 
+.station-group {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+}
+
 .station-group h2 {
   margin: 24px 0 8px;
 }
@@ -1364,25 +1389,25 @@ body:has(.sheet[open]) .station-body {
   color: var(--muted);
 }
 
-/* Badge « Jamais visitée » : à la place du tampon, aussi compact que lui. */
-.never-visited {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  width: 76px;
-  padding: 10px 6px;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--muted) 16%, var(--bg));
-  color: color-mix(in srgb, var(--text) 80%, transparent);
-  font-size: 12px;
-  line-height: 1.15;
+/* « Jamais visitée » : le même tampon, en contours gris seulement. */
+.stamp.is-ghost {
+  width: 76.5px;
+  height: 76.5px;
+  color: color-mix(in srgb, var(--muted) 75%, transparent);
+  font-size: 13px;
+  line-height: 1.05;
   text-align: center;
 }
 
-.never-visited .visit-icon {
-  width: 22px;
-  height: 22px;
+.stamp.is-ghost polygon {
+  fill: none;
+  stroke: color-mix(in srgb, var(--muted) 55%, transparent);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 3;
+}
+
+.stamp.is-ghost circle {
+  stroke: color-mix(in srgb, var(--muted) 45%, transparent);
 }
 
 .station-number span {
@@ -1858,9 +1883,13 @@ body:has(.sheet[open]) .station-body {
 }
 
 .title-help svg {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   stroke-width: 1.4;
+}
+
+.title-help .info-i {
+  stroke-width: 2.2;
 }
 
 .title-step {

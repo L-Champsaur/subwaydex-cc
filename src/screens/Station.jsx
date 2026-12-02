@@ -3,7 +3,6 @@ import HoldButton from '../components/HoldButton.jsx'
 import LineBadge from '../components/LineBadge.jsx'
 import Menu from '../components/Menu.jsx'
 import Stamp from '../components/Stamp.jsx'
-import { VisitIcon } from '../components/StationList.jsx'
 import {
   bookIcon,
   bulbIcon,
@@ -132,10 +131,7 @@ export default function Station({
             {isVisited ? (
               <Stamp animated={justStamped} />
             ) : (
-              <span className="never-visited">
-                <VisitIcon isVisited={false} />
-                Jamais visitée
-              </span>
+              <Stamp ghost />
             )}
           </div>
         </div>
