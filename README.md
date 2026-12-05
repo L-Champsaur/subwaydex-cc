@@ -27,8 +27,10 @@ The interface is in French.
 - **Installable and offline**: add it to your home screen and it keeps
   working without a network, which is handy underground.
 
-Everything stays on the device: visits are stored in `localStorage`, and
-there is no backend, account or tracking.
+Visits are saved in a Supabase database, tied to an anonymous account
+created on each device (no email, no tracking). A local copy in
+`localStorage` makes the app open instantly and keep working offline;
+visits stamped without a network are sent when it comes back.
 
 ## Getting started
 
@@ -40,6 +42,10 @@ npm run dev       # development server
 npm run build     # production build in dist/
 npm run preview   # serve the production build
 ```
+
+To set up Supabase: run `supabase/schema.sql` in your project's SQL Editor,
+enable "Anonymous sign-ins" under Authentication → Sign In / Providers, then copy
+`.env.example` to `.env.local` and fill in your project URL and publishable key.
 
 The service worker (offline mode) is only registered in the production
 build.
