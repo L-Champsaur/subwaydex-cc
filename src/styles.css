@@ -1034,6 +1034,19 @@ body.has-sheet .station-body {
   outline: none;
 }
 
+/* Code reçu par email : chiffres espacés, centrés. */
+.account-code {
+  font-size: 20px;
+  letter-spacing: 0.3em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.account-code::placeholder {
+  font-size: 15px;
+  letter-spacing: normal;
+}
+
 .account-input:focus-visible {
   outline: 2px solid var(--primary);
 }

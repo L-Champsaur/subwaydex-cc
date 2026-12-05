@@ -40,6 +40,18 @@ if (supabase && fromEmailLink) {
   supabase.auth.getSession().then(() => supabase.auth.refreshSession())
 }
 
+// Code reçu par email, à la place du lien (utile dans l'app ajoutée à l'écran
+// d'accueil de l'iPhone, qui ne partage pas sa session avec Safari).
+// type : 'email_change' après updateUser (sauvegarde du compte anonyme),
+// 'email' après signInWithOtp (connexion à un compte existant).
+// Même suite qu'avec le lien : le jeton est renouvelé pour ne plus être « anonyme ».
+export async function verifyEmailCode({ email, token, type }) {
+  const { error } = await supabase.auth.verifyOtp({ email, token, type })
+  if (error) return { error }
+  if (type === 'email_change') await supabase.auth.refreshSession()
+  return { error: null }
+}
+
 async function sessionUserId() {
   const { data } = await supabase.auth.getSession()
   return data.session?.user.id ?? null
