@@ -46,6 +46,9 @@ npm run preview   # serve the production build
 To set up Supabase: run `supabase/schema.sql` in your project's SQL Editor,
 enable "Anonymous sign-ins" under Authentication → Sign In / Providers, then copy
 `.env.example` to `.env.local` and fill in your project URL and publishable key.
+For email sign-in (magic link), enable "Allow manual linking" on the same page, and under
+Authentication → URL Configuration set the Site URL to the production address and add
+`http://localhost:5173/**` and `https://subwaydex-cc.vercel.app/**` to the Redirect URLs.
 
 The service worker (offline mode) is only registered in the production
 build.

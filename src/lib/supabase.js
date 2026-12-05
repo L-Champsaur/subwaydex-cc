@@ -9,8 +9,18 @@ if (!url || !key) {
   )
 }
 
+// Retour depuis un lien reçu par email : Supabase lit les jetons dans le #
+// de l'adresse, puis l'efface. On le note avant qu'il disparaisse.
+const fromEmailLink = window.location.hash.includes('access_token=')
+
 // La session (et donc l'identifiant de l'appareil) est gardée dans le localStorage.
 export const supabase = url && key ? createClient(url, key) : null
+
+// Un compte anonyme devenu permanent garde un jeton marqué « anonyme » jusqu'à
+// son renouvellement (doc « Convert an anonymous user ») : on le renouvelle.
+if (supabase && fromEmailLink) {
+  supabase.auth.getSession().then(() => supabase.auth.refreshSession())
+}
 
 async function sessionUserId() {
   const { data } = await supabase.auth.getSession()
@@ -43,3 +53,25 @@ export function getUserId() {
   })
   return userIdPromise
 }
+
+// Changement d'utilisateur (connexion par lien, déconnexion, ou action faite
+// dans un autre onglet) : getUserId() oublie l'ancien identifiant et l'app est
+// prévenue. Le passage de « personne » à un compte anonyme, créé par
+// getUserId() lui-même, ne compte pas.
+const userListeners = new Set()
+let knownUserId = null
+
+export function onUserChange(listener) {
+  userListeners.add(listener)
+  return () => userListeners.delete(listener)
+}
+
+supabase?.auth.onAuthStateChange((_event, session) => {
+  const id = session?.user.id ?? null
+  if (id === knownUserId) return
+  const previous = knownUserId
+  knownUserId = id
+  userIdPromise = id ? Promise.resolve(id) : null
+  // Par précaution, l'app n'appelle pas Supabase depuis l'intérieur de ce callback.
+  if (previous) setTimeout(() => userListeners.forEach((listener) => listener(id)))
+})

@@ -949,6 +949,61 @@ body.has-sheet .station-body {
   text-underline-offset: 3px;
 }
 
+/* Mon compte */
+
+.account-open ~ .about-link {
+  margin-top: 0;
+}
+
+.account {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 8px;
+  font-size: 15px;
+}
+
+.account-input {
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--bg); /* le panneau est déjà sur fond --card */
+  color: var(--text);
+  caret-color: var(--primary);
+  outline: none;
+}
+
+.account-input:focus-visible {
+  outline: 2px solid var(--primary);
+}
+
+.account-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.account-button {
+  min-height: 48px;
+  border-radius: var(--radius);
+  background: var(--action);
+  color: var(--on-action);
+  font-weight: 600;
+}
+
+.account-button:disabled {
+  opacity: 0.6;
+}
+
+.account-link {
+  justify-self: center;
+  min-height: 44px;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.account-error {
+  color: var(--danger);
+}
+
 /* Barre d'onglets */
 
 .tab-bar {

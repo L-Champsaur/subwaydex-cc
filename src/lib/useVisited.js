@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { stationById } from '../data/stations.js'
-import { getUserId, supabase } from './supabase.js'
+import { getUserId, onUserChange, supabase } from './supabase.js'
 
 // Supabase (table visits) est la source de vérité. Ce cache local permet
 // un affichage instantané au lancement, et hors ligne.
@@ -10,8 +10,9 @@ const UNSEEN_KEY = 'subwaydex:unseen'
 // Actions pas encore envoyées à Supabase : { [stationId]: { op: 'add' | 'remove', at } }.
 // Une seule entrée par station : seule la dernière action compte.
 const PENDING_KEY = 'subwaydex:pending'
-// Repère posé une fois la collection locale envoyée dans Supabase, par utilisateur.
-const MIGRATED_KEY = 'subwaydex:migrated:'
+// Utilisateur à qui appartient le cache local. S'il diffère de l'utilisateur
+// connecté (premier lancement, connexion par lien), le cache est ajouté à son compte.
+const OWNER_KEY = 'subwaydex:cache-owner'
 
 function load(key) {
   try {
@@ -48,9 +49,10 @@ function withPending(ids) {
   return [...kept, ...added]
 }
 
-// Premier lancement connecté : la collection du localStorage part dans Supabase.
+// Le cache vient d'un autre utilisateur (ou d'avant Supabase) : on l'ajoute au
+// compte connecté. Les stations déjà présentes sont ignorées : union, sans perte.
 async function migrate(userId) {
-  if (localStorage.getItem(MIGRATED_KEY + userId)) return
+  if (localStorage.getItem(OWNER_KEY) === userId) return
   const ids = load(VISITED_KEY)
   if (ids.length) {
     // Dates inconnues : on les espace d'une milliseconde pour garder l'ordre.
@@ -65,7 +67,7 @@ async function migrate(userId) {
       .upsert(rows, { onConflict: 'user_id,station_id', ignoreDuplicates: true })
     if (error) throw error
   }
-  localStorage.setItem(MIGRATED_KEY + userId, '1')
+  localStorage.setItem(OWNER_KEY, userId)
 }
 
 function send(userId, id, { op, at }) {
@@ -110,6 +112,19 @@ function flush() {
   return flushing
 }
 
+// Vide la collection locale (à la déconnexion : elle reste dans le compte email).
+function clearCollection() {
+  for (const key of [VISITED_KEY, UNSEEN_KEY, PENDING_KEY, OWNER_KEY]) localStorage.removeItem(key)
+}
+
+// Se déconnecter : on tente d'envoyer les actions en attente, puis on quitte la
+// session de cet appareil seulement. Le cache est vidé quand Supabase signale la
+// déconnexion (voir useVisited), et un nouveau compte anonyme est créé.
+export async function signOut() {
+  await flush().catch(() => {})
+  await supabase.auth.signOut({ scope: 'local' })
+}
+
 // Migration, envoi des actions en attente, puis lecture de la collection.
 async function sync() {
   const userId = await getUserId()
@@ -121,7 +136,7 @@ async function sync() {
     .eq('user_id', userId)
     .order('visited_at')
   if (error) throw error
-  return data.map((row) => row.station_id)
+  return { userId, ids: data.map((row) => row.station_id) }
 }
 
 export function useVisited() {
@@ -131,7 +146,9 @@ export function useVisited() {
   // Remplace la collection par celle du serveur (plus les actions en attente).
   const refresh = () =>
     sync()
-      .then((ids) => {
+      .then(async ({ userId, ids }) => {
+        // L'utilisateur a changé pendant le chargement : ce résultat est périmé.
+        if (userId !== (await getUserId())) return
         const next = withPending(ids)
         const nextUnseen = load(UNSEEN_KEY).filter((id) => next.includes(id))
         setVisited(next)
@@ -141,12 +158,21 @@ export function useVisited() {
       })
       .catch((error) => console.error('Synchronisation avec Supabase impossible :', error))
 
-  // Au lancement, puis à chaque retour du réseau.
+  // Au lancement, puis à chaque retour du réseau et à chaque changement d'utilisateur.
   useEffect(() => {
     if (!supabase) return
     refresh()
     window.addEventListener('online', refresh)
-    return () => window.removeEventListener('online', refresh)
+    const stop = onUserChange((userId) => {
+      if (!userId) clearCollection() // Déconnexion.
+      setVisited(load(VISITED_KEY))
+      setUnseen(load(UNSEEN_KEY))
+      refresh()
+    })
+    return () => {
+      window.removeEventListener('online', refresh)
+      stop()
+    }
   }, [])
 
   // Reste à jour si l'app est ouverte dans un autre onglet du navigateur.

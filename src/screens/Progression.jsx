@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import LineBadge from '../components/LineBadge.jsx'
 import Medal from '../components/Medal.jsx'
 import About from '../components/About.jsx'
+import Account from '../components/Account.jsx'
 import Sheet, { openSheet } from '../components/Sheet.jsx'
 import { titleInfoIcon } from '../components/icons.jsx'
 import {
@@ -58,6 +59,7 @@ function TitleList({ count, currentLevel }) {
 export default function Progression({ visited }) {
   const help = useRef(null)
   const about = useRef(null)
+  const account = useRef(null)
   const network = networkProgress(visited)
   const { current, next } = titleFor(network.done)
   const step = next ? (network.done - current.from) / (next.from - current.from) : 1
@@ -118,6 +120,11 @@ export default function Progression({ visited }) {
           </li>
         ))}
       </ul>
+
+      <button type="button" className="about-link account-open" onClick={() => openSheet(account)}>
+        Mon compte
+      </button>
+      <Account ref={account} />
 
       <button type="button" className="about-link" onClick={() => openSheet(about)}>
         À propos et sources des données

@@ -7,7 +7,8 @@ export default function About({ ref }) {
       <div className="about">
         <p>
           Subwaydex vous aide à collectionner les 321 stations du métro parisien. Vos visites
-          restent sur votre téléphone : rien n’est envoyé nulle part.
+          sont sauvegardées en ligne (Supabase), liées à un compte anonyme ou à votre email.
+          Aucun suivi.
         </p>
         <h2>Sources des données</h2>
         <ul>
