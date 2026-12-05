@@ -406,6 +406,69 @@ body.has-sheet .station-body {
   stroke-width: 2.5;
 }
 
+/* Erreur : reste lisible plus longtemps. */
+.toast.is-error {
+  max-width: calc(100vw - 2 * var(--gutter));
+  animation-duration: 4000ms;
+}
+
+.toast.is-error svg {
+  flex: none;
+  color: var(--danger);
+  stroke-width: 2;
+}
+
+/* Bandeau d'état (hors ligne…) : reste tant que la situation dure. */
+.notice-banner {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--tab-height) + 12px);
+  z-index: 5;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--gutter));
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.08);
+  pointer-events: none;
+}
+
+.notice-banner svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+
+/* La pastille passe au-dessus du bandeau. */
+.notice-banner ~ .toast {
+  bottom: calc(var(--tab-height) + 72px);
+}
+
+/* Écran affiché après un plantage. */
+.crash {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 100dvh;
+  padding: 24px;
+  text-align: center;
+}
+
+.crash .account-button {
+  margin-top: 12px;
+  padding: 0 28px;
+}
+
 .album {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

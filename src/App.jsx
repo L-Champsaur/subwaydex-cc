@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import TabBar, { tabIds } from './components/TabBar.jsx'
-import { checkIcon } from './components/icons.jsx'
+import Notice from './components/Notice.jsx'
+import { showToast } from './lib/notice.js'
 import { useRoute } from './lib/useRoute.js'
 import { useVisited } from './lib/useVisited.js'
 import Carte from './screens/Carte.jsx'
@@ -11,25 +12,16 @@ import Station from './screens/Station.jsx'
 
 // Les écrans d'onglet restent montés et sont seulement masqués : recherche,
 // filtre et défilement sont conservés au retour d'une fiche.
-// Petite pastille flottante qui confirme une action, puis disparaît seule.
-function Toast({ toast, onDone }) {
-  if (!toast) return null
-  return (
-    <p key={toast.id} className="toast" role="status" onAnimationEnd={onDone}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        {checkIcon}
-      </svg>
-      {toast.text}
-    </p>
-  )
-}
-
 function Screen({ active, motion, className = '', children }) {
   const state = active ? (motion ?? '') : 'is-hidden'
   return <section className={`screen ${className} ${state}`}>{children}</section>
 }
 
 export default function App() {
+  // Test de l'écran de plantage, en développement seulement : ouvrir /?plantage
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('plantage')) {
+    throw new Error('Plantage volontaire (test)')
+  }
   const { tab, station } = useRoute(tabIds)
   const { visited, unseen, toggle, markSeen } = useVisited()
 
@@ -39,7 +31,6 @@ export default function App() {
   // à la prochaine ouverture de leur fiche.
   const [toReveal, setToReveal] = useState([])
 
-  const [toast, setToast] = useState(null)
   // Retoucher l'onglet Carte : la carte se recentre (compteur lu par la carte).
   const [recenter, setRecenter] = useState(0)
 
@@ -74,7 +65,7 @@ export default function App() {
       return
     }
     setToReveal((ids) => [...ids, id])
-    setToast({ id: Date.now(), text: 'Station visitée' })
+    showToast('Station visitée')
     markVisited(id)
   }
   const unvisitWithExit = (id) => {
@@ -152,7 +143,7 @@ export default function App() {
           </Screen>
         )}
       </main>
-      <Toast toast={toast} onDone={() => setToast(null)} />
+      <Notice />
       <TabBar
         current={tab}
         hasNews={hasNews}

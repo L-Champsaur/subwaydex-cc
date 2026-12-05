@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { stationById } from '../data/stations.js'
+import { setBanner, showToast } from './notice.js'
 import { getUserId, onUserChange, supabase } from './supabase.js'
 
 // Supabase (table visits) est la source de vérité. Ce cache local permet
@@ -82,7 +83,7 @@ function send(userId, id, { op, at }) {
 }
 
 // Envoie les actions en attente, une par une. S'arrête sans rien perdre si le
-// réseau manque. Renvoie true si le serveur a refusé une action.
+// réseau manque (erreur levée). Renvoie true si le serveur a refusé une action.
 let flushing = null
 function flush() {
   flushing ??= (async () => {
@@ -93,7 +94,7 @@ function flush() {
       if (!entry) break
       const [id, action] = entry
       const { error, status } = await send(userId, id, action)
-      if (error && status === 0) break // Hors ligne : on réessaiera au retour du réseau.
+      if (error && status === 0) throw error // Hors ligne : on réessaiera au retour du réseau.
       if (error) {
         console.error(`Visite de ${id} refusée par Supabase :`, error)
         rejected = true
@@ -123,6 +124,19 @@ function clearCollection() {
 export async function signOut() {
   await flush().catch(() => {})
   await supabase.auth.signOut({ scope: 'local' })
+}
+
+// Synchro impossible : bandeau « hors ligne » si le réseau manque, sinon
+// « sauvegarde indisponible » (Supabase en panne, en pause, ou qui refuse).
+// L'erreur détaillée reste dans la console.
+function syncFailed(context, error) {
+  console.error(context, error)
+  setBanner(navigator.onLine ? 'unreachable' : 'offline')
+}
+
+// Tout est envoyé : plus de bandeau.
+function syncDone() {
+  if (Object.keys(loadPending()).length === 0) setBanner(null)
 }
 
 // Migration, envoi des actions en attente, puis lecture de la collection.
@@ -155,14 +169,21 @@ export function useVisited() {
         setUnseen(nextUnseen)
         save(VISITED_KEY, next)
         save(UNSEEN_KEY, nextUnseen)
+        syncDone()
       })
-      .catch((error) => console.error('Synchronisation avec Supabase impossible :', error))
+      .catch((error) => syncFailed('Synchronisation avec Supabase impossible :', error))
 
-  // Au lancement, puis à chaque retour du réseau et à chaque changement d'utilisateur.
+  // Au lancement, puis à chaque retour du réseau, à chaque retour sur l'app
+  // (Supabase était peut-être injoignable) et à chaque changement d'utilisateur.
   useEffect(() => {
     if (!supabase) return
+    if (!navigator.onLine) setBanner('offline')
     refresh()
+    const onOffline = () => setBanner('offline')
+    const onVisible = () => document.visibilityState === 'visible' && refresh()
     window.addEventListener('online', refresh)
+    window.addEventListener('offline', onOffline)
+    document.addEventListener('visibilitychange', onVisible)
     const stop = onUserChange((userId) => {
       if (!userId) clearCollection() // Déconnexion.
       setVisited(load(VISITED_KEY))
@@ -171,6 +192,8 @@ export function useVisited() {
     })
     return () => {
       window.removeEventListener('online', refresh)
+      window.removeEventListener('offline', onOffline)
+      document.removeEventListener('visibilitychange', onVisible)
       stop()
     }
   }, [])
@@ -202,10 +225,14 @@ export function useVisited() {
 
     if (!supabase) return
     save(PENDING_KEY, { ...loadPending(), [id]: { op: adding ? 'add' : 'remove', at: new Date().toISOString() } })
-    // Refus du serveur : on revient à son état. Hors ligne : l'action attend.
+    // Refus du serveur : on le dit et on revient à son état. Hors ligne : l'action attend.
     flush()
-      .then((rejected) => rejected && refresh())
-      .catch((error) => console.error('Connexion à Supabase impossible :', error))
+      .then((rejected) => {
+        if (!rejected) return syncDone()
+        showToast('Une visite n’a pas pu être enregistrée', 'error')
+        refresh()
+      })
+      .catch((error) => syncFailed('Connexion à Supabase impossible :', error))
   }
 
   const markSeen = () => {

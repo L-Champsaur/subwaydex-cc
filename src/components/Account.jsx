@@ -17,13 +17,18 @@ function errorMessage(error) {
 
 // Panneau « Mon compte » : sauvegarder la collection avec un email (le compte
 // anonyme devient permanent), ou se connecter à un compte existant par lien.
-export default function Account({ ref }) {
+// linkError : message à afficher au retour d'un lien expiré ou déjà utilisé.
+export default function Account({ ref, linkError = null }) {
   const [user, setUser] = useState(null)
   const [email, setEmail] = useState('')
   // form : saisie de l'email ; exists : l'email a déjà un compte ; sent : lien envoyé.
   const [step, setStep] = useState('form')
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    if (linkError) setError(linkError)
+  }, [linkError])
 
   useEffect(() => {
     if (!supabase) return

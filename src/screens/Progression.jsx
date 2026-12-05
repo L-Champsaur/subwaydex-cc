@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import LineBadge from '../components/LineBadge.jsx'
 import Medal from '../components/Medal.jsx'
 import About from '../components/About.jsx'
@@ -12,6 +12,7 @@ import {
   networkProgress,
 } from '../lib/progress.js'
 import { titleFor, titles } from '../lib/titles.js'
+import { takeLinkError } from '../lib/supabase.js'
 
 function Ring({ percent }) {
   const radius = 42
@@ -60,6 +61,19 @@ export default function Progression({ visited }) {
   const help = useRef(null)
   const about = useRef(null)
   const account = useRef(null)
+  // Retour d'un lien email expiré ou déjà utilisé : on le dit et on ouvre
+  // « Mon compte » pour en demander un nouveau.
+  const [linkError, setLinkError] = useState(null)
+  useEffect(() => {
+    const error = takeLinkError()
+    if (!error) return
+    setLinkError(
+      error === 'otp_expired'
+        ? 'Ce lien a expiré, demandez-en un nouveau.'
+        : 'Ce lien ne fonctionne plus, demandez-en un nouveau.',
+    )
+    openSheet(account)
+  }, [])
   const network = networkProgress(visited)
   const { current, next } = titleFor(network.done)
   const step = next ? (network.done - current.from) / (next.from - current.from) : 1
@@ -124,7 +138,7 @@ export default function Progression({ visited }) {
       <button type="button" className="about-link account-open" onClick={() => openSheet(account)}>
         Mon compte
       </button>
-      <Account ref={account} />
+      <Account ref={account} linkError={linkError} />
 
       <button type="button" className="about-link" onClick={() => openSheet(about)}>
         À propos et sources des données

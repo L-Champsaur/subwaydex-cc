@@ -13,6 +13,24 @@ if (!url || !key) {
 // de l'adresse, puis l'efface. On le note avant qu'il disparaisse.
 const fromEmailLink = window.location.hash.includes('access_token=')
 
+// Lien expiré ou déjà utilisé : Supabase renvoie une erreur dans le #
+// (ex. #error=access_denied&error_code=otp_expired&error_description=…).
+// On la retient, puis on remplace l'adresse par l'onglet où se trouve « Mon
+// compte », avant que l'app ne lise le # pour choisir son écran.
+const hashParams = new URLSearchParams(window.location.hash.slice(1))
+let linkError = hashParams.get('error_code') ?? hashParams.get('error')
+if (linkError) {
+  console.error('Lien email refusé par Supabase :', Object.fromEntries(hashParams))
+  history.replaceState(null, '', '#/progression')
+}
+
+// Rend l'erreur du lien une seule fois (null s'il n'y en a pas).
+export function takeLinkError() {
+  const error = linkError
+  linkError = null
+  return error
+}
+
 // La session (et donc l'identifiant de l'appareil) est gardée dans le localStorage.
 export const supabase = url && key ? createClient(url, key) : null
 
