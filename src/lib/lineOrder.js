@@ -1,5 +1,7 @@
 import { lines } from '../data/lines.js'
-import { mapData } from '../data/map.js'
+// Stations voisines sur chaque ligne : la source de mapData.lineEdges, sans
+// les tracés (13 kB au lieu des 300 kB de la carte, chargée à la demande).
+import adjacency from '../../scripts/line-adjacency.json'
 import { stationById } from '../data/stations.js'
 
 // Parcours de chaque ligne, d'un terminus à l'autre, comme sur les plans de ligne.
@@ -62,7 +64,7 @@ function shortestPath(neighbors, from, to) {
 
 function segmentsFor(lineId) {
   const neighbors = new Map()
-  for (const [a, b] of mapData.lineEdges[lineId]) {
+  for (const [a, b] of adjacency[lineId]) {
     neighbors.set(a, [...(neighbors.get(a) ?? []), b])
     neighbors.set(b, [...(neighbors.get(b) ?? []), a])
   }

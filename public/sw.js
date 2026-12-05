@@ -2,17 +2,23 @@
 // À l'installation, il met en cache la page, ses scripts, ses styles et ses polices.
 // Ensuite : réseau d'abord pour la page (pour recevoir les mises à jour), cache
 // d'abord pour le reste (fichiers versionnés, qui ne changent pas).
-const CACHE = 'subwaydex-v1'
+const CACHE = 'subwaydex-v2'
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/apple-touch-icon.png']
 
-// Fichiers référencés par la page et par ses feuilles de style (/assets/…).
+// Fichiers versionnés (/assets/nom-empreinte.ext) référencés par la page, ses
+// styles et ses scripts, y compris ceux chargés à la demande (écran Carte).
+// Dans les scripts, ils sont écrits « assets/x.js » ou « ./x.js » (même dossier).
+const ASSET = /["'(](\/assets\/|assets\/|\.\/)([\w-]+-[\w-]{8}\.(?:js|css|woff2?))["')]/g
+
 async function assetsOf(url, seen = new Set()) {
   const response = await fetch(url, { cache: 'no-cache' })
   const text = await response.text()
-  for (const [, path] of text.matchAll(/["'(](\/assets\/[^"')]+)/g)) {
+  for (const [, prefix, name] of text.matchAll(ASSET)) {
+    if (prefix === './' && !url.startsWith('/assets/')) continue
+    const path = `/assets/${name}`
     if (seen.has(path)) continue
     seen.add(path)
-    if (path.endsWith('.css')) await assetsOf(path, seen)
+    if (/\.(css|js)$/.test(path)) await assetsOf(path, seen)
   }
   return seen
 }

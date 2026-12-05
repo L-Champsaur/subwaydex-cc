@@ -1,14 +1,17 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import TabBar, { tabIds } from './components/TabBar.jsx'
 import Notice from './components/Notice.jsx'
 import { showToast } from './lib/notice.js'
 import { useRoute } from './lib/useRoute.js'
 import { useVisited } from './lib/useVisited.js'
-import Carte from './screens/Carte.jsx'
 import Collection from './screens/Collection.jsx'
 import Explorer from './screens/Explorer.jsx'
 import Progression from './screens/Progression.jsx'
 import Station from './screens/Station.jsx'
+
+// La carte et ses fonds (~300 kB) ne sont chargés qu'à la première visite de
+// l'onglet Carte. Le service worker les garde pour le hors ligne.
+const Carte = lazy(() => import('./screens/Carte.jsx'))
 
 // Les écrans d'onglet restent montés et sont seulement masqués : recherche,
 // filtre et défilement sont conservés au retour d'une fiche.
@@ -23,6 +26,9 @@ export default function App() {
     throw new Error('Plantage volontaire (test)')
   }
   const { tab, station } = useRoute(tabIds)
+  // Une fois chargée, la carte reste montée comme les autres onglets.
+  const [mapLoaded, setMapLoaded] = useState(tab === 'carte')
+  if (tab === 'carte' && !mapLoaded) setMapLoaded(true)
   const { visited, unseen, toggle, markSeen } = useVisited()
 
   // Station retirée des visites : elle s'efface en animation dans l'onglet Collection.
@@ -115,12 +121,16 @@ export default function App() {
           />
         </Screen>
         <Screen motion={motion} active={!station && tab === 'carte'} className="map-screen">
-          <Carte
-            visited={visited}
-            onOpen={openFromMap}
-            active={!station && tab === 'carte'}
-            recenter={recenter}
-          />
+          {mapLoaded && (
+            <Suspense fallback={null}>
+              <Carte
+                visited={visited}
+                onOpen={openFromMap}
+                active={!station && tab === 'carte'}
+                recenter={recenter}
+              />
+            </Suspense>
+          )}
         </Screen>
         <Screen motion={motion} active={!station && tab === 'progression'}>
           <Progression visited={visited} />
