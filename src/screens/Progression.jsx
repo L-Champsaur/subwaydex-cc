@@ -12,11 +12,12 @@ const metalNames = { bronze: 'bronze', silver: 'argent', gold: 'or', diamond: 'd
 
 // Jauge verticale d'une ligne : pastille, jauge remplie de la couleur de la
 // ligne, stations tamponnées ; une ligne complète affiche une coche dorée.
-function Gauge({ id, color, done, total, percent }) {
+// `fresh` : ligne tout juste complétée, la jauge se remplit et x/y laisse place à la coche.
+function Gauge({ id, color, done, total, percent, fresh }) {
   const complete = done === total
   return (
     <li
-      className="gauge"
+      className={fresh && complete ? 'gauge is-fresh' : 'gauge'}
       role="img"
       aria-label={`Ligne ${id} : ${done} sur ${total}${complete ? ', complète' : ''}`}
       style={{ '--line': color }}
@@ -26,9 +27,16 @@ function Gauge({ id, color, done, total, percent }) {
         <span style={{ height: `${percent}%` }} />
       </span>
       {complete ? (
-        <svg className="gauge-done" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m5 12 5 5 9-10" />
-        </svg>
+        <span className="gauge-end">
+          {fresh && (
+            <span className="gauge-count" aria-hidden="true">
+              {total - 1}/{total}
+            </span>
+          )}
+          <svg className="gauge-done" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m5 12 5 5 9-10" />
+          </svg>
+        </span>
       ) : (
         <span className="gauge-count">
           {done}/{total}
@@ -60,7 +68,7 @@ function TitleList({ count, currentLevel }) {
   )
 }
 
-export default function Progression({ visited }) {
+export default function Progression({ visited, freshLines = [] }) {
   const help = useRef(null)
   const about = useRef(null)
   const account = useRef(null)
@@ -149,7 +157,7 @@ export default function Progression({ visited }) {
         <h2>Par ligne</h2>
         <ul>
           {perLine.map((line) => (
-            <Gauge key={line.id} {...line} />
+            <Gauge key={line.id} {...line} fresh={freshLines.includes(line.id)} />
           ))}
         </ul>
       </section>

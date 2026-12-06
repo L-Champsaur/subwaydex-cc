@@ -34,6 +34,11 @@
   --gold-text: #8F6200;
   --gold-line: #C9971C;
   --gold-bg: #FFF5D6;
+  /* Dégradé métallique des tampons dorés */
+  --gold-stop-0: #E8B53A;
+  --gold-stop-1: #B8860B;
+  --gold-stop-2: #7A5600;
+  --gold-stop-3: #D9A73A;
 
   /* États */
   --green: #2E7D50;
@@ -82,6 +87,10 @@
   --radius-pill: 999px;
   --tab-height: calc(76px + env(safe-area-inset-bottom));
 
+  /* Mouvements : même courbe et même durée pour les écrans et les panneaux. */
+  --ease-move: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-move: 260ms;
+
   --tint: 20%;
   color-scheme: light dark;
 }
@@ -108,6 +117,10 @@
     --gold-text: #F5C24B;
     --gold-line: #F5C24B;
     --gold-bg: rgb(245 194 75 / 0.1);
+    --gold-stop-0: #FFF3B8;
+    --gold-stop-1: #F2C94C;
+    --gold-stop-2: #B8860B;
+    --gold-stop-3: #FCE79A;
 
     --green: #7CCB9E;
     --green-bg: #1C3326;
@@ -196,7 +209,8 @@ button {
   outline-offset: 2px;
 }
 
-svg {
+/* Icônes de l'app. L'écran de lancement (index.html) garde ses propres dessins. */
+svg:where(:not(#launch *)) {
   width: 24px;
   height: 24px;
   flex: none;
@@ -241,7 +255,7 @@ svg {
 .enter-forward,
 .enter-back {
   --shift: 28px;
-  animation: enter 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: enter var(--duration-move) var(--ease-move);
 }
 
 .enter-back {
@@ -341,7 +355,7 @@ body.has-sheet .station-body {
 }
 
 .sheet[open] {
-  animation: sheet-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: sheet-in var(--duration-move) var(--ease-move);
 }
 
 .sheet[open]::backdrop {
@@ -1109,6 +1123,38 @@ body:has(.hold) .notice-banner {
   opacity: 0.12;
 }
 
+/* Halo des stations allumées : il s'agrandit et s'efface, en boucle. */
+.map-pulse {
+  r: calc(var(--k) * (var(--dot, 3) + 0.6) * 1px);
+  fill: var(--station);
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+  animation: map-pulse 2.6s ease-out infinite;
+}
+
+.map-pulse.is-dim {
+  display: none;
+}
+
+@keyframes map-pulse {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-pulse {
+    display: none;
+  }
+}
+
 .map-station text {
   display: none;
   fill: color-mix(in srgb, var(--text) 52%, transparent);
@@ -1713,6 +1759,7 @@ body:has(.hold) .notice-banner {
 .line-badge.is-26 { --size: 26px; padding: 0 6px; font-size: 13px; }
 .line-badge.is-28 { --size: 28px; padding: 0 7px; font-size: 12px; }
 .line-badge.is-32 { --size: 32px; padding: 0 8px; font-size: 14px; }
+.line-badge.is-96 { --size: 96px; padding: 0 24px; font-size: 34px; }
 
 /* Explorer */
 
@@ -2132,27 +2179,111 @@ body:has(.hold) .notice-banner {
   transform: rotate(-12deg);
 }
 
-.stamp.is-animated {
-  animation: stamp 420ms cubic-bezier(0.3, 0, 0.2, 1);
+.stamp.is-gold text {
+  fill: inherit;
 }
 
-@keyframes stamp {
+/* Coup de tampon : il tombe de haut en tournant, s'écrase, puis se pose.
+   La fiche tremble à l'impact, le « +1 » s'envole, le compteur monte. */
+.stamp.is-animated {
+  animation: slam 500ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+@keyframes slam {
   0% {
     opacity: 0;
-    transform: rotate(8deg) scale(2);
+    transform: scale(2.4) rotate(-30deg);
   }
   55% {
     opacity: 1;
-    transform: rotate(-12deg) scale(0.92);
+    transform: scale(0.9) rotate(-11deg);
+  }
+  75% {
+    transform: scale(1.05) rotate(-13deg);
   }
   100% {
-    transform: rotate(-12deg) scale(1);
+    transform: rotate(-12deg);
+  }
+}
+
+.station-body.is-stamping {
+  animation: shake 350ms 250ms;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translate(-3px, 2px);
+  }
+  40% {
+    transform: translate(3px, -2px);
+  }
+  60% {
+    transform: translate(-2px, -1px);
+  }
+  80% {
+    transform: translate(1px, 2px);
+  }
+}
+
+.plus-one {
+  position: absolute;
+  top: -8px;
+  right: 20px;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: var(--weight-bold);
+  pointer-events: none;
+  animation: plus-one 1.2s 350ms both;
+}
+
+.plus-one.is-golden {
+  color: var(--gold-line);
+}
+
+@keyframes plus-one {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
+
+.count-roll {
+  display: inline-flex;
+  height: 20px;
+  overflow: hidden;
+}
+
+.count-roll.is-fresh span {
+  display: inline-block;
+  animation: tick 400ms 1s both;
+}
+
+@keyframes tick {
+  from {
+    transform: translateY(100%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stamp.is-animated {
+  .stamp.is-animated,
+  .station-body.is-stamping,
+  .count-roll.is-fresh span {
     animation: none;
+  }
+
+  .plus-one {
+    display: none;
   }
 }
 
@@ -2203,8 +2334,12 @@ body:has(.hold) .notice-banner {
   font: 500 14px var(--mono);
 }
 
-.station-line-count span {
+.station-line-total {
   color: var(--text-2);
+}
+
+.station-line {
+  position: relative;
 }
 
 .station-line-bar {
@@ -2219,6 +2354,13 @@ body:has(.hold) .notice-banner {
   height: 100%;
   border-radius: 5px;
   background: var(--line);
+  transition: width 600ms 350ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .station-line-bar div {
+    transition: none;
+  }
 }
 
 .station-facts {
@@ -2403,18 +2545,13 @@ body:has(.hold) .notice-banner {
 
 /* Histoire et anecdote dévoilées en fondu après le tampon. */
 .discoveries.is-revealing > * {
-  animation: discover 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-.discoveries.is-revealing > * + * {
-  animation-delay: 180ms;
+  animation: discover 600ms 500ms both;
 }
 
 @keyframes discover {
   from {
     opacity: 0;
-    filter: blur(10px);
-    transform: translateY(16px) scale(0.97);
+    filter: blur(6px);
   }
 }
 
@@ -2685,6 +2822,67 @@ body:has(.hold) .notice-banner {
   stroke-width: 3;
 }
 
+.gauge-end {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 40px;
+  height: 16px;
+}
+
+/* Ligne tout juste complétée : la jauge finit de se remplir, x/y s'efface, la coche apparaît. */
+.gauge.is-fresh .gauge-track span {
+  transform-origin: bottom;
+  animation: fill-up 500ms 100ms both;
+}
+
+.gauge.is-fresh .gauge-count {
+  position: absolute;
+  animation: fade-out 200ms 600ms forwards;
+}
+
+.gauge.is-fresh .gauge-done {
+  animation: pop 350ms 650ms both;
+}
+
+@keyframes fill-up {
+  from {
+    transform: scaleY(0.75);
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gauge.is-fresh .gauge-track span,
+  .gauge.is-fresh .gauge-done {
+    animation: none;
+  }
+
+  .gauge.is-fresh .gauge-count {
+    display: none;
+  }
+}
+
 /* Entrée « Mon compte ». */
 .action-link {
   display: flex;
@@ -2790,4 +2988,235 @@ body:has(.hold) .notice-banner {
 .medal {
   /* Seuls les traits déclarés dans le dessin (tige, jambes de la rame) s'affichent. */
   stroke: none;
+}
+
+/* Célébration plein écran : niveau supérieur ou ligne complète. */
+.celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  background: var(--bg);
+  animation: fade-in 200ms ease-out;
+}
+
+.celebration-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 560px;
+  height: 100%;
+  margin: 0 auto;
+  padding: calc(110px + env(safe-area-inset-top)) 28px 0;
+  text-align: center;
+}
+
+.celebration.is-line .celebration-body {
+  padding-inline: 32px;
+}
+
+.celebration-body .button-primary {
+  flex: none;
+  margin: auto 0 calc(36px + env(safe-area-inset-bottom));
+}
+
+.celebration-hero {
+  position: relative;
+  flex: none;
+}
+
+.celebration-hero.is-level {
+  width: 200px;
+  height: 200px;
+}
+
+/* Rayons dorés qui tournent lentement derrière la médaille. */
+.celebration-rays {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 620px;
+  height: 620px;
+  margin: -310px 0 0 -310px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgb(245 194 75 / 0.16) 0 8deg, transparent 8deg 20deg);
+  -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%);
+  mask: radial-gradient(circle, #000 30%, transparent 70%);
+  animation: rays 40s linear infinite;
+}
+
+@keyframes rays {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.celebration-medal {
+  position: relative;
+  animation: pop 700ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+.celebration-medal .medal {
+  display: block;
+  width: 200px;
+  height: 200px;
+}
+
+.celebration-hero.is-line {
+  width: 176px;
+  height: 176px;
+  animation: pop 600ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+/* Tampon de la ligne : double cercle à sa couleur, pastille au centre. */
+.celebration-ring {
+  width: 176px;
+  height: 176px;
+  padding: 10px;
+  border: 5px solid var(--line);
+  border-radius: 50%;
+  transform: rotate(-10deg);
+}
+
+.celebration-ring > div {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  border: 2.5px dashed var(--line);
+  border-radius: 50%;
+}
+
+.celebration-complete {
+  position: absolute;
+  right: -30px;
+  bottom: 6px;
+  padding: 5px 10px;
+  border: 2px solid var(--gold-line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--gold-text);
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transform: rotate(12deg);
+  animation: slam-badge 500ms 450ms both;
+}
+
+.celebration-eyebrow {
+  margin-top: 26px;
+  color: var(--gold-text);
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  animation: rise 500ms 300ms both;
+}
+
+.celebration-eyebrow.is-line {
+  margin-top: 30px;
+  font-size: 12px;
+  animation: none;
+}
+
+.celebration h1 {
+  margin-top: 6px;
+  font-size: 34px;
+  font-weight: var(--weight-bold);
+  letter-spacing: -1px;
+  line-height: 1.05;
+}
+
+.celebration-text {
+  margin-top: 10px;
+  color: var(--text-2);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.celebration.is-level h1 {
+  animation: rise 500ms 400ms both;
+}
+
+.celebration.is-level .celebration-text {
+  animation: rise 500ms 500ms both;
+}
+
+/* Frappe du badge « Complète » : celle du tampon, inclinée dans l'autre sens. */
+@keyframes slam-badge {
+  0% {
+    opacity: 0;
+    transform: scale(2.4) rotate(30deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.9) rotate(11deg);
+  }
+  75% {
+    transform: scale(1.05) rotate(13deg);
+  }
+  100% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Confettis : partent du centre du médaillon, jaillissent puis tombent en tournant. */
+.confetti {
+  position: absolute;
+  top: calc(210px + env(safe-area-inset-top));
+  left: 50%;
+  pointer-events: none;
+}
+
+.celebration.is-line .confetti {
+  top: calc(200px + env(safe-area-inset-top));
+}
+
+.confetti > span {
+  position: absolute;
+  opacity: 0;
+  animation: burst 550ms cubic-bezier(0.2, 0.75, 0.4, 1) forwards;
+}
+
+.confetti > span > span {
+  display: block;
+  animation: confetti-fall 2s cubic-bezier(0.4, 0.05, 0.8, 0.6) forwards;
+}
+
+@keyframes burst {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+@keyframes confetti-fall {
+  to {
+    transform: translate(var(--fx), 980px) rotate(var(--r));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celebration,
+  .celebration *,
+  .celebration-complete {
+    animation: none;
+  }
+
+  .confetti {
+    display: none;
+  }
 }

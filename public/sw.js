@@ -2,7 +2,7 @@
 // À l'installation, il met en cache la page, ses scripts, ses styles et ses polices.
 // Ensuite : réseau d'abord pour la page (pour recevoir les mises à jour), cache
 // d'abord pour le reste (fichiers versionnés, qui ne changent pas).
-const CACHE = 'subwaydex-v2'
+const CACHE = 'subwaydex-v3'
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/apple-touch-icon.png']
 
 // Fichiers versionnés (/assets/nom-empreinte.ext) référencés par la page, ses

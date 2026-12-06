@@ -307,6 +307,23 @@ export default function Carte({ visited, visitedAt, onOpen, active, recenter }) 
               />
             ) : null,
           )}
+          {/* Stations allumées : un halo de la couleur de la ligne pulse derrière. */}
+          <g className="map-pulses" aria-hidden="true">
+            {points
+              .filter(({ station }) => visited.includes(station.id))
+              .map(({ station, xy: [x, y] }, i) => (
+                <circle
+                  key={station.id}
+                  className={line && !station.lines.includes(line) ? 'map-pulse is-dim' : 'map-pulse'}
+                  cx={x}
+                  cy={y}
+                  style={{
+                    '--station': lineById[station.lines[0]].color,
+                    animationDelay: `${((i * 0.37) % 2.6).toFixed(1)}s`,
+                  }}
+                />
+              ))}
+          </g>
           {points.map(({ station, xy: [x, y] }) => {
             const dim = line && !station.lines.includes(line)
             const classes = [

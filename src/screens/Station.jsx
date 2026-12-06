@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import HoldButton from '../components/HoldButton.jsx'
 import LineBadge from '../components/LineBadge.jsx'
 import Sheet, { openSheet } from '../components/Sheet.jsx'
-import Stamp from '../components/Stamp.jsx'
+import Stamp, { GoldStamp } from '../components/Stamp.jsx'
 import { anecdotes } from '../data/anecdotes.js'
 import { histories } from '../data/histories.js'
 import { lineById } from '../data/lines.js'
 import { stations } from '../data/stations.js'
-import { lineTermini } from '../features/display.js'
+import { dailyStationId, isGolden } from '../features/daily.js'
+import { lineTermini, parisDay } from '../features/display.js'
+import { playStamp } from '../features/sound.js'
 import { formatDate } from '../lib/date.js'
 import { formatNumber } from '../lib/numbers.js'
 
@@ -24,7 +26,7 @@ function lineStats(id, visited) {
   return { done, total: members.length }
 }
 
-function LineRow({ id, visited, compact }) {
+function LineRow({ id, visited, compact, fresh }) {
   const { done, total } = lineStats(id, visited)
   return (
     <div className="station-line-row" style={{ '--line': lineById[id].color }}>
@@ -32,8 +34,11 @@ function LineRow({ id, visited, compact }) {
         <LineBadge id={id} size={compact ? 24 : 32} />
         <span className="station-line-termini">{lineTermini(id)}</span>
         <span className="station-line-count">
-          {done}
-          <span>/{total}</span>
+          {/* Juste tamponnée : le nouveau nombre monte à sa place. */}
+          <span className={fresh ? 'count-roll is-fresh' : 'count-roll'}>
+            <span key={done}>{done}</span>
+          </span>
+          <span className="station-line-total">/{total}</span>
         </span>
       </p>
       <div
@@ -49,12 +54,18 @@ function LineRow({ id, visited, compact }) {
 
 // Avancement des lignes de la station, dans une seule carte. Plusieurs lignes :
 // une rangée compacte par ligne (pastille, terminus, x/y, jauge fine).
-function LinesCard({ ids, visited }) {
+// `fresh` : la station vient d'être tamponnée (« +1 », compteur qui monte).
+function LinesCard({ ids, visited, fresh, golden }) {
   const compact = ids.length > 1
   return (
     <section className={compact ? 'station-line is-compact' : 'station-line'}>
+      {fresh && (
+        <span className={golden ? 'plus-one is-golden' : 'plus-one'} aria-hidden="true">
+          +1
+        </span>
+      )}
       {ids.map((id) => (
-        <LineRow key={id} id={id} visited={visited} compact={compact} />
+        <LineRow key={id} id={id} visited={visited} compact={compact} fresh={fresh} />
       ))}
     </section>
   )
@@ -89,10 +100,14 @@ export default function Station({
     window.location.replace(`#/${tab}`)
   }
 
+  const golden = isVisited && isGolden(station.id, visitedAt)
+
   const handleVisit = () => {
     // Le bouton disparaît sans signaler la fin de l'appui : on la note ici,
     // sinon « Restez appuyé… » resterait affiché si la visite est refusée.
     setPressing(false)
+    // Le son tombe à l'impact du tampon (55 % de son animation de 0,5 s).
+    playStamp({ delay: 0.25, golden: station.id === dailyStationId(parisDay()) })
     setJustStamped(true)
     setRevealing(true)
     onVisit()
@@ -100,7 +115,7 @@ export default function Station({
 
   return (
     <>
-      <div className="station-body">
+      <div className={justStamped ? 'station-body is-stamping' : 'station-body'}>
         <div className="station-nav">
           <a className="icon-button" href={`#/${tab}`} onClick={goBack} aria-label="Retour">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -130,7 +145,9 @@ export default function Station({
           </p>
           <h1>{station.name}</h1>
           <div className="stamp-slot" role="status">
-            {isVisited ? (
+            {golden ? (
+              <GoldStamp date={visitedAt} animated={justStamped} />
+            ) : isVisited ? (
               <Stamp date={visitedAt} animated={justStamped} />
             ) : (
               <span className="stamp-placeholder" aria-hidden="true">
@@ -140,7 +157,12 @@ export default function Station({
           </div>
         </div>
 
-        <LinesCard ids={station.lines} visited={visited} />
+        <LinesCard
+          ids={station.lines}
+          visited={visited}
+          fresh={justStamped && isVisited}
+          golden={golden}
+        />
 
         <div className="station-facts">
           <section className="station-card-box">

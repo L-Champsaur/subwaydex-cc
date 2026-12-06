@@ -70,14 +70,49 @@ export function MiniStamp({ label = 'Visitée' }) {
 const STAR =
   '70,4 75.96,13.31 83.72,5.44 87.61,15.79 96.84,9.71 98.5,20.64 108.79,16.6 108.14,27.64 119.05,25.84 116.11,36.5 127.16,37 122.07,46.82 132.77,49.6 125.75,58.15 135.64,63.1 127,70 135.64,76.9 125.75,81.85 132.77,90.4 122.07,93.18 127.16,103 116.11,103.5 119.05,114.16 108.14,112.36 108.79,123.4 98.5,119.36 96.84,130.29 87.61,124.21 83.72,134.56 75.96,126.69 70,136 64.04,126.69 56.28,134.56 52.39,124.21 43.16,130.29 41.5,119.36 31.21,123.4 31.86,112.36 20.95,114.16 23.89,103.5 12.84,103 17.93,93.18 7.23,90.4 14.25,81.85 4.36,76.9 13,70 4.36,63.1 14.25,58.15 7.23,49.6 17.93,46.82 12.84,37 23.89,36.5 20.95,25.84 31.86,27.64 31.21,16.6 41.5,20.64 43.16,9.71 52.39,15.79 56.28,5.44 64.04,13.31'
 
+// Dégradé métallique du doré, plus clair en thème sombre (variables --gold-stop-*).
 function GoldGradient({ id }) {
   return (
     <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stopColor="#E8B53A" />
-      <stop offset=".4" stopColor="#B8860B" />
-      <stop offset=".7" stopColor="#7A5600" />
-      <stop offset="1" stopColor="#D9A73A" />
+      {[0, 0.4, 0.7, 1].map((offset, i) => (
+        <stop key={i} offset={offset} style={{ stopColor: `var(--gold-stop-${i})` }} />
+      ))}
     </linearGradient>
+  )
+}
+
+// Tampon doré de la fiche : la station tamponnée le jour où elle était station du jour.
+export function GoldStamp({ date, animated = false }) {
+  const id = useId()
+  const label = `Tampon doré, station du jour visitée le ${longDate(date)}`
+  return (
+    <svg
+      className={animated ? 'stamp is-gold is-animated' : 'stamp is-gold'}
+      viewBox="0 0 140 140"
+      role="img"
+      aria-label={label}
+    >
+      <defs>
+        <GoldGradient id={`${id}g`} />
+        <Grain id={`${id}f`} />
+        <path id={`${id}a`} d="M25 70a45 45 0 1 1 90 0a45 45 0 1 1-90 0" />
+      </defs>
+      <g filter={`url(#${id}f)`} fill={`url(#${id}g)`} stroke={`url(#${id}g)`}>
+        <polygon points={STAR} fill="none" strokeWidth="3" />
+        <circle cx="70" cy="70" r="36" fill="none" strokeWidth="1.5" />
+        <text className="stamp-ring-text" fontSize="11" stroke="none">
+          <textPath href={`#${id}a`} textLength="274" lengthAdjust="spacing">
+            STATION DU JOUR · TAMPON DORÉ ·{' '}
+          </textPath>
+        </text>
+        <text className="stamp-date" x="70" y="73" textAnchor="middle" fontSize="13" stroke="none">
+          {stampDate(date)}
+        </text>
+        <text x="70" y="89" textAnchor="middle" fontSize="12" stroke="none">
+          ★
+        </text>
+      </g>
+    </svg>
   )
 }
 

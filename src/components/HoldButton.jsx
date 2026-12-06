@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { unlockSound } from '../features/sound.js'
 import { haptic } from '../lib/haptics.js'
 
 const DURATION = 500
@@ -25,13 +26,22 @@ export default function HoldButton({ label, hint, onComplete, onPressChange }) {
       return
     }
     done.current = true
-    haptic()
+    // Vibration au relâchement du doigt : l'iPhone ne la déclenche que pendant un
+    // geste, et le bouton a déjà disparu à ce moment-là, d'où l'écoute sur la page.
+    const buzz = () => {
+      window.removeEventListener('pointerup', buzz)
+      window.removeEventListener('keyup', buzz)
+      haptic()
+    }
+    window.addEventListener('pointerup', buzz)
+    window.addEventListener('keyup', buzz)
     onComplete()
   }
 
   const press = () => {
     if (start.current !== null || done.current) return
     start.current = performance.now()
+    unlockSound() // le son n'est permis qu'après un geste : on le prépare à l'appui
     onPressChange?.(true)
     frame.current = requestAnimationFrame(tick)
   }

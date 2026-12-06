@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import Celebration from './components/Celebration.jsx'
 import TabBar, { tabIds } from './components/TabBar.jsx'
 import Notice from './components/Notice.jsx'
+import { celebrationsFor, demoCelebration } from './features/celebrate.js'
 import { showToast } from './lib/notice.js'
 import { useRoute } from './lib/useRoute.js'
 import { useVisited } from './lib/useVisited.js'
@@ -63,7 +65,24 @@ export default function App() {
     transitionDone.current()
     transitionDone.current = null
   }, [station])
-  const markVisited = (id) => toggle(id)
+  // Moments forts (ligne complète, niveau supérieur), affichés l'un après l'autre
+  // une fois le coup de tampon joué. ?demo=… en rejoue un à l'ouverture.
+  const [celebrations, setCelebrations] = useState(() => [demoCelebration()].filter(Boolean))
+  // Lignes tout juste complétées : leur coche dorée apparaît en animation dans Progrès.
+  const [freshLines, setFreshLines] = useState([])
+  const celebrate = (id, delay) => {
+    const items = celebrationsFor(visited, [...visited, id])
+    if (!items.length) return
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    setTimeout(() => setCelebrations((queue) => [...queue, ...items]), calm ? 400 : delay)
+    const lines = items.filter(({ kind }) => kind === 'line').map((item) => item.id)
+    if (lines.length) setFreshLines((ids) => [...ids, ...lines])
+  }
+  // Depuis la fiche : après le tampon, le « +1 » et le compteur (environ 1,4 s).
+  const markVisited = (id) => {
+    celebrate(id, 1400)
+    toggle(id)
+  }
 
   const toggleFromStations = (id) => {
     if (visited.includes(id)) {
@@ -72,7 +91,8 @@ export default function App() {
     }
     setToReveal((ids) => [...ids, id])
     showToast('Station tamponnée')
-    markVisited(id)
+    celebrate(id, 600)
+    toggle(id)
   }
   const unvisitWithExit = (id) => {
     setLeaving(id)
@@ -93,6 +113,8 @@ export default function App() {
     setLast({ tab, view, motion })
   }
   const { motion } = last
+  // Les coches de Progrès ne s'animent qu'une fois : oubliées en quittant l'onglet.
+  if (last.tab === 'progression' && tab !== 'progression' && freshLines.length) setFreshLines([])
 
   // Les ajouts sont vus dès que la liste de la collection est affichée.
   const isViewingCollection = !station && tab === 'collection'
@@ -143,7 +165,10 @@ export default function App() {
           )}
         </Screen>
         <Screen motion={motion} active={!station && tab === 'progression'} className="progression-screen">
-          <Progression visited={visited} />
+          <Progression
+            visited={visited}
+            freshLines={tab === 'progression' && !station ? freshLines : []}
+          />
         </Screen>
         {station && (
           <Screen key={station.id} active motion={motion} className="station-screen">
@@ -162,6 +187,13 @@ export default function App() {
         )}
       </main>
       <Notice />
+      {celebrations.length > 0 && (
+        <Celebration
+          key={JSON.stringify(celebrations[0])}
+          item={celebrations[0]}
+          onContinue={() => setCelebrations((queue) => queue.slice(1))}
+        />
+      )}
       <TabBar
         current={tab}
         hasNews={hasNews}

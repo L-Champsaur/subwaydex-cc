@@ -53,7 +53,13 @@ export function longDate(date) {
 }
 
 // Terminus de la ligne : 'La Défense → Château de Vincennes'.
-export function lineTermini(id) {
+// Terminus d'une ligne (branche principale), dans l'ordre du tracé.
+export function lineEnds(id) {
   const [{ ids }] = lineSegments[id]
-  return `${stationById[ids[0]].name} → ${stationById[ids.at(-1)].name}`
+  return [stationById[ids[0]].name, stationById[ids.at(-1)].name]
+}
+
+export function lineTermini(id) {
+  const [from, to] = lineEnds(id)
+  return `${from} → ${to}`
 }
