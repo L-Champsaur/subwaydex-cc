@@ -5,10 +5,8 @@ const DURATION = 500
 
 // Grand bouton corail à maintenir : il se remplit de gauche à droite, puis valide
 // quand il est plein. Relâché avant, il se vide et rien ne se passe. `onPressChange(true|false)`
-// signale le début et la fin de l'appui. `children` : bulle placée au-dessus du
-// bouton (tutoriel), qui le suit quelle que soit sa position. `hint` : consigne
-// affichée au-dessus du bouton.
-export default function HoldButton({ label, hint, onComplete, onPressChange, children }) {
+// signale le début et la fin de l'appui. `hint` : consigne affichée au-dessus du bouton.
+export default function HoldButton({ label, hint, onComplete, onPressChange }) {
   const button = useRef(null)
   const frame = useRef(0)
   const start = useRef(null)
@@ -50,7 +48,6 @@ export default function HoldButton({ label, hint, onComplete, onPressChange, chi
 
   return (
     <div className="hold">
-      {children}
       <p className="hold-hint">{hint}</p>
       <button
         ref={button}

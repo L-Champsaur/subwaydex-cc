@@ -3,7 +3,6 @@ import HoldButton from '../components/HoldButton.jsx'
 import LineBadge from '../components/LineBadge.jsx'
 import Sheet, { openSheet } from '../components/Sheet.jsx'
 import Stamp from '../components/Stamp.jsx'
-import { closeIcon } from '../components/icons.jsx'
 import { anecdotes } from '../data/anecdotes.js'
 import { histories } from '../data/histories.js'
 import { lineById } from '../data/lines.js'
@@ -16,18 +15,6 @@ import { formatNumber } from '../lib/numbers.js'
 function placeLabel(place) {
   const base = place.startsWith('Paris ') ? 'Arrondissement' : 'Commune'
   return place.includes(' et ') ? `${base}s` : base
-}
-
-// Bulle du tutoriel, au-dessus du bouton de validation.
-function TutorialCallout() {
-  return (
-    <div className="tutorial-callout">
-      <p role="status">Maintenez le bouton appuyé pour tamponner la station</p>
-      <svg className="tutorial-arrow" viewBox="0 0 120 90" aria-hidden="true">
-        <path d="M14 10c10 44 44 66 90 70M92 66l13 14-17 6" />
-      </svg>
-    </div>
-  )
 }
 
 // Stations tamponnées sur une ligne.
@@ -75,14 +62,12 @@ function LinesCard({ ids, visited }) {
 
 // `reveal` : la station vient d'être visitée depuis une liste ; son histoire se
 // dévoile en animation à l'ouverture de la fiche.
-// `tutorial` : afficher le tutoriel de la première visite.
 export default function Station({
   station,
   tab,
   isVisited,
   visitedAt,
   visited,
-  tutorial,
   reveal,
   onRevealed,
   onVisit,
@@ -92,8 +77,6 @@ export default function Station({
   const [justStamped, setJustStamped] = useState(false)
   const [revealing, setRevealing] = useState(reveal)
   const [pressing, setPressing] = useState(false)
-  const [tutorialClosed, setTutorialClosed] = useState(false)
-  const showTutorial = !isVisited && tutorial && !tutorialClosed
   const menu = useRef(null)
 
   useEffect(() => {
@@ -204,9 +187,7 @@ export default function Station({
             hint={pressing ? 'Restez appuyé…' : 'Maintenez pour tamponner'}
             onComplete={handleVisit}
             onPressChange={setPressing}
-          >
-            {showTutorial && <TutorialCallout />}
-          </HoldButton>
+          />
         )}
       </div>
 
@@ -229,21 +210,6 @@ export default function Station({
           Fermer
         </button>
       </Sheet>
-
-      {showTutorial && (
-        <div className="tutorial" onClick={() => setTutorialClosed(true)}>
-          <button
-            type="button"
-            className="tutorial-close"
-            aria-label="Fermer le tutoriel"
-            onClick={() => setTutorialClosed(true)}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              {closeIcon}
-            </svg>
-          </button>
-        </div>
-      )}
     </>
   )
 }

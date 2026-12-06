@@ -18,25 +18,38 @@ export default function DailyTicket({ visitedAt, tab }) {
     : isGolden(station.id, visited)
       ? 'Tampon doré obtenu aujourd’hui'
       : 'Déjà dans votre collection'
+  const href = `#/${tab}/${station.id}`
+  // Le corps ouvre toujours la station ; seul le chevron replie ou déplie.
+  const toggle = (
+    <button
+      type="button"
+      className="daily-ticket-fold"
+      aria-label={folded ? 'Déplier la station du jour' : 'Replier la station du jour'}
+      aria-expanded={!folded}
+      onClick={() => setFolded(!folded)}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d={folded ? 'm5 9 7 7 7-7' : 'm5 15 7-7 7 7'} />
+      </svg>
+    </button>
+  )
   if (folded) {
     return (
-      <button
-        type="button"
-        className="daily-ticket-folded"
-        aria-expanded="false"
-        onClick={() => setFolded(false)}
-      >
-        <span>Station du jour :</span>
-        <strong>{station.name}</strong>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m9 5 7 7-7 7" />
-        </svg>
-      </button>
+      <div className="daily-ticket is-folded">
+        <a className="daily-ticket-link" href={href}>
+          <span className="daily-ticket-label">Station du jour</span>
+          {station.lines.map((id) => (
+            <LineBadge key={id} id={id} size={16} />
+          ))}
+          <span className="daily-ticket-folded-name">{station.name}</span>
+        </a>
+        {toggle}
+      </div>
     )
   }
   return (
     <div className="daily-ticket">
-      <a className="daily-ticket-link" href={`#/${tab}/${station.id}`}>
+      <a className="daily-ticket-link" href={href}>
         <div className="daily-ticket-body">
           <p className="daily-ticket-top">
             <span>Station du jour</span>
@@ -57,17 +70,7 @@ export default function DailyTicket({ visitedAt, tab }) {
           <MiniGoldStamp />
         </p>
       </a>
-      <button
-        type="button"
-        className="daily-ticket-fold"
-        aria-label="Replier la station du jour"
-        aria-expanded="true"
-        onClick={() => setFolded(true)}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m5 15 7-7 7 7" />
-        </svg>
-      </button>
+      {toggle}
     </div>
   )
 }

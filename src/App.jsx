@@ -155,7 +155,6 @@ export default function App() {
               visited={visited}
               reveal={toReveal.includes(station.id)}
               onRevealed={() => setToReveal((ids) => ids.filter((id) => id !== station.id))}
-              tutorial={visited.length === 0}
               onVisit={() => markVisited(station.id)}
               onUndo={() => toggle(station.id)}
             />

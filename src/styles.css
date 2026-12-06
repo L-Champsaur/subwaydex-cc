@@ -589,37 +589,36 @@ body.has-sheet .station-body {
   margin-right: 26px;
 }
 
-/* Ticket replié : une ligne fine, on la touche pour déplier. */
-.daily-ticket-folded {
+/* Ticket replié : une ligne fine, même libellé que le ticket déplié. */
+.daily-ticket.is-folded .daily-ticket-link {
   display: flex;
   align-items: center;
-  gap: 6px;
-  width: 100%;
-  min-height: 44px;
-  margin-top: 12px;
-  padding: 0 12px 0 16px;
-  border-radius: 14px;
-  background: var(--raised);
-  font-size: 14px;
-  color: var(--text-2);
-  text-align: left;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 44px 0 16px;
 }
 
-.daily-ticket-folded strong {
-  flex: 1;
+.daily-ticket-label {
+  flex: none;
+  margin-right: 4px;
+  font-size: 11px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+
+.daily-ticket-folded-name {
   min-width: 0;
   overflow: hidden;
-  font-weight: var(--weight-medium);
-  color: var(--text);
+  font-size: 16px;
+  font-weight: var(--weight-bold);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.daily-ticket-folded svg {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  stroke-width: 2.2;
+.daily-ticket.is-folded .daily-ticket-fold {
+  height: 48px;
 }
 
 .daily-ticket-body {
@@ -2400,56 +2399,6 @@ body:has(.hold) .notice-banner {
   width: 22px;
   height: 22px;
   stroke-width: 2.4;
-}
-
-/* Tutoriel de la première visite : voile sous le bouton, au-dessus du reste. */
-.tutorial {
-  position: fixed;
-  inset: 0;
-  z-index: 4;
-  background: var(--scrim-strong);
-  animation: fade-in 250ms ease-out;
-}
-
-.tutorial-close {
-  position: absolute;
-  top: calc(8px + env(safe-area-inset-top));
-  right: max(8px, (100vw - 560px) / 2 + 8px);
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: var(--on-scrim);
-}
-
-.tutorial-close svg {
-  width: 24px;
-  height: 24px;
-  stroke-width: 2;
-}
-
-.tutorial-callout {
-  position: absolute;
-  right: 44px;
-  bottom: calc(100% - 6px);
-  width: 240px;
-  pointer-events: none;
-}
-
-.tutorial-callout p {
-  margin-right: 16px;
-  color: var(--on-scrim);
-  font: 800 24px/1.2 var(--sans);
-  text-align: right;
-}
-
-.tutorial-arrow {
-  display: block;
-  margin-left: auto;
-  width: 120px;
-  height: 90px;
-  color: var(--on-scrim);
-  stroke-width: 2.5;
 }
 
 /* Histoire et anecdote dévoilées en fondu après le tampon. */
