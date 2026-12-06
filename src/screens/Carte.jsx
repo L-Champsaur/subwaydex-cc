@@ -11,7 +11,7 @@ import { mapData } from '../data/map.js'
 import { stationById, stations } from '../data/stations.js'
 import { project } from '../lib/projection.js'
 import { formatNumber } from '../lib/numbers.js'
-import { shortDate } from '../features/display.js'
+import { shortDate, toDate } from '../features/display.js'
 
 // Carte schématique dessinée par l'app : la vue est une transformation
 // écran = monde × s + (tx, ty), le monde étant en mètres (voir projection.js).
@@ -384,6 +384,11 @@ export default function Carte({ visited, visitedAt, onOpen, active, recenter }) 
           )}
         </div>
         <LineFilter line={line} onChange={chooseLine} />
+        {/* Stations tamponnées : allumées sur la carte. */}
+        <p className="map-count">
+          <span className="map-count-dot" aria-hidden="true" />
+          {visited.length} <span>allumée{visited.length > 1 ? 's' : ''} sur {stations.length}</span>
+        </p>
       </div>
 
       <button type="button" className="map-credits" onClick={() => openSheet(about)}>
@@ -392,12 +397,6 @@ export default function Carte({ visited, visitedAt, onOpen, active, recenter }) 
         </svg>
         © IDFM · OpenStreetMap · Ville de Paris
       </button>
-
-      {/* Stations tamponnées : allumées sur la carte. */}
-      <p className="map-count">
-        <span className="map-count-dot" aria-hidden="true" />
-        {visited.length} <span>allumée{visited.length > 1 ? 's' : ''} sur {stations.length}</span>
-      </p>
 
       {selected && (
         <div className="map-bubble" role="dialog" aria-label={selected.name}>
@@ -411,7 +410,7 @@ export default function Carte({ visited, visitedAt, onOpen, active, recenter }) 
             <p className="map-bubble-name">{selected.name}</p>
             <p className="map-bubble-meta">
               {formatNumber(selected.id)}
-              {visitedAt[selected.id]
+              {visitedAt[selected.id] && toDate(visitedAt[selected.id])
                 ? ` · tamponnée le ${shortDate(visitedAt[selected.id])}`
                 : visited.includes(selected.id)
                   ? ' · tamponnée'

@@ -9,6 +9,13 @@ export const lineTextColor = (id) => (ON_DARK.has(id) ? '#FFFFFF' : '#1A140F')
 
 const TIME_ZONE = 'Europe/Paris'
 
+// Supabase renvoie '2026-12-06T09:12:33.123456+00:00' : on garde les
+// millisecondes, que tous les navigateurs savent lire (Safari compris).
+export function toDate(value) {
+  const date = value instanceof Date ? value : new Date(String(value).replace(/(\.\d{3})\d+/, '$1'))
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
 const parts = (date, options) =>
   Object.fromEntries(
     new Intl.DateTimeFormat('fr-FR', { timeZone: TIME_ZONE, ...options })
@@ -24,19 +31,19 @@ export function parisDay(date = new Date()) {
 
 // Date imprimée dans le tampon : '06-12-26'.
 export function stampDate(iso) {
-  const { year, month, day } = parts(new Date(iso), { year: '2-digit', month: '2-digit', day: '2-digit' })
+  const { year, month, day } = parts(toDate(iso), { year: '2-digit', month: '2-digit', day: '2-digit' })
   return `${day}-${month}-${year}`
 }
 
 // Date courte des listes : '6 déc.', '1er nov.'.
 export function shortDate(date) {
-  const text = new Date(date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: TIME_ZONE })
+  const text = toDate(date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: TIME_ZONE })
   return text.replace(/^1 /, '1er ')
 }
 
 // Date complète, pour les lecteurs d'écran : '6 décembre 2026'.
 export function longDate(date) {
-  const text = new Date(date).toLocaleDateString('fr-FR', {
+  const text = toDate(date).toLocaleDateString('fr-FR', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',

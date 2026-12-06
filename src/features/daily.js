@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { anecdotes } from '../data/anecdotes.js'
 import { stationById } from '../data/stations.js'
-import { parisDay } from './display.js'
+import { parisDay, toDate } from './display.js'
 
 const candidates = Object.keys(anecdotes)
   .filter((id) => Object.hasOwn(stationById, id))
@@ -22,7 +22,8 @@ export const dailyStationId = (day) => candidates[hash(day) % candidates.length]
 // Tampon doré : la station a été tamponnée le jour où elle était station du jour.
 // Calculé depuis la date de visite : rien d'autre n'est enregistré.
 export function isGolden(id, visitedAt) {
-  return Boolean(visitedAt) && dailyStationId(parisDay(new Date(visitedAt))) === id
+  const date = visitedAt && toDate(visitedAt)
+  return Boolean(date) && dailyStationId(parisDay(date)) === id
 }
 
 // Jour en cours à Paris, mis à jour quand on revient sur l'app et chaque minute.

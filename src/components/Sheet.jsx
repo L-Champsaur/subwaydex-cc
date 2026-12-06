@@ -19,7 +19,13 @@ export default function Sheet({ ref, label, children }) {
     const sync = () => document.body.classList.toggle('has-sheet', !!document.querySelector('.sheet[open]'))
     const observer = new MutationObserver(sync)
     observer.observe(dialog, { attributes: true, attributeFilter: ['open'] })
-    return () => observer.disconnect()
+    // Panneau retiré de la page (fermé juste avant, ou encore ouvert) : la
+    // fermeture n'est peut-être pas encore parvenue à l'observateur, qui est
+    // coupé ici. On recalcule pour ne jamais laisser le défilement bloqué.
+    return () => {
+      observer.disconnect()
+      sync()
+    }
   }, [ref])
 
   // Glisser le panneau vers le bas le ferme (depuis la poignée, ou depuis le

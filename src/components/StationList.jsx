@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { haptic } from '../lib/haptics.js'
 import { checkIcon, undoIcon } from './icons.jsx'
-import { shortDate } from '../features/display.js'
+import { shortDate, toDate } from '../features/display.js'
 import { formatNumber } from '../lib/numbers.js'
 import LineBadge from './LineBadge.jsx'
 import { MiniStamp } from './Stamp.jsx'
@@ -124,7 +124,7 @@ function SwipeCard({ station, tab, isVisited, date, onToggle }) {
           <span className="station-name">{station.name}</span>
           <span className="station-card-meta">
             {formatNumber(station.id)}
-            {date && ` · ${shortDate(date)}`}
+            {date && toDate(date) && ` · ${shortDate(date)}`}
             {station.lines.map((id) => (
               <LineBadge key={id} id={id} />
             ))}

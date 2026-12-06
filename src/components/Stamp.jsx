@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { longDate, stampDate } from '../features/display.js'
+import { longDate, stampDate, toDate } from '../features/display.js'
 
 // Grain d'encre : le contour du tampon tremble légèrement, comme sur du papier.
 function Grain({ id }) {
@@ -13,8 +13,9 @@ function Grain({ id }) {
 
 // Tampon « Visitée » de la fiche : anneau corail, date de la visite au centre.
 // `date` : date ISO de la visite, ou null si elle est inconnue.
-export default function Stamp({ date, animated = false }) {
+export default function Stamp({ date: value, animated = false }) {
   const id = useId()
+  const date = value && toDate(value) ? value : null
   const label = date ? `Visitée le ${longDate(date)}` : 'Visitée'
   return (
     <svg

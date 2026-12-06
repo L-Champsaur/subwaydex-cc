@@ -30,27 +30,45 @@ function TutorialCallout() {
   )
 }
 
-// Avancement d'une ligne de la station : pastille, terminus, stations tamponnées.
-function LineCard({ id, visited }) {
+// Stations tamponnées sur une ligne.
+function lineStats(id, visited) {
   const members = stations.filter(({ lines }) => lines.includes(id))
   const done = members.filter((station) => visited.includes(station.id)).length
+  return { done, total: members.length }
+}
+
+function LineRow({ id, visited, compact }) {
+  const { done, total } = lineStats(id, visited)
   return (
-    <section className="station-line" style={{ '--line': lineById[id].color }}>
+    <div className="station-line-row" style={{ '--line': lineById[id].color }}>
       <p className="station-line-head">
-        <LineBadge id={id} size={32} />
+        <LineBadge id={id} size={compact ? 24 : 32} />
         <span className="station-line-termini">{lineTermini(id)}</span>
         <span className="station-line-count">
           {done}
-          <span>/{members.length}</span>
+          <span>/{total}</span>
         </span>
       </p>
       <div
         className="station-line-bar"
         role="img"
-        aria-label={`Ligne ${id} : ${done} stations tamponnées sur ${members.length}`}
+        aria-label={`Ligne ${id} : ${done} stations tamponnées sur ${total}`}
       >
-        <div style={{ width: `${(done / members.length) * 100}%` }} />
+        <div style={{ width: `${(done / total) * 100}%` }} />
       </div>
+    </div>
+  )
+}
+
+// Avancement des lignes de la station, dans une seule carte. Plusieurs lignes :
+// une rangée compacte par ligne (pastille, terminus, x/y, jauge fine).
+function LinesCard({ ids, visited }) {
+  const compact = ids.length > 1
+  return (
+    <section className={compact ? 'station-line is-compact' : 'station-line'}>
+      {ids.map((id) => (
+        <LineRow key={id} id={id} visited={visited} compact={compact} />
+      ))}
     </section>
   )
 }
@@ -136,9 +154,7 @@ export default function Station({
           </div>
         </div>
 
-        {station.lines.map((id) => (
-          <LineCard key={id} id={id} visited={visited} />
-        ))}
+        <LinesCard ids={station.lines} visited={visited} />
 
         <div className="station-facts">
           <section className="station-card-box">
@@ -191,25 +207,25 @@ export default function Station({
         )}
       </div>
 
-      {isVisited && (
-        <Sheet ref={menu} label={station.name}>
-          <button
-            type="button"
-            className="sheet-action is-danger"
-            onClick={() => {
-              menu.current.close()
-              onUndo()
-              // Retour à l'onglet Collection, sans garder la fiche dans l'historique.
-              window.location.replace('#/collection')
-            }}
-          >
-            Annuler la visite
-          </button>
-          <button type="button" className="sheet-dismiss" onClick={() => menu.current.close()}>
-            Fermer
-          </button>
-        </Sheet>
-      )}
+      {/* Toujours présent : un panneau retiré pendant sa fermeture bloquait le défilement. */}
+      <Sheet ref={menu} label={station.name}>
+        <button
+          type="button"
+          className="sheet-action is-danger"
+          onClick={() => {
+            menu.current.close()
+            // On reste sur la fiche, qui repasse à « À tamponner ».
+            setJustStamped(false)
+            setRevealing(false)
+            onUndo()
+          }}
+        >
+          Annuler la visite
+        </button>
+        <button type="button" className="sheet-dismiss" onClick={() => menu.current.close()}>
+          Fermer
+        </button>
+      </Sheet>
 
       {showTutorial && (
         <div className="tutorial" onClick={() => setTutorialClosed(true)}>

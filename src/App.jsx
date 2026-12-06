@@ -81,19 +81,15 @@ export default function App() {
 
   // Au changement d'onglet, le nouvel écran arrive du côté où se trouve son onglet.
   // Ouvrir ou fermer une fiche dans le même onglet ne déclenche pas cette animation.
-  // Après une annulation depuis la fiche, Collection revient en douceur.
   const view = `${tab}/${station?.id ?? ''}`
   const [last, setLast] = useState({ tab, view, motion: null })
-  const returning = useRef(false)
   if (last.view !== view) {
     const step = tabIds.indexOf(tab) - tabIds.indexOf(last.tab)
     let motion = step === 0 ? null : step > 0 ? 'enter-forward' : 'enter-back'
-    if (returning.current && !station) motion = 'enter-return'
     if (fromMap.current && station) motion = 'enter-push'
     // Ouverture d'une fiche depuis Collection : même glissement depuis la droite.
     if (station && !last.view.split('/')[1] && tab === 'collection') motion = 'enter-push'
     fromMap.current = false
-    returning.current = false
     setLast({ tab, view, motion })
   }
   const { motion } = last
@@ -154,10 +150,7 @@ export default function App() {
               onRevealed={() => setToReveal((ids) => ids.filter((id) => id !== station.id))}
               tutorial={visited.length === 0}
               onVisit={() => markVisited(station.id)}
-              onUndo={() => {
-                returning.current = true
-                unvisitWithExit(station.id)
-              }}
+              onUndo={() => toggle(station.id)}
             />
           </Screen>
         )}
