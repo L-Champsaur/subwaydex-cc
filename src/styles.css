@@ -1,46 +1,131 @@
+/* ==========================================================================
+   Design system « Carnet de tampons » : tous les tokens de l'app sont ici.
+   Clair et sombre ont la même structure, seules les couleurs changent.
+   Corail = actions et événements en cours. Doré = récompenses.
+   Couleurs de lignes = pastilles et jauges de ligne seulement.
+   ========================================================================== */
 :root {
-  --bg: #F5F1ED;
-  --card: #FFFFFF;
-  --highlight: #F9E8AE;
-  --accent: #5A4A14;
-  --primary: #3B7761; /* contraste 4,7:1 sur le fond, lisible en petit */
-  --green: #9DC89E;
-  --on-green: #1F3D27;
-  --notice: #F69F76;
-  --action: #9DC89E;
-  --on-action: #1F3D27;
-  --action-hover: #AED3AF;
-  --border: #C7BCBD; /* déclarée pour le thème, aucune bordure pour l'instant */
-  --muted: #6B6062;
-  --text: #2A2422;
-  --danger: #B3261E;
-  --tint: 20%;
+  /* Surfaces */
+  --bg: #F5ECDD;
+  --card: #FFFBF4;
+  --raised: var(--on-scrim);
+  --neutral: #EBDDC8;
+  --sunk: #EBDDC8;
+  --locked: #E6D8C3;
+  --border: #E3D3BC; /* l'unique couleur de bordure */
+  --dash: #CDB79A;
+  --perf: #CDB79A;
 
-  --sans: 'Instrument Sans Variable', system-ui, sans-serif;
-  --serif: 'Instrument Serif', Georgia, serif;
-  --radius: 14px;
+  /* Texte, 3 niveaux */
+  --text: #2A1F17;
+  --text-2: #66574A;
+  --text-3: #9A8A79;
+
+  /* Corail : actions et événements en cours */
+  --coral: #FF6B4A;
+  --coral-edge: #B8432A;
+  --coral-fill: #FFB199;
+  --on-coral: #1A0E09;
+  --ink: #C43D22;
+  --ink-soft: #FFE3D8;
+
+  /* Doré : récompenses */
+  --gold: #F5C24B;
+  --gold-text: #8F6200;
+  --gold-line: #C9971C;
+  --gold-bg: #FFF5D6;
+
+  /* États */
+  --green: #2E7D50;
+  --green-bg: #E1F2E7;
+  --red: #D4401F;
+  --red-bg: #FDE6DC;
+  --red-border: #F6BFAA;
+  --highlight: #F9E8AE;
+  --on-highlight: #2A1F17;
+
+  /* Barre d'onglets, voiles, ombres */
+  --nav: #FFFBF4;
+  --nav-on: #FFE3D8;
+  --scrim: rgb(42 31 23 / 0.4);
+  --scrim-strong: rgb(42 31 23 / 0.7);
+  --on-scrim: var(--on-scrim);
+  --shadow-color: rgb(80 50 20 / 0.18);
+  --shadow-sm: 0 1px 3px var(--shadow-color);
+  --shadow: 0 8px 24px var(--shadow-color);
+  --shadow-lg: 0 -10px 40px var(--shadow-color);
+
+  /* Carte */
+  --seine: #CFE0E6;
+  --park: #DDE8CF;
+  --peri: #E6D8C4;
+  --line-grey: #D2C4B1;
+
+  /* Typographie */
+  --sans: 'Bricolage Grotesque', system-ui, sans-serif;
+  --mono: 'DM Mono', ui-monospace, monospace;
+  --weight-regular: 400;
+  --weight-medium: 600;
+  --weight-bold: 800;
+
+  /* Espacements, rayons */
   --gutter: 16px;
-  --tab-height: calc(72px + env(safe-area-inset-bottom));
+  --space-xs: 4px;
+  --space-s: 8px;
+  --space-m: 12px;
+  --space-l: 16px;
+  --space-xl: 24px;
+  --radius-s: 12px;
+  --radius: 16px;
+  --radius-l: 22px;
+  --radius-sheet: 26px;
+  --radius-pill: 999px;
+  --tab-height: calc(76px + env(safe-area-inset-bottom));
+
+  --tint: 20%;
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1B1816;
-    --card: #262220;
-    --highlight: #3B3424;
-    --accent: #F2DE9C;
-    --primary: #6DBB9C;
-    --green: #2C4232;
-    --on-green: #B6DDB7;
-    --notice: #F2A27F;
-    --action: #6DBB9C;
-    --on-action: #10241A;
-    --action-hover: #82C8AC;
-    --border: #4A4143;
-    --muted: #B3A7A8;
-    --text: #EEE8E2;
-    --danger: #F2877B;
+    --bg: #16120F;
+    --card: #221C18;
+    --raised: #352B25;
+    --neutral: #3A2F27;
+    --sunk: #3A2F27;
+    --locked: #0E0B09;
+    --border: #2E2620;
+    --dash: #5A4B3E;
+    --perf: #7A6654;
+
+    --text: #F6EEE4;
+    --text-2: #A89B8C;
+    --text-3: #736759;
+
+    --ink: #FF7A59;
+    --ink-soft: #3A2620;
+
+    --gold-text: #F5C24B;
+    --gold-line: #F5C24B;
+    --gold-bg: rgb(245 194 75 / 0.1);
+
+    --green: #7CCB9E;
+    --green-bg: #1C3326;
+    --red: #FF8A7A;
+    --red-bg: #3A1E1A;
+    --red-border: #6A2E26;
+
+    --nav: #1E1915;
+    --nav-on: #3A2620;
+    --scrim: rgb(0 0 0 / 0.55);
+    --scrim-strong: rgb(0 0 0 / 0.7);
+    --shadow-color: rgb(0 0 0 / 0.35);
+
+    --seine: #1F3036;
+    --park: #1D271B;
+    --peri: #2A231E;
+    --line-grey: #463C34;
+
     --tint: 32%;
   }
 }
@@ -72,7 +157,9 @@ small {
 }
 
 h1 {
-  font-family: var(--serif);
+  font-family: var(--sans);
+  font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: 1.15;
   margin-bottom: 16px;
   font-size: 36px;
@@ -82,7 +169,7 @@ h1 {
 h2 {
   margin-bottom: 8px;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--text-2);
 }
 
 ul {
@@ -106,7 +193,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -244,7 +331,7 @@ body.has-sheet .station-body {
 }
 
 .sheet::backdrop {
-  background: rgb(0 0 0 / 0.4);
+  background: var(--scrim);
 }
 
 .sheet[open] {
@@ -287,7 +374,7 @@ body.has-sheet .station-body {
   height: 5px;
   margin: 0 auto 6px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--muted) 30%, transparent);
+  background: color-mix(in srgb, var(--text-2) 30%, transparent);
 }
 
 .sheet.is-dragging {
@@ -303,7 +390,7 @@ body.has-sheet .station-body {
   justify-content: space-between;
   align-items: center;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--text-2);
 }
 
 .sheet-header button {
@@ -330,12 +417,12 @@ body.has-sheet .station-body {
 }
 
 .sheet-item.is-danger {
-  color: var(--danger);
+  color: var(--red);
 }
 
 .sheet-check {
   margin-left: auto;
-  color: var(--primary);
+  color: var(--ink);
 }
 
 .screen-header {
@@ -360,7 +447,7 @@ body.has-sheet .station-body {
   background: var(--card);
   color: var(--text);
   font-size: 14px;
-  box-shadow: 0 6px 24px rgb(0 0 0 / 0.18), 0 1px 3px rgb(0 0 0 / 0.08);
+  box-shadow: var(--shadow);
   pointer-events: none;
   animation: toast 1500ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
@@ -388,7 +475,7 @@ body.has-sheet .station-body {
 .screen-subtitle {
   margin: -12px 0 12px;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--text-2);
 }
 
 .view-toggle {
@@ -402,7 +489,7 @@ body.has-sheet .station-body {
 .toast svg {
   width: 18px;
   height: 18px;
-  color: var(--primary);
+  color: var(--ink);
   stroke-width: 2.5;
 }
 
@@ -414,7 +501,7 @@ body.has-sheet .station-body {
 
 .toast.is-error svg {
   flex: none;
-  color: var(--danger);
+  color: var(--red);
   stroke-width: 2;
 }
 
@@ -433,10 +520,10 @@ body.has-sheet .station-body {
   align-items: center;
   gap: 8px;
   background: var(--card);
-  color: var(--muted);
+  color: var(--text-2);
   font-size: 13px;
   line-height: 1.35;
-  box-shadow: 0 6px 24px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.08);
+  box-shadow: var(--shadow);
   pointer-events: none;
 }
 
@@ -496,7 +583,7 @@ body.has-sheet .station-body {
   justify-content: center;
   color: inherit;
   align-items: center;
-  background: color-mix(in srgb, var(--muted) 4%, transparent);
+  background: color-mix(in srgb, var(--text-2) 4%, transparent);
 }
 
 .album li.is-leaving .album-card {
@@ -516,21 +603,21 @@ body.has-sheet .station-body {
 
 @media (prefers-color-scheme: dark) {
   .album-slot {
-    background: color-mix(in srgb, var(--muted) 2.5%, transparent);
+    background: color-mix(in srgb, var(--text-2) 2.5%, transparent);
   }
 
   .album .album-slot .album-number {
-    color: color-mix(in srgb, var(--muted) 22%, transparent);
+    color: var(--text-3);
   }
 }
 
 .album-number {
   font-size: 11px;
-  color: var(--muted);
+  color: var(--text-2);
 }
 
 .album-slot .album-number {
-  color: color-mix(in srgb, var(--muted) 38%, transparent);
+  color: var(--text-3);
 }
 
 .album-name {
@@ -573,18 +660,8 @@ body.has-sheet .station-body {
 .map {
   position: absolute;
   inset: 0;
-  --seine: #CFE0E6;
-  --park: color-mix(in srgb, var(--green) 28%, transparent);
-  --line-grey: color-mix(in srgb, var(--muted) 50%, var(--bg));
 }
 
-@media (prefers-color-scheme: dark) {
-  .map {
-    --seine: #23343A;
-    --park: color-mix(in srgb, var(--green) 55%, transparent);
-    --line-grey: color-mix(in srgb, var(--muted) 34%, var(--bg));
-  }
-}
 
 .map-svg {
   display: block;
@@ -608,7 +685,7 @@ body.has-sheet .station-body {
 
 .map-street {
   fill: none;
-  stroke: color-mix(in srgb, var(--muted) 11%, transparent);
+  stroke: color-mix(in srgb, var(--text-2) 11%, transparent);
   stroke-width: 1;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -617,7 +694,7 @@ body.has-sheet .station-body {
 
 .map-street.is-small {
   display: none;
-  stroke: color-mix(in srgb, var(--muted) 8%, transparent);
+  stroke: color-mix(in srgb, var(--text-2) 8%, transparent);
 }
 
 .zoom-3 .map-street.is-small {
@@ -626,7 +703,7 @@ body.has-sheet .station-body {
 
 .map-street.is-minor {
   display: none;
-  stroke: color-mix(in srgb, var(--muted) 10%, transparent);
+  stroke: color-mix(in srgb, var(--text-2) 10%, transparent);
 }
 
 .zoom-2 .map-street.is-minor,
@@ -636,7 +713,7 @@ body.has-sheet .station-body {
 
 .zoom-2 .map-street:not(.is-minor),
 .zoom-3 .map-street:not(.is-minor) {
-  stroke: color-mix(in srgb, var(--muted) 18%, transparent);
+  stroke: color-mix(in srgb, var(--text-2) 18%, transparent);
   stroke-width: 1.5;
 }
 
@@ -650,20 +727,20 @@ body.has-sheet .station-body {
 
 .map-district {
   fill: none;
-  stroke: color-mix(in srgb, var(--muted) 22%, transparent);
+  stroke: color-mix(in srgb, var(--text-2) 22%, transparent);
   vector-effect: non-scaling-stroke;
 }
 
 .map-ring {
   fill: none;
-  stroke: color-mix(in srgb, var(--muted) 40%, transparent);
+  stroke: color-mix(in srgb, var(--text-2) 40%, transparent);
   stroke-width: 2.5;
   vector-effect: non-scaling-stroke;
 }
 
 .map-district-label {
   display: none;
-  fill: color-mix(in srgb, var(--muted) 45%, transparent);
+  fill: color-mix(in srgb, var(--text-2) 45%, transparent);
   font-size: calc(var(--k) * 13px);
   text-anchor: middle;
   dominant-baseline: middle;
@@ -701,7 +778,7 @@ body.has-sheet .station-body {
 .map-station circle {
   r: calc(var(--k) * (var(--dot, 3) - 0.6) * 1px);
   fill: var(--card);
-  stroke: color-mix(in srgb, var(--muted) 45%, transparent);
+  stroke: color-mix(in srgb, var(--text-2) 45%, transparent);
   stroke-width: 1.1;
   vector-effect: non-scaling-stroke;
 }
@@ -715,7 +792,7 @@ body.has-sheet .station-body {
 
 .map-station.is-selected circle {
   r: calc(var(--k) * (var(--dot, 3) + 4) * 1px);
-  stroke: var(--primary);
+  stroke: var(--ink);
   stroke-width: 3;
 }
 
@@ -779,7 +856,7 @@ body.has-sheet .station-body {
 }
 
 .map-search .search {
-  box-shadow: 0 2px 12px rgb(0 0 0 / 0.08);
+  box-shadow: var(--shadow);
 }
 
 .map-results {
@@ -789,7 +866,7 @@ body.has-sheet .station-body {
   right: 0;
   z-index: 3;
   padding: 4px 0;
-  box-shadow: 0 8px 28px rgb(0 0 0 / 0.16);
+  box-shadow: var(--shadow);
 }
 
 .map-results button {
@@ -806,7 +883,7 @@ body.has-sheet .station-body {
 .map-results-empty {
   padding: 12px 14px;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--text-2);
 }
 
 .map-top .line-filter {
@@ -825,7 +902,7 @@ body.has-sheet .station-body {
   gap: 4px;
   min-height: 28px;
   font-size: 8px;
-  color: color-mix(in srgb, var(--muted) 40%, transparent);
+  color: var(--text-3);
 }
 
 .map-credits svg {
@@ -841,7 +918,7 @@ body.has-sheet .station-body {
   z-index: 2;
   display: grid;
   gap: 6px;
-  box-shadow: 0 8px 32px rgb(0 0 0 / 0.18);
+  box-shadow: var(--shadow);
   animation: bubble-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -862,7 +939,7 @@ body.has-sheet .station-body {
 .map-bubble-name {
   min-width: 0;
   overflow: hidden;
-  font: 400 24px/1.15 var(--serif);
+  font: 800 24px/1.15 var(--sans);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -871,15 +948,15 @@ body.has-sheet .station-body {
   flex: none;
   width: 22px;
   height: 22px;
-  color: color-mix(in srgb, var(--text) 55%, transparent);
+  color: var(--text-2);
 }
 
 .visit-icon.is-visited {
-  color: var(--on-green);
+  color: var(--ink);
 }
 
 .visit-icon polygon {
-  fill: var(--green);
+  fill: var(--ink-soft);
   stroke: none;
 }
 
@@ -926,7 +1003,7 @@ body.has-sheet .station-body {
   flex: none;
   margin-right: 4px;
   font-size: 13px;
-  color: var(--muted);
+  color: var(--text-2);
 }
 
 .map-bubble-lines {
@@ -934,12 +1011,12 @@ body.has-sheet .station-body {
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: var(--muted);
+  color: var(--text-2);
 }
 
 .map-bubble-meta {
   font-size: 13px;
-  color: var(--muted);
+  color: var(--text-2);
 }
 
 .map-bubble-close {
@@ -950,7 +1027,7 @@ body.has-sheet .station-body {
   place-items: center;
   width: 40px;
   height: 40px;
-  color: var(--muted);
+  color: var(--text-2);
 }
 
 .map-bubble-close svg {
@@ -966,7 +1043,7 @@ body.has-sheet .station-body {
   min-height: 44px;
   margin-top: 14px;
   border-radius: var(--radius);
-  background: color-mix(in srgb, var(--muted) 9%, transparent);
+  background: color-mix(in srgb, var(--text-2) 9%, transparent);
   color: var(--text);
   font-size: 15px;
 }
@@ -999,7 +1076,7 @@ body.has-sheet .station-body {
 
 .about-note {
   font-size: 13px;
-  color: var(--muted);
+  color: var(--text-2);
 }
 
 .about-link {
@@ -1007,7 +1084,7 @@ body.has-sheet .station-body {
   margin: 24px auto 8px;
   min-height: 44px;
   font-size: 13px;
-  color: color-mix(in srgb, var(--muted) 55%, transparent);
+  color: var(--text-3);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -1030,7 +1107,7 @@ body.has-sheet .station-body {
   border-radius: var(--radius);
   background: var(--bg); /* le panneau est déjà sur fond --card */
   color: var(--text);
-  caret-color: var(--primary);
+  caret-color: var(--ink);
   outline: none;
 }
 
@@ -1048,19 +1125,19 @@ body.has-sheet .station-body {
 }
 
 .account-input:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--ink);
 }
 
 .account-input::placeholder {
-  color: var(--muted);
+  color: var(--text-2);
   opacity: 1;
 }
 
 .account-button {
   min-height: 48px;
   border-radius: var(--radius);
-  background: var(--action);
-  color: var(--on-action);
+  background: var(--coral);
+  color: var(--on-coral);
   font-weight: 600;
 }
 
@@ -1071,13 +1148,13 @@ body.has-sheet .station-body {
 .account-link {
   justify-self: center;
   min-height: 44px;
-  color: var(--muted);
+  color: var(--text-2);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .account-error {
-  color: var(--danger);
+  color: var(--red);
 }
 
 /* Barre d'onglets */
@@ -1092,14 +1169,9 @@ body.has-sheet .station-body {
   background: color-mix(in srgb, var(--card) 86%, transparent);
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
   backdrop-filter: blur(20px) saturate(1.6);
-  box-shadow: 0 -1px 3px rgb(0 0 0 / 0.03), 0 -4px 18px rgb(0 0 0 / 0.07);
+  box-shadow: 0 -1px 0 var(--border);
 }
 
-@media (prefers-color-scheme: dark) {
-  .tab-bar {
-    box-shadow: 0 -2px 5px rgb(0 0 0 / 0.2), 0 -6px 22px rgb(0 0 0 / 0.32);
-  }
-}
 
 .tab-bar a {
   flex: 1;
@@ -1111,12 +1183,12 @@ body.has-sheet .station-body {
   font-size: 12px;
   white-space: nowrap;
   line-height: 1.2;
-  color: color-mix(in srgb, var(--muted) 70%, var(--card));
+  color: var(--text-3);
   transition: color 200ms;
 }
 
 .tab-bar a[aria-current] {
-  color: var(--primary);
+  color: var(--ink);
 }
 
 
@@ -1142,7 +1214,7 @@ body.has-sheet .station-body {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--notice);
+  background: var(--coral);
 }
 
 /* Lignes */
@@ -1179,7 +1251,7 @@ body.has-sheet .station-body {
   padding: 0 12px;
   border-radius: var(--radius);
   background: var(--card);
-  color: var(--muted);
+  color: var(--text-2);
 }
 
 .search svg {
@@ -1188,7 +1260,7 @@ body.has-sheet .station-body {
 }
 
 .search:focus-within svg {
-  color: var(--primary);
+  color: var(--ink);
 }
 
 .search input {
@@ -1197,7 +1269,7 @@ body.has-sheet .station-body {
   padding: 12px 0;
   background: none;
   color: var(--text);
-  caret-color: var(--primary);
+  caret-color: var(--ink);
   outline: none;
   appearance: none;
 }
@@ -1212,11 +1284,11 @@ body.has-sheet .station-body {
   width: 44px;
   height: 44px;
   margin-right: -12px;
-  color: var(--muted);
+  color: var(--text-2);
 }
 
 .search input::placeholder {
-  color: var(--muted);
+  color: var(--text-2);
   opacity: 1;
 }
 
@@ -1242,34 +1314,34 @@ body.has-sheet .station-body {
 
 .empty-title {
   font-size: 17px;
-  color: color-mix(in srgb, var(--text) 60%, transparent);
+  color: var(--text-2);
 }
 
 .empty-hint {
   max-width: 280px;
   font-size: 14px;
-  color: color-mix(in srgb, var(--muted) 70%, transparent);
+  color: var(--text-3);
 }
 
 .illustration {
   width: 120px;
   height: 120px;
   margin-bottom: 8px;
-  color: color-mix(in srgb, var(--muted) 65%, transparent);
+  color: var(--text-3);
   stroke-width: 2.5;
 }
 
 .ill-fill {
-  fill: color-mix(in srgb, var(--muted) 10%, var(--card));
+  fill: color-mix(in srgb, var(--text-2) 10%, var(--card));
 }
 
 .ill-dark {
-  fill: color-mix(in srgb, var(--muted) 26%, var(--card));
+  fill: color-mix(in srgb, var(--text-2) 26%, var(--card));
   stroke: none;
 }
 
 .ill-dim {
-  stroke: color-mix(in srgb, var(--muted) 55%, transparent);
+  stroke: color-mix(in srgb, var(--text-2) 55%, transparent);
   stroke-width: 3;
 }
 
@@ -1280,13 +1352,13 @@ body.has-sheet .station-body {
 
 .ill-slot {
   fill: var(--card);
-  stroke: color-mix(in srgb, var(--muted) 70%, transparent);
+  stroke: color-mix(in srgb, var(--text-2) 70%, transparent);
   stroke-dasharray: 4 4;
   stroke-width: 2;
 }
 
 .ill-plus {
-  stroke: color-mix(in srgb, var(--muted) 70%, transparent);
+  stroke: color-mix(in srgb, var(--text-2) 70%, transparent);
   stroke-width: 2.5;
 }
 
@@ -1356,7 +1428,7 @@ body.has-sheet .station-body {
 .line-filter-clear .pill {
   padding: 0 14px 0 10px;
   background: var(--highlight);
-  color: var(--accent);
+  color: var(--on-highlight);
 }
 
 .line-filter-clear svg {
@@ -1400,7 +1472,7 @@ body.has-sheet .station-body {
   align-self: center;
   font-size: 12px;
   /* Information secondaire : en retrait. */
-  color: color-mix(in srgb, var(--muted) 60%, transparent);
+  color: var(--text-3);
 }
 
 .station-card-dot {
@@ -1414,7 +1486,7 @@ body.has-sheet .station-body {
 
 .station-card.is-compact .station-name {
   margin-bottom: 0;
-  color: color-mix(in srgb, var(--muted) 72%, transparent);
+  color: var(--text-3);
 }
 
 .station-card .line-badges {
@@ -1436,19 +1508,19 @@ body.has-sheet .station-body {
   flex: none;
   align-items: center;
   font-size: 12px;
-  color: color-mix(in srgb, var(--on-green) 40%, transparent);
+  color: var(--text-3);
 }
 
 .visit-mark {
-  color: color-mix(in srgb, var(--muted) 55%, transparent);
+  color: var(--text-3);
 }
 
 .visit-mark.is-visited {
-  color: var(--on-green);
+  color: var(--ink);
 }
 
 .visit-mark polygon {
-  fill: var(--green);
+  fill: var(--ink-soft);
   stroke: none;
 }
 
@@ -1529,14 +1601,14 @@ body.has-sheet .station-body {
 .station-number {
   margin-top: 4px;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--text-2);
 }
 
 /* « Jamais visitée » : le même tampon, en contours gris seulement. */
 .stamp.is-ghost {
   width: 76.5px;
   height: 76.5px;
-  color: color-mix(in srgb, var(--muted) 75%, transparent);
+  color: var(--text-3);
   font-size: 13px;
   line-height: 1.05;
   text-align: center;
@@ -1544,17 +1616,17 @@ body.has-sheet .station-body {
 
 .stamp.is-ghost polygon {
   fill: none;
-  stroke: color-mix(in srgb, var(--muted) 55%, transparent);
+  stroke: color-mix(in srgb, var(--text-2) 55%, transparent);
   stroke-width: 1.4;
   stroke-dasharray: 3 3;
 }
 
 .stamp.is-ghost circle {
-  stroke: color-mix(in srgb, var(--muted) 45%, transparent);
+  stroke: color-mix(in srgb, var(--text-2) 45%, transparent);
 }
 
 .station-number span {
-  color: color-mix(in srgb, var(--muted) 65%, transparent);
+  color: var(--text-3);
 }
 
 .station-facts h2 {
@@ -1577,7 +1649,7 @@ body.has-sheet .station-body {
 }
 
 .station-body .card .upcoming {
-  color: var(--muted);
+  color: var(--text-2);
 }
 
 .station-body .card p {
@@ -1613,8 +1685,8 @@ body.has-sheet .station-body {
   place-items: center;
   width: 4.5em;
   height: 4.5em;
-  color: var(--on-green);
-  font: 400 17px/1 var(--serif);
+  color: var(--ink);
+  font: 800 17px/1 var(--sans);
   transform: rotate(-12deg);
 }
 
@@ -1629,7 +1701,7 @@ body.has-sheet .station-body {
 }
 
 .stamp polygon {
-  fill: var(--green);
+  fill: var(--ink-soft);
   stroke: none;
 }
 
@@ -1691,7 +1763,7 @@ body.has-sheet .station-body {
   height: 64px;
   border-radius: 50%;
   background: var(--card);
-  box-shadow: 0 4px 20px rgb(0 0 0 / 0.16);
+  box-shadow: var(--shadow);
   color: var(--text);
   overflow: hidden;
   user-select: none;
@@ -1703,7 +1775,7 @@ body.has-sheet .station-body {
 .hold-fill {
   position: absolute;
   inset: 0;
-  background: var(--action);
+  background: var(--coral-fill);
   transform: scaleY(var(--p));
   transform-origin: bottom;
 }
@@ -1724,7 +1796,7 @@ body.has-sheet .station-body {
   position: fixed;
   inset: 0;
   z-index: 4;
-  background: rgb(0 0 0 / 0.62);
+  background: var(--scrim-strong);
   animation: fade-in 250ms ease-out;
 }
 
@@ -1736,7 +1808,7 @@ body.has-sheet .station-body {
   place-items: center;
   width: 44px;
   height: 44px;
-  color: #FFFFFF;
+  color: var(--on-scrim);
 }
 
 .tutorial-close svg {
@@ -1755,8 +1827,8 @@ body.has-sheet .station-body {
 
 .tutorial-callout p {
   margin-right: 16px;
-  color: #FFFFFF;
-  font: 400 24px/1.2 var(--serif);
+  color: var(--on-scrim);
+  font: 800 24px/1.2 var(--sans);
   text-align: right;
 }
 
@@ -1765,7 +1837,7 @@ body.has-sheet .station-body {
   margin-left: auto;
   width: 120px;
   height: 90px;
-  color: #FFFFFF;
+  color: var(--on-scrim);
   stroke-width: 2.5;
 }
 
@@ -1789,7 +1861,7 @@ body.has-sheet .station-body {
 .locked-lines span {
   height: 10px;
   border-radius: 999px;
-  background: var(--muted);
+  background: var(--text-2);
 }
 
 .locked-lines span:nth-child(2) {
@@ -1823,7 +1895,7 @@ body.has-sheet .station-body {
   height: 40px;
   border-radius: 50%;
   background: var(--card);
-  box-shadow: 0 1px 6px rgb(0 0 0 / 0.08);
+  box-shadow: var(--shadow);
   color: var(--text);
 }
 
@@ -1912,8 +1984,8 @@ body.has-sheet .station-body {
 }
 
 .swipe-action.is-visit {
-  background: color-mix(in srgb, var(--green) 60%, var(--bg));
-  color: var(--on-green);
+  background: var(--ink-soft);
+  color: var(--ink);
 }
 
 .swipe-action.is-visit .swipe-label {
@@ -1927,8 +1999,8 @@ body.has-sheet .station-body {
 }
 
 .swipe-action.is-undo {
-  background: color-mix(in srgb, var(--danger) 10%, var(--bg));
-  color: color-mix(in srgb, var(--danger) 85%, transparent);
+  background: var(--red-bg);
+  color: var(--red);
 }
 
 .swipe .station-card {
@@ -2022,7 +2094,7 @@ body.has-sheet .station-body {
   place-items: center;
   width: 44px;
   height: 44px;
-  color: color-mix(in srgb, var(--muted) 45%, transparent);
+  color: var(--text-3);
 }
 
 .title-help svg {
@@ -2040,13 +2112,13 @@ body.has-sheet .station-body {
   height: 4px;
   margin-top: 12px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--muted) 18%, transparent);
+  background: color-mix(in srgb, var(--text-2) 18%, transparent);
   overflow: hidden;
 }
 
 .title-step div {
   height: 100%;
-  background: color-mix(in srgb, var(--muted) 70%, transparent);
+  background: color-mix(in srgb, var(--text-2) 70%, transparent);
 }
 
 .title-list li {
@@ -2067,17 +2139,17 @@ body.has-sheet .station-body {
 }
 
 .title-list li.is-current p:first-child {
-  color: var(--primary);
+  color: var(--gold-text);
 }
 
 .title-list-rule {
   font-size: 13px;
-  color: var(--muted);
+  color: var(--text-2);
 }
 
 .progress-card p {
   font-size: 14px;
-  color: var(--muted);
+  color: var(--text-2);
 }
 
 .ring {
@@ -2100,17 +2172,17 @@ body.has-sheet .station-body {
 }
 
 .ring-track {
-  stroke: color-mix(in srgb, var(--muted) 18%, transparent);
+  stroke: color-mix(in srgb, var(--text-2) 18%, transparent);
 }
 
 .ring-fill {
-  stroke: var(--action);
+  stroke: var(--gold);
   stroke-linecap: round;
   transition: stroke-dashoffset 600ms ease;
 }
 
 .ring span {
-  font: 400 26px/1 var(--serif);
+  font: 800 26px/1 var(--sans);
 }
 
 .medal {
@@ -2121,7 +2193,7 @@ body.has-sheet .station-body {
 }
 
 .title-name {
-  font: 400 19px/1.15 var(--serif);
+  font: 800 19px/1.15 var(--sans);
 }
 
 .line-progress {
@@ -2145,23 +2217,23 @@ body.has-sheet .station-body {
 }
 
 .line-percent {
-  font: 400 19px/1.05 var(--serif);
+  font: 800 19px/1.05 var(--sans);
   text-align: right;
 }
 
 .line-count {
   font-size: 12px;
-  color: color-mix(in srgb, var(--muted) 75%, transparent);
+  color: var(--text-3);
 }
 
 .progress {
   height: 6px;
   border-radius: var(--radius);
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  background: var(--sunk);
   overflow: hidden;
 }
 
 .progress div {
   height: 100%;
-  background: var(--primary);
+  background: var(--gold);
 }
