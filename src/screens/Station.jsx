@@ -119,7 +119,7 @@ export default function Station({
     <>
       <div className="station-body">
         <div className="station-nav">
-          <a className="back" href={`#/${tab}`} onClick={goBack} aria-label="Retour">
+          <a className="icon-button" href={`#/${tab}`} onClick={goBack} aria-label="Retour">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m15 5-7 7 7 7" />
             </svg>
@@ -127,7 +127,7 @@ export default function Station({
           {isVisited && (
             <button
               type="button"
-              className="station-more"
+              className="icon-button station-more"
               aria-label="Plus d’options"
               aria-haspopup="dialog"
               onClick={() => openSheet(menu)}

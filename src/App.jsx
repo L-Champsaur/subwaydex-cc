@@ -142,7 +142,7 @@ export default function App() {
             </Suspense>
           )}
         </Screen>
-        <Screen motion={motion} active={!station && tab === 'progression'}>
+        <Screen motion={motion} active={!station && tab === 'progression'} className="progression-screen">
           <Progression visited={visited} />
         </Screen>
         {station && (

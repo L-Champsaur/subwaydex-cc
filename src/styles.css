@@ -557,10 +557,69 @@ body.has-sheet .station-body {
 
 /* Ticket « Station du jour » : compact, sans bordure, avec encoches. */
 .daily-ticket {
-  display: block;
+  position: relative;
   margin-top: 12px;
   border-radius: 18px;
   background: var(--raised);
+}
+
+.daily-ticket-link {
+  display: block;
+}
+
+/* Replier le ticket : petit bouton en haut à droite, la date se décale. */
+.daily-ticket-fold {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  color: var(--text-2);
+}
+
+.daily-ticket-fold svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.2;
+}
+
+.daily-ticket-top span + span {
+  margin-right: 26px;
+}
+
+/* Ticket replié : une ligne fine, on la touche pour déplier. */
+.daily-ticket-folded {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 0 12px 0 16px;
+  border-radius: 14px;
+  background: var(--raised);
+  font-size: 14px;
+  color: var(--text-2);
+  text-align: left;
+}
+
+.daily-ticket-folded strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--weight-medium);
+  color: var(--text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.daily-ticket-folded svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.2;
 }
 
 .daily-ticket-body {
@@ -1993,36 +2052,16 @@ body:has(.hold) .notice-banner {
   padding-bottom: 136px;
 }
 
+/* Retour et ⋯ : mêmes boutons carrés que le tri, à la même hauteur que les en-têtes. */
 .station-nav {
   display: flex;
   justify-content: space-between;
-  margin: 0 -10px;
-  padding-top: 8px;
-}
-
-.back,
-.station-more {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-}
-
-.back svg {
-  width: 22px;
-  height: 22px;
-  stroke-width: 2.2;
-}
-
-.station-more {
-  border-radius: 50%;
-  background: var(--neutral);
-  color: var(--text);
+  /* 20px d'en-tête + centrage sur le bloc titre et sous-titre des onglets (62px). */
+  padding-top: 29px;
+  margin-bottom: 8px;
 }
 
 .station-more svg {
-  width: 22px;
-  height: 22px;
   fill: currentColor;
   stroke: none;
 }
@@ -2751,10 +2790,21 @@ body:has(.hold) .notice-banner {
 }
 
 /* Lien discret (À propos). */
+.progression-screen {
+  display: flex;
+  flex-direction: column;
+}
+
+.progression-screen > * {
+  flex: none;
+}
+
+/* Tout en bas de Progrès, juste au-dessus de la barre d'onglets. */
 .discreet-link {
   display: block;
   min-height: 44px;
-  margin: 0 auto;
+  margin: auto auto 0;
+  padding-top: 16px;
   font-size: 14px;
   color: var(--text-3);
   text-decoration: underline;

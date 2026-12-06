@@ -27,6 +27,30 @@ export function isGolden(id, visitedAt) {
 }
 
 // Jour en cours à Paris, mis à jour quand on revient sur l'app et chaque minute.
+// Ticket replié : on retient le jour où il l'a été. Le lendemain, il revient déplié.
+const FOLD_KEY = 'subwaydex:daily-folded'
+
+export function useDailyFold(day) {
+  const [foldedDay, setFoldedDay] = useState(() => {
+    try {
+      return localStorage.getItem(FOLD_KEY)
+    } catch {
+      return null
+    }
+  })
+  const setFolded = (folded) => {
+    const value = folded ? day : null
+    setFoldedDay(value)
+    try {
+      if (value) localStorage.setItem(FOLD_KEY, value)
+      else localStorage.removeItem(FOLD_KEY)
+    } catch {
+      // Stockage indisponible (navigation privée) : le choix vaut pour la session.
+    }
+  }
+  return [foldedDay === day, setFolded]
+}
+
 export function useParisDay() {
   const [day, setDay] = useState(() => parisDay())
   useEffect(() => {

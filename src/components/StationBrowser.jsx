@@ -151,7 +151,8 @@ export default function StationBrowser({
         )}
       </div>
 
-      {intro}
+      {/* Station du jour masquée pendant une recherche ou un filtre de ligne. */}
+      {!query && !line && intro}
 
       {isEmpty ? (
         <EmptyState kind="no-visit" title={empty.title} action={empty.action}>
