@@ -1,39 +1,70 @@
-// Illustrations des écrans vides, chacune d'un seul tenant et en gris discret.
+// Illustrations des états vides et de l'écran Oups : traits au niveau du texte
+// discret, aplats couleur carte, pour rester en retrait du titre et du bouton.
 
-// Aucun résultat : une entrée de tunnel, les rails qui s'y enfoncent et un « ? »
-// dans l'obscurité.
+// Aucun résultat : une rame à quai et un panneau de station « ? ».
 function NotFound() {
   return (
     <>
-      <path className="ill-fill" d="M22 98V58a38 38 0 0 1 76 0v40Z" />
-      <path className="ill-dark" d="M36 98V60a24 24 0 0 1 48 0v38Z" />
-      <path d="M14 98h92M48 98l7-22M72 98l-7-22M51 89h18M53 82h14" />
-      <path className="ill-mark" d="M55 51a5 5 0 1 1 7 4.6c-1.4.6-2 1.6-2 3.1M60 66h.01" />
+      <path className="ill-line" d="M14 128h172" strokeWidth="2.5" />
+      <path className="ill-dash" d="M24 136h24M88 136h24M152 136h24" strokeWidth="3" />
+      <rect className="ill-card" x="40" y="38" width="76" height="70" rx="20" strokeWidth="3" />
+      <path className="ill-line" d="M40 74h76" strokeWidth="3" />
+      <rect className="ill-sunk" x="54" y="48" width="48" height="18" rx="6" />
+      <circle className="ill-dot" cx="58" cy="90" r="5" />
+      <circle className="ill-dot" cx="98" cy="90" r="5" />
+      <path className="ill-line" d="M54 108l-6 20M102 108l6 20" strokeWidth="3" />
+      <path className="ill-line" d="M152 128V76" strokeWidth="3" />
+      <circle className="ill-card" cx="152" cy="56" r="20" strokeWidth="3" />
+      <text className="ill-mark" x="152" y="65" textAnchor="middle" fontSize="26">
+        ?
+      </text>
     </>
   )
 }
 
-// Aucune visite : un carnet de tampons ouvert. Page de gauche : quelques lignes ;
-// page de droite : l'emplacement vide d'un tampon, en pointillé.
+// Aucune visite : un classeur de tampons ouvert, emplacements vides en pointillés.
 function NoVisit() {
+  const slots = [42, 76, 124, 158].flatMap((cx) => [60, 96].map((cy) => [cx, cy]))
   return (
     <>
-      <path
-        className="ill-fill"
-        d="M60 32c-10-6-26-8-40-6v62c14-2 30 0 40 6 10-6 26-8 40-6V26c-14-2-30 0-40 6Z"
-      />
-      <path d="M60 32v62" />
-      <path className="ill-dim" d="M29 44h21M29 54h21M29 64h14" />
-      <circle className="ill-slot" cx="80" cy="58" r="13" />
-      <path className="ill-plus" d="M80 52.5v11M74.5 58h11" />
+      <rect className="ill-card" x="18" y="32" width="80" height="92" rx="12" strokeWidth="3" />
+      <rect className="ill-card" x="102" y="32" width="80" height="92" rx="12" strokeWidth="3" />
+      {slots.map(([cx, cy]) => (
+        <circle key={`${cx}-${cy}`} className="ill-line" cx={cx} cy={cy} r="12" strokeWidth="2.5" strokeDasharray="4 4" />
+      ))}
+      {[46, 74, 102].map((y) => (
+        <rect key={y} className="ill-ring" x="92" y={y} width="16" height="9" rx="4.5" strokeWidth="3" />
+      ))}
     </>
   )
 }
 
-export default function Illustration({ kind }) {
+// Plantage : la rame penchée, quelques éclats autour.
+function Crash() {
   return (
-    <svg className="illustration" viewBox="0 0 120 120" aria-hidden="true">
-      {kind === 'not-found' ? <NotFound /> : <NoVisit />}
+    <>
+      <path className="ill-line" d="M14 128h172" strokeWidth="2.5" />
+      <path className="ill-dash" d="M24 136h24M88 136h24M152 136h24" strokeWidth="3" />
+      <g transform="rotate(10 100 80)">
+        <rect className="ill-card" x="62" y="34" width="76" height="70" rx="20" strokeWidth="3" />
+        <path className="ill-line" d="M62 70h76" strokeWidth="3" />
+        <rect className="ill-sunk" x="76" y="44" width="48" height="18" rx="6" />
+        <circle className="ill-dot" cx="80" cy="86" r="5" />
+        <circle className="ill-dot" cx="120" cy="86" r="5" />
+        <path className="ill-line" d="M76 104l-8 14M124 104l8 14" strokeWidth="3" />
+      </g>
+      <path className="ill-line" d="M150 30l8-10M162 42l12-4M146 20l1-12M40 40l-8-6M36 54h-10" strokeWidth="3.5" />
+    </>
+  )
+}
+
+const drawings = { 'not-found': NotFound, 'no-visit': NoVisit, crash: Crash }
+
+export default function Illustration({ kind }) {
+  const Drawing = drawings[kind]
+  return (
+    <svg className="illustration" viewBox="0 0 200 150" aria-hidden="true">
+      <Drawing />
     </svg>
   )
 }

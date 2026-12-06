@@ -54,18 +54,24 @@ function GroupHeading({ group, sort, visited }) {
 }
 
 // Titre, tri, recherche, filtre et liste groupée : commun aux deux onglets.
-function EmptyState({ kind, title, children }) {
+// `action` : { label, href } d'un bouton principal sous le texte.
+function EmptyState({ kind, title, action, children }) {
   return (
-    <div className="empty-state">
+    <div className={`empty-state is-${kind}`}>
       <Illustration kind={kind} />
       <p className="empty-title">{title}</p>
       {children && <p className="empty-hint">{children}</p>}
+      {action && (
+        <a className="button-primary" href={action.href}>
+          {action.label}
+        </a>
+      )}
     </div>
   )
 }
 
 // `empty` remplace la navigation s'il n'y a aucune station à parcourir :
-// { title, hint }. `subtitle` s'affiche sous le titre. `badge` : à droite du
+// { title, hint, action }. `subtitle` s'affiche sous le titre. `badge` : à droite du
 // titre (niveau). `intro` : entre le titre et la recherche (station du jour). `album` propose la vue
 // classeur (toutes les stations, emplacements vides compris). `active` : faux
 // quand l'utilisateur est sur un autre onglet ; la recherche est alors effacée.
@@ -148,7 +154,7 @@ export default function StationBrowser({
       {intro}
 
       {isEmpty ? (
-        <EmptyState kind="no-visit" title={empty.title}>
+        <EmptyState kind="no-visit" title={empty.title} action={empty.action}>
           {empty.hint}
         </EmptyState>
       ) : (

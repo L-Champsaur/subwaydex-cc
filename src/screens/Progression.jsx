@@ -6,7 +6,7 @@ import Account from '../components/Account.jsx'
 import Sheet, { openSheet } from '../components/Sheet.jsx'
 import { formatPercent, lineProgress, networkProgress } from '../lib/progress.js'
 import { medalFor, titleFor, titles } from '../lib/titles.js'
-import { takeLinkError } from '../lib/supabase.js'
+import { supabase, takeLinkError } from '../lib/supabase.js'
 
 const metalNames = { bronze: 'bronze', silver: 'argent', gold: 'or', diamond: 'diamant' }
 
@@ -76,6 +76,15 @@ export default function Progression({ visited }) {
         : 'Ce lien ne fonctionne plus, demandez-en un nouveau.',
     )
     openSheet(account)
+  }, [])
+  // Sous-titre de « Mon compte » : collection sauvegardée (email) ou non.
+  const [saved, setSaved] = useState(false)
+  useEffect(() => {
+    if (!supabase) return
+    const { data } = supabase.auth.onAuthStateChange((_event, session) =>
+      setSaved(Boolean(session?.user?.email && !session.user.is_anonymous)),
+    )
+    return () => data.subscription.unsubscribe()
   }, [])
   const network = networkProgress(visited)
   const { current, next } = titleFor(network.done)
@@ -154,7 +163,7 @@ export default function Progression({ visited }) {
         </span>
         <span className="action-link-text">
           <span>Mon compte</span>
-          <span>Sauvegarder ma collection</span>
+          <span>{saved ? 'Collection sauvegardée' : 'Sauvegarder ma collection'}</span>
         </span>
         <svg className="action-link-chevron" viewBox="0 0 24 24" aria-hidden="true">
           <path d="m9 5 7 7-7 7" />

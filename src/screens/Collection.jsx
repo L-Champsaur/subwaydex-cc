@@ -8,7 +8,9 @@ export default function Collection({ visited, visitedAt, leaving, onLeft, onTogg
   return (
     <StationBrowser
       title="Collection"
-      subtitle={count > 0 ? `${count} station${count > 1 ? 's tamponnées' : ' tamponnée'}` : null}
+      subtitle={
+        count > 0 ? `${count} station${count > 1 ? 's tamponnées' : ' tamponnée'}` : 'Aucune station tamponnée'
+      }
       album
       active={active}
       tab="collection"
@@ -21,7 +23,8 @@ export default function Collection({ visited, visitedAt, leaving, onLeft, onTogg
       onLeft={onLeft}
       empty={{
         title: 'Aucune visite pour l’instant',
-        hint: 'Visitez une station pour la voir apparaître dans votre collection.',
+        hint: 'Tamponnez une station pour la voir apparaître dans votre classeur.',
+        action: { label: 'Explorer les stations', href: '#/explorer' },
       }}
     />
   )

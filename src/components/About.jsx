@@ -21,7 +21,7 @@ export default function About({ ref }) {
             Dates, histoires et anecdotes : rédigées d’après Wikipédia (articles des stations),
             licence CC BY-SA.
           </li>
-          <li>Polices Instrument Sans et Instrument Serif : licence SIL Open Font License.</li>
+          <li>Polices Bricolage Grotesque et DM Mono : licence SIL Open Font License.</li>
         </ul>
         <p className="about-note">
           Les données de la carte, dérivées de ces sources, sont elles aussi diffusées sous

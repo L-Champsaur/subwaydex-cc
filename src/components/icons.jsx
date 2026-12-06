@@ -30,6 +30,14 @@ export function BrandTrain({ color, window }) {
 
 export const checkIcon = <path d="m5 12.5 4.5 4.5L19 7.5" />
 
+// Alerte : cercle et point d'exclamation (erreurs).
+export const alertIcon = (
+  <>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v6M12 16h.01" />
+  </>
+)
+
 export const chartIcon = (
   <>
     <path fill="currentColor" fillOpacity="0.2" stroke="none" d="M4 17.5 9 12l4 3.5 7-8V20H4Z" />

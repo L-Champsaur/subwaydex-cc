@@ -307,10 +307,12 @@ svg {
   max-width: 560px;
   max-height: 85vh;
   margin: auto auto 0;
-  border-radius: 24px 24px 0 0;
+  border-top: 1px solid var(--border);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   outline: none;
   background: var(--card);
   color: var(--text);
+  box-shadow: 0 -10px 40px rgb(0 0 0 / 0.25);
 }
 
 /* Seul un panneau ouvert est affiché (un `display` sur .sheet annulerait le
@@ -370,15 +372,26 @@ body.has-sheet .station-body {
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
-  padding: 12px var(--gutter) calc(20px + env(safe-area-inset-bottom));
+  padding: 8px var(--gutter) calc(28px + env(safe-area-inset-bottom));
 }
 
 .sheet-grabber {
-  width: 36px;
-  height: 5px;
+  width: 40px;
+  height: 4px;
   margin: 0 auto 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--text-2) 30%, transparent);
+  border-radius: 2px;
+  background: var(--dash);
+}
+
+.sheet.is-menu .sheet-grabber {
+  margin-bottom: 12px;
+}
+
+/* Panneau d'actions : petit libellé discret, sans croix. */
+.sheet-label {
+  margin: 0 0 10px 4px;
+  font-size: 13px;
+  color: var(--text-2);
 }
 
 .sheet.is-dragging {
@@ -393,8 +406,13 @@ body.has-sheet .station-body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 14px;
-  color: var(--text-2);
+}
+
+.sheet-header h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: var(--weight-bold);
+  color: var(--text);
 }
 
 .sheet-header button {
@@ -403,11 +421,33 @@ body.has-sheet .station-body {
   width: 44px;
   height: 44px;
   margin-right: -10px;
+  color: var(--text-2);
 }
 
 .sheet-header svg {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
+  stroke-width: 2;
+}
+
+/* Bouton principal (corail) : Mon compte, Oups, états vides. */
+.button-primary {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--coral);
+  box-shadow: 0 3px 0 var(--coral-edge);
+  color: var(--on-coral);
+  font-size: 17px;
+  font-weight: var(--weight-bold);
+}
+
+.button-primary:disabled {
+  opacity: 0.45;
 }
 
 .sheet-item {
@@ -436,21 +476,24 @@ body.has-sheet .station-body {
   padding-top: calc(20px + env(safe-area-inset-top));
 }
 
-/* Pastille de confirmation */
+/* Pastille de confirmation (en haut de l'écran) : succès ou erreur. */
 
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: calc(var(--tab-height) + 16px);
+  top: calc(12px + env(safe-area-inset-top));
+  left: max(15px, (100vw - 560px) / 2 + 15px);
+  right: max(15px, (100vw - 560px) / 2 + 15px);
   z-index: 6;
-  padding: 10px 18px;
-  border-radius: 999px;
   display: flex;
   align-items: center;
-  gap: 6px;
-  background: var(--card);
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--raised);
   color: var(--text);
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: var(--weight-medium);
   box-shadow: var(--shadow);
   pointer-events: none;
   animation: toast 1500ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
@@ -459,16 +502,25 @@ body.has-sheet .station-body {
 @keyframes toast {
   0% {
     opacity: 0;
-    transform: translate(-50%, 12px) scale(0.9);
+    transform: translateY(-16px);
   }
-  12%,
-  80% {
+  15%,
+  85% {
     opacity: 1;
-    transform: translate(-50%, 0) scale(1);
+    transform: none;
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, 4px);
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes toast {
+    0%,
+    100% {
+      opacity: 1;
+    }
   }
 }
 
@@ -612,56 +664,83 @@ body.has-sheet .station-body {
 
 
 .toast svg {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   color: var(--ink);
-  stroke-width: 2.5;
+  stroke-width: 2;
 }
 
-/* Erreur : reste lisible plus longtemps. */
+/* Erreur : rouge, reste lisible plus longtemps. */
 .toast.is-error {
-  max-width: calc(100vw - 2 * var(--gutter));
+  border-color: var(--red-border);
+  background: var(--red-bg);
+  color: var(--red);
   animation-duration: 4000ms;
 }
 
 .toast.is-error svg {
-  flex: none;
   color: var(--red);
-  stroke-width: 2;
 }
 
 /* Bandeau d'état (hors ligne…) : reste tant que la situation dure. */
 .notice-banner {
   position: fixed;
-  left: 50%;
+  left: max(12px, (100vw - 560px) / 2 + 12px);
+  right: max(12px, (100vw - 560px) / 2 + 12px);
   bottom: calc(var(--tab-height) + 12px);
   z-index: 5;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: calc(100vw - 2 * var(--gutter));
-  padding: 8px 14px;
-  border-radius: var(--radius);
   display: flex;
   align-items: center;
-  gap: 8px;
-  background: var(--card);
-  color: var(--text-2);
-  font-size: 13px;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--raised);
+  font-size: 14px;
   line-height: 1.35;
   box-shadow: var(--shadow);
   pointer-events: none;
+  animation: drop 300ms both;
 }
 
-.notice-banner svg {
+.notice-banner-icon {
+  display: grid;
   flex: none;
-  width: 16px;
-  height: 16px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--neutral);
+}
+
+.notice-banner-icon svg {
+  width: 24px;
+  height: 24px;
   stroke-width: 2;
 }
 
-/* La pastille passe au-dessus du bandeau. */
-.notice-banner ~ .toast {
-  bottom: calc(var(--tab-height) + 72px);
+/* Fiche pas encore tamponnée : le bandeau passe au-dessus du bouton et de sa consigne. */
+body:has(.hold) .notice-banner {
+  bottom: calc(var(--tab-height) + 24px + 64px + 36px);
+}
+
+@media (max-height: 700px) {
+  body:has(.hold) .notice-banner {
+    bottom: calc(var(--tab-height) + 12px);
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice-banner {
+    animation: none;
+  }
 }
 
 /* Écran affiché après un plantage. */
@@ -670,15 +749,26 @@ body.has-sheet .station-body {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-height: 100dvh;
-  padding: 24px;
+  padding: 0 40px;
   text-align: center;
 }
 
-.crash .account-button {
-  margin-top: 12px;
-  padding: 0 28px;
+.crash-title {
+  margin-top: 14px;
+  font-size: 22px;
+  font-weight: var(--weight-bold);
+}
+
+.crash-hint {
+  margin-bottom: 22px;
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.crash .button-primary {
+  width: 200px;
 }
 
 .album {
@@ -761,8 +851,60 @@ body.has-sheet .station-body {
 /* Carte */
 
 .map-screen {
-  padding: 0;
+}
+
+/* Carte en cours de chargement (premier passage sur l'onglet). */
+.map-loading {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--tab-height) + 34px);
+  width: 230px;
+  padding: 12px 16px 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+}
+
+.map-loading p {
+  font-size: 14px;
+  font-weight: var(--weight-medium);
+}
+
+.map-loading span {
+  display: block;
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: var(--sunk);
   overflow: hidden;
+}
+
+.map-loading span::before {
+  content: '';
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--text-2);
+  animation: loading-bar 1.2s ease-in-out infinite;
+}
+
+@keyframes loading-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-loading span::before {
+    animation: none;
+    transform: translateX(75%);
+  }
 }
 
 .map {
@@ -1191,63 +1333,220 @@ body.has-sheet .station-body {
 
 .account {
   display: grid;
-  gap: 12px;
-  padding-bottom: 8px;
+  gap: 14px;
+  margin-top: 8px;
   font-size: 15px;
+  line-height: 1.45;
+}
+
+.account .account {
+  margin-top: 0;
+}
+
+.account-muted {
+  color: var(--text-2);
+}
+
+.account-field span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--text-2);
 }
 
 .account-input {
-  padding: 12px;
-  border-radius: var(--radius);
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
   background: var(--bg); /* le panneau est déjà sur fond --card */
   color: var(--text);
+  font-size: 16px;
   caret-color: var(--ink);
   outline: none;
 }
 
-/* Code reçu par email : chiffres espacés, centrés. */
-.account-code {
-  font-size: 20px;
-  letter-spacing: 0.3em;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.account-code::placeholder {
-  font-size: 15px;
-  letter-spacing: normal;
-}
-
 .account-input:focus-visible {
-  outline: 2px solid var(--ink);
+  border-color: var(--ink);
 }
 
 .account-input::placeholder {
-  color: var(--text-2);
+  color: var(--text-3);
   opacity: 1;
 }
 
-.account-button {
-  min-height: 48px;
-  border-radius: var(--radius);
-  background: var(--coral);
-  color: var(--on-coral);
-  font-weight: 600;
+/* Email envoyé : enveloppe corail à gauche du texte. */
+.account-sent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
 }
 
-.account-button:disabled {
-  opacity: 0.6;
+.account-sent-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--nav-on);
+  color: var(--ink);
+}
+
+.account-sent-icon svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+}
+
+/* Code reçu : un seul champ, invisible, posé sur des cases (une par chiffre). */
+.code-field {
+  position: relative;
+}
+
+.account-code {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px; /* évite le zoom de Safari */
+  caret-color: transparent;
+}
+
+.code-boxes {
+  display: flex;
+  gap: 6px;
+}
+
+.code-boxes span {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  height: 52px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  font: 500 22px var(--mono);
+}
+
+.code-field:focus-within .code-boxes .is-next {
+  border: 2px solid var(--ink);
+}
+
+.code-field.is-error .code-boxes span {
+  border: 2px solid var(--red);
+}
+
+.code-dash {
+  flex: none;
+  align-self: center;
+  width: 8px;
+  height: 2px;
+  background: var(--text-3);
+}
+
+/* Code incomplet : le bouton reste en retrait. */
+.account:has(.account-code:invalid) .button-primary {
+  opacity: 0.45;
+}
+
+.account-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--red-border);
+  border-radius: 12px;
+  background: var(--red-bg);
+  color: var(--red);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.account-error svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  stroke-width: 2;
+}
+
+.account-links {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
 }
 
 .account-link {
-  justify-self: center;
-  min-height: 44px;
+  height: 44px;
   color: var(--text-2);
+  font-size: 15px;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.account-error {
+/* Connecté : tout dans une carte, pastille verte cochée. */
+.account-saved {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg);
+}
+
+.account-saved-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.account-saved-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.account-saved-check svg {
+  width: 17px;
+  height: 17px;
+  stroke: #FFFFFF;
+  stroke-width: 3.4;
+}
+
+.account-saved-title {
+  font-size: 18px;
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.2px;
+  line-height: 1.25;
+}
+
+.account-saved-email {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.account-saved-hint {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.account-saved-footer {
+  margin: 14px -16px 0;
+  padding: 12px 16px 0 56px;
+  border-top: 1px solid var(--border);
+}
+
+.account-sign-out {
+  font-size: 15px;
+  font-weight: var(--weight-medium);
   color: var(--red);
 }
 
@@ -1421,68 +1720,77 @@ body.has-sheet .station-body {
   flex: none;
 }
 
-/* Écran vide : centré dans la place qui reste sous la recherche. */
+/* Écran vide : illustration, titre, texte (et bouton). */
 .empty-state {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  gap: 4px;
-  /* Descend jusqu'à la barre d'onglets, au-delà de la marge du bas de l'écran. */
-  margin-bottom: calc(-1 * var(--gutter));
-  padding: 24px;
+  gap: 6px;
+  padding: 80px 8px 20px;
   text-align: center;
 }
 
+.empty-state.is-no-visit {
+  padding-top: 110px;
+}
+
 .empty-title {
-  font-size: 17px;
-  color: var(--text-2);
+  margin-top: 10px;
+  font-size: 18px;
+  font-weight: var(--weight-medium);
 }
 
 .empty-hint {
-  max-width: 280px;
+  max-width: 340px;
   font-size: 14px;
-  color: var(--text-3);
+  line-height: 1.45;
+  color: var(--text-2);
 }
 
+.empty-state .button-primary {
+  width: 240px;
+  margin-top: 14px;
+}
+
+/* Illustrations : traits au niveau du texte discret, aplats couleur carte. */
 .illustration {
-  width: 120px;
-  height: 120px;
-  margin-bottom: 8px;
-  color: var(--text-3);
-  stroke-width: 2.5;
+  width: 200px;
+  height: 150px;
+  fill: none;
 }
 
-.ill-fill {
-  fill: color-mix(in srgb, var(--text-2) 10%, var(--card));
+.ill-line,
+.ill-card,
+.ill-ring {
+  stroke: var(--text-3);
 }
 
-.ill-dark {
-  fill: color-mix(in srgb, var(--text-2) 26%, var(--card));
+.ill-card {
+  fill: var(--card);
+}
+
+.ill-ring {
+  fill: var(--sunk);
+}
+
+.ill-dash {
+  stroke: var(--dash);
+}
+
+.ill-sunk {
+  fill: var(--sunk);
   stroke: none;
 }
 
-.ill-dim {
-  stroke: color-mix(in srgb, var(--text-2) 55%, transparent);
-  stroke-width: 3;
+.ill-dot,
+.ill-mark {
+  fill: var(--text-3);
+  stroke: none;
 }
 
 .ill-mark {
-  stroke: var(--card);
-  stroke-width: 3.5;
-}
-
-.ill-slot {
-  fill: var(--card);
-  stroke: color-mix(in srgb, var(--text-2) 70%, transparent);
-  stroke-dasharray: 4 4;
-  stroke-width: 2;
-}
-
-.ill-plus {
-  stroke: color-mix(in srgb, var(--text-2) 70%, transparent);
-  stroke-width: 2.5;
+  font-family: var(--sans);
+  font-weight: var(--weight-bold);
 }
 
 /* Reste en haut pendant le défilement : le filtre choisi est toujours accessible. */

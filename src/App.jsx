@@ -124,7 +124,14 @@ export default function App() {
         </Screen>
         <Screen motion={motion} active={!station && tab === 'carte'} className="map-screen">
           {mapLoaded && (
-            <Suspense fallback={null}>
+            <Suspense
+              fallback={
+                <div className="map-loading" role="status">
+                  <p>Chargement de la carte…</p>
+                  <span aria-hidden="true" />
+                </div>
+              }
+            >
               <Carte
                 visited={visited}
                 visitedAt={visitedAt}

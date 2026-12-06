@@ -3,7 +3,8 @@ import { closeIcon } from './icons.jsx'
 
 // Panneau qui monte du bas de l'écran. Le parent l'ouvre avec
 // ref.current.showModal(). <dialog> gère le focus, Échap et l'arrière-plan.
-export default function Sheet({ ref, label, children }) {
+// `variant` : « titled » (grand titre et croix) ou « menu » (petit libellé discret).
+export default function Sheet({ ref, label, variant = 'titled', children }) {
   const content = useRef(null)
 
   // Un retour arrière masque l'écran : le panneau ne doit pas rester ouvert.
@@ -95,7 +96,7 @@ export default function Sheet({ ref, label, children }) {
   return (
     <dialog
       ref={ref}
-      className="sheet"
+      className={variant === 'menu' ? 'sheet is-menu' : 'sheet'}
       tabIndex={-1}
       aria-label={label}
       onClick={(event) => {
@@ -104,14 +105,18 @@ export default function Sheet({ ref, label, children }) {
     >
       <div className="sheet-content" ref={content}>
         <div className="sheet-grabber" aria-hidden="true" />
-        <div className="sheet-header">
-          <p>{label}</p>
-          <button type="button" aria-label="Fermer" onClick={() => ref.current.close()}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              {closeIcon}
-            </svg>
-          </button>
-        </div>
+        {variant === 'menu' ? (
+          <p className="sheet-label">{label}</p>
+        ) : (
+          <div className="sheet-header">
+            <h2>{label}</h2>
+            <button type="button" aria-label="Fermer" onClick={() => ref.current.close()}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {closeIcon}
+              </svg>
+            </button>
+          </div>
+        )}
         {children}
       </div>
     </dialog>

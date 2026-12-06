@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Sheet from './Sheet.jsx'
+import { alertIcon, checkIcon } from './icons.jsx'
 import { supabase, verifyEmailCode } from '../lib/supabase.js'
 import { signOut } from '../lib/useVisited.js'
 
@@ -86,36 +87,64 @@ export default function Account({ ref, linkError = null }) {
     setError(null)
   }
 
+  // Affichage seulement : message d'erreur dans un encadré rouge.
+  const errorBox = error && (
+    <p className="account-error" role="alert">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        {alertIcon}
+      </svg>
+      {error}
+    </p>
+  )
+
   let content
   if (!supabase) {
     content = <p>La sauvegarde en ligne n’est pas configurée : votre collection reste sur cet appareil.</p>
   } else if (user?.email && !user.is_anonymous) {
     content = (
-      <>
-        <p>
-          Connecté avec <strong>{user.email}</strong>. Votre collection est sauvegardée et vous la
-          retrouvez sur chaque appareil connecté à cet email.
-        </p>
-        <button
-          type="button"
-          className="account-button"
-          onClick={async () => {
-            await signOut()
-            setEmail('')
-            restart()
-          }}
-        >
-          Se déconnecter
-        </button>
-      </>
+      <div className="account-saved">
+        <div className="account-saved-body">
+          <span className="account-saved-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24">{checkIcon}</svg>
+          </span>
+          <div>
+            <p className="account-saved-title">Collection sauvegardée</p>
+            <p className="account-saved-email">{user.email}</p>
+            <p className="account-saved-hint">Retrouvez-la sur chaque appareil connecté à cet email.</p>
+          </div>
+        </div>
+        <div className="account-saved-footer">
+          <button
+            type="button"
+            className="account-sign-out"
+            onClick={async () => {
+              await signOut()
+              setEmail('')
+              restart()
+            }}
+          >
+            Se déconnecter
+          </button>
+        </div>
+      </div>
     )
   } else if (step === 'sent') {
+    // Cases du code : une par chiffre (8 par défaut, plus si le code est plus long).
+    const boxes = Math.max(8, code.length)
     content = (
       <>
-        <p>
-          Email envoyé à <strong>{email}</strong>. Ouvrez le lien sur cet appareil, ou tapez le code
-          reçu. Pensez à regarder dans les spams.
-        </p>
+        <div className="account-sent">
+          <span className="account-sent-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="m3 7 9 6 9-6" />
+            </svg>
+          </span>
+          <p>
+            Email envoyé à <strong>{email}</strong>. Ouvrez le lien sur cet appareil, ou tapez le code
+            reçu. <span className="account-muted">Pensez à regarder dans les spams.</span>
+          </p>
+        </div>
         <form
           className="account"
           onSubmit={(event) => {
@@ -123,46 +152,61 @@ export default function Account({ ref, linkError = null }) {
             verify()
           }}
         >
-          <input
-            className="account-input account-code"
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            pattern="[0-9]{6,10}"
-            maxLength={10}
-            required
-            placeholder="Code reçu"
-            aria-label="Code reçu par email"
-            value={code}
-            onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
-          />
-          <button type="submit" className="account-button" disabled={busy}>
+          {/* Un seul champ (remplissage automatique iOS), affiché en cases. */}
+          <div className={error && code ? 'code-field is-error' : 'code-field'}>
+            <input
+              className="account-code"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]{6,10}"
+              maxLength={10}
+              required
+              aria-label="Code reçu par email"
+              value={code}
+              onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
+            />
+            <div className="code-boxes" aria-hidden="true">
+              {Array.from({ length: boxes }, (_, i) => (
+                <span key={i} className={i === Math.min(code.length, boxes - 1) ? 'is-next' : undefined}>
+                  {code[i]}
+                </span>
+              )).flatMap((box, i) =>
+                boxes === 8 && i === 4 ? [<i key="dash" className="code-dash" />, box] : [box],
+              )}
+            </div>
+          </div>
+          {errorBox}
+          <button type="submit" className="button-primary" disabled={busy}>
             Valider le code
           </button>
         </form>
-        {error && <p className="account-error">{error}</p>}
-        <button type="button" className="account-link" disabled={busy} onClick={() => send(action)}>
-          Renvoyer un email
-        </button>
-        <button type="button" className="account-link" onClick={restart}>
-          Changer d’email
-        </button>
+        <div className="account-links">
+          <button type="button" className="account-link" disabled={busy} onClick={() => send(action)}>
+            Renvoyer un email
+          </button>
+          <button type="button" className="account-link" onClick={restart}>
+            Changer d’email
+          </button>
+        </div>
       </>
     )
   } else if (step === 'exists') {
     content = (
       <>
         <p>
-          <strong>{email}</strong> a déjà un compte. Recevez un lien et un code pour vous y connecter : les
-          stations de cet appareil seront ajoutées à sa collection.
+          <strong>{email}</strong> a déjà un compte. Recevez un lien et un code pour vous y connecter :{' '}
+          <span className="account-muted">les stations de cet appareil seront ajoutées à sa collection.</span>
         </p>
-        <button type="button" className="account-button" disabled={busy} onClick={() => send('signIn')}>
+        <button type="button" className="button-primary" disabled={busy} onClick={() => send('signIn')}>
           Recevoir un lien et un code
         </button>
-        {error && <p className="account-error">{error}</p>}
-        <button type="button" className="account-link" onClick={restart}>
-          Changer d’email
-        </button>
+        {errorBox}
+        <div className="account-links">
+          <button type="button" className="account-link" onClick={restart}>
+            Changer d’email
+          </button>
+        </div>
       </>
     )
   } else {
@@ -174,24 +218,28 @@ export default function Account({ ref, linkError = null }) {
           send('save')
         }}
       >
+        {/* Retour d'un lien expiré : le message passe en tête. */}
+        {error === linkError && errorBox}
         <p>
-          Sauvegardez votre collection avec votre email pour la retrouver sur un autre appareil. Pas
-          de mot de passe : vous recevez un lien et un code.
+          Sauvegardez votre collection avec votre email pour la retrouver sur un autre appareil.{' '}
+          <span className="account-muted">Pas de mot de passe : vous recevez un lien et un code.</span>
         </p>
-        <input
-          className="account-input"
-          type="email"
-          required
-          autoComplete="email"
-          placeholder="vous@exemple.fr"
-          aria-label="Email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value.trim())}
-        />
-        <button type="submit" className="account-button" disabled={busy}>
+        <label className="account-field">
+          <span>Email</span>
+          <input
+            className="account-input"
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="vous@exemple.fr"
+            value={email}
+            onChange={(event) => setEmail(event.target.value.trim())}
+          />
+        </label>
+        <button type="submit" className="button-primary" disabled={busy}>
           Recevoir un lien et un code
         </button>
-        {error && <p className="account-error">{error}</p>}
+        {error !== linkError && errorBox}
       </form>
     )
   }

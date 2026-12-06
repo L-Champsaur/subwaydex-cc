@@ -107,6 +107,9 @@ export default function Station({
   }
 
   const handleVisit = () => {
+    // Le bouton disparaît sans signaler la fin de l'appui : on la note ici,
+    // sinon « Restez appuyé… » resterait affiché si la visite est refusée.
+    setPressing(false)
     setJustStamped(true)
     setRevealing(true)
     onVisit()
@@ -208,7 +211,7 @@ export default function Station({
       </div>
 
       {/* Toujours présent : un panneau retiré pendant sa fermeture bloquait le défilement. */}
-      <Sheet ref={menu} label={station.name}>
+      <Sheet ref={menu} label={station.name} variant="menu">
         <button
           type="button"
           className="sheet-action is-danger"

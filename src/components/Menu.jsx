@@ -25,7 +25,7 @@ export default function Menu({ label, icon, items, pressed = false }) {
       >
         <Icon>{icon}</Icon>
       </button>
-      <Sheet ref={sheet} label={label}>
+      <Sheet ref={sheet} label={label} variant="menu">
         {items.map(({ id, label: text, icon: itemIcon, selected, danger, onSelect }) => (
           <button
             key={id}
