@@ -11,13 +11,14 @@ function Icon({ children, className }) {
 
 // Bouton qui ouvre une liste d'actions dans un panneau du bas.
 // items : { id, label, icon, selected?, danger?, onSelect }
-export default function Menu({ label, icon, items }) {
+// `pressed` : le bouton s'allume (un tri autre que celui par défaut est choisi).
+export default function Menu({ label, icon, items, pressed = false }) {
   const sheet = useRef(null)
   return (
     <div className="menu">
       <button
         type="button"
-        className="menu-trigger"
+        className={pressed ? 'icon-button is-on' : 'icon-button'}
         aria-label={label}
         aria-haspopup="dialog"
         onClick={() => openSheet(sheet)}

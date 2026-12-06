@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import About from '../components/About.jsx'
 import LineBadge from '../components/LineBadge.jsx'
 import LineFilter from '../components/LineFilter.jsx'
-import { VisitIcon } from '../components/StationList.jsx'
+import { MiniStamp } from '../components/Stamp.jsx'
 import { openSheet } from '../components/Sheet.jsx'
 import { closeIcon, infoIcon } from '../components/icons.jsx'
 import { filterStations } from '../lib/search.js'
@@ -10,6 +10,8 @@ import { lineById } from '../data/lines.js'
 import { mapData } from '../data/map.js'
 import { stationById, stations } from '../data/stations.js'
 import { project } from '../lib/projection.js'
+import { formatNumber } from '../lib/numbers.js'
+import { shortDate } from '../features/display.js'
 
 // Carte schématique dessinée par l'app : la vue est une transformation
 // écran = monde × s + (tx, ty), le monde étant en mètres (voir projection.js).
@@ -64,7 +66,7 @@ const parisView = () =>
 
 // `active` : faux quand l'utilisateur est ailleurs (la bulle se ferme alors).
 // `recenter` : compteur ; chaque incrément recadre la carte.
-export default function Carte({ visited, onOpen, active, recenter }) {
+export default function Carte({ visited, visitedAt, onOpen, active, recenter }) {
   const box = useRef(null)
   const layer = useRef(null)
   const svg = useRef(null)
@@ -315,7 +317,12 @@ export default function Carte({ visited, onOpen, active, recenter }) {
               selected?.id === station.id && 'is-selected',
             ]
             return (
-              <g key={station.id} data-id={station.id} className={classes.filter(Boolean).join(' ')}>
+              <g
+                key={station.id}
+                data-id={station.id}
+                className={classes.filter(Boolean).join(' ')}
+                style={{ '--station': lineById[station.lines[0]].color }}
+              >
                 <circle cx={x} cy={y} />
                 <text x={x} y={y}>
                   {station.name}
@@ -383,12 +390,40 @@ export default function Carte({ visited, onOpen, active, recenter }) {
         <svg viewBox="0 0 24 24" aria-hidden="true">
           {infoIcon}
         </svg>
-        © OpenStreetMap · IDFM · Ville de Paris
+        © IDFM · OpenStreetMap · Ville de Paris
       </button>
 
+      {/* Stations tamponnées : allumées sur la carte. */}
+      <p className="map-count">
+        <span className="map-count-dot" aria-hidden="true" />
+        {visited.length} <span>allumée{visited.length > 1 ? 's' : ''} sur {stations.length}</span>
+      </p>
+
       {selected && (
-        <div className="map-bubble card" role="dialog" aria-label={selected.name}>
+        <div className="map-bubble" role="dialog" aria-label={selected.name}>
           {/* Le fond de la bulle s'étire jusqu'à devenir la fiche (View Transitions). */}
+          {visited.includes(selected.id) ? (
+            <MiniStamp />
+          ) : (
+            <span className="map-bubble-todo" role="img" aria-label="Pas encore tamponnée" />
+          )}
+          <div className="map-bubble-text">
+            <p className="map-bubble-name">{selected.name}</p>
+            <p className="map-bubble-meta">
+              {formatNumber(selected.id)}
+              {visitedAt[selected.id]
+                ? ` · tamponnée le ${shortDate(visitedAt[selected.id])}`
+                : visited.includes(selected.id)
+                  ? ' · tamponnée'
+                  : ''}
+              {selected.lines.map((id) => (
+                <LineBadge key={id} id={id} />
+              ))}
+            </p>
+          </div>
+          <button type="button" className="map-bubble-open" onClick={() => onOpen(selected.id)}>
+            Voir
+          </button>
           <button
             type="button"
             className="map-bubble-close"
@@ -397,26 +432,6 @@ export default function Carte({ visited, onOpen, active, recenter }) {
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               {closeIcon}
-            </svg>
-          </button>
-          <p className="map-bubble-title">
-            <VisitIcon isVisited={visited.includes(selected.id)} />
-            <span className={selected.name.length > 20 ? 'map-bubble-name is-long' : 'map-bubble-name'}>
-              {selected.name}
-            </span>
-          </p>
-          <div className="map-bubble-lines">
-            <span>{selected.lines.length > 1 ? 'Lignes' : 'Ligne'}</span>
-            <span className="line-badges">
-              {selected.lines.map((id) => (
-                <LineBadge key={id} id={id} />
-              ))}
-            </span>
-          </div>
-          <button type="button" className="map-bubble-open" onClick={() => onOpen(selected.id)}>
-            Voir la station
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m9 5 7 7-7 7" />
             </svg>
           </button>
         </div>

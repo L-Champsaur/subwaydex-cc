@@ -1,12 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { haptic } from '../lib/haptics.js'
-import { scallop } from '../lib/scallop.js'
 import { checkIcon, undoIcon } from './icons.jsx'
+import { shortDate } from '../features/display.js'
 import { formatNumber } from '../lib/numbers.js'
 import LineBadge from './LineBadge.jsx'
+import { MiniStamp } from './Stamp.jsx'
 
-// Même forme que le tampon de la fiche, à la taille du cercle en pointillé.
-const outline = scallop({ center: 12, radius: 8.1, depth: 0.6, waves: 14 })
 const THRESHOLD = 64
 const STRETCH = 44
 
@@ -18,44 +17,11 @@ const follow = (distance) => {
   return THRESHOLD + STRETCH * (1 - Math.exp(-(d - THRESHOLD) / 70))
 }
 
-// Petite icône d'état : badge festonné vert (visitée) ou cercle en pointillé.
-export function VisitIcon({ isVisited, className = '' }) {
-  return (
-    <svg
-      className={`visit-icon ${isVisited ? 'is-visited' : ''} ${className}`}
-      viewBox="0 0 24 24"
-      role="img"
-      aria-label={isVisited ? 'Visitée' : 'Pas encore visitée'}
-    >
-      {isVisited ? (
-        <>
-          <polygon points={outline} />
-          <path d="m8.8 12.3 2.2 2.2 4.2-4.6" />
-        </>
-      ) : (
-        <circle cx="12" cy="12" r="8" strokeDasharray="2.2 2.827" />
-      )}
-    </svg>
-  )
-}
-
-// Indicateur des stations visitées ; rien pour les autres.
-function VisitMark({ isVisited }) {
-  if (!isVisited) return null
-  return (
-    <span className="visited-label">
-      <svg className="visit-mark is-visited" viewBox="0 0 24 24" role="img" aria-label="Visitée">
-        <polygon points={outline} />
-        <path d="m8.8 12.3 2.2 2.2 4.2-4.6" />
-      </svg>
-    </span>
-  )
-}
-
 // Card glissable vers la gauche : relâchée au-delà du seuil, elle marque la
 // station comme visitée, ou annule la visite ; elle revient ensuite en rebondissant.
-// `compact` : card réduite au nom (station visitée, onglet Stations).
-function SwipeCard({ station, tab, isVisited, showMark, compact, onToggle }) {
+// Station visitée : nom en couleur de texte et petit tampon corail ; sinon, nom
+// plus pâle. `date` : date de visite affichée après le numéro (onglet Collection).
+function SwipeCard({ station, tab, isVisited, date, onToggle }) {
   const [shift, setShift] = useState(0)
   // Distance réelle, à jour à chaque mouvement : l'état affiché peut avoir un temps
   // de retard, et un relâchement rapide doit décider sur la position du doigt.
@@ -89,7 +55,7 @@ function SwipeCard({ station, tab, isVisited, showMark, compact, onToggle }) {
         fill: 'backwards',
       })
     }
-  }, [isVisited, compact])
+  }, [isVisited])
 
   const reset = () => {
     gesture.current = null
@@ -112,7 +78,7 @@ function SwipeCard({ station, tab, isVisited, showMark, compact, onToggle }) {
       <a
         ref={card}
         href={`#/${tab}/${station.id}`}
-        className={compact ? 'card station-card is-compact' : 'card station-card'}
+        className={isVisited ? 'station-card is-visited' : 'station-card'}
         style={{ transform: shift ? `translateX(${-shift}px)` : undefined }}
         onPointerDown={(event) => {
           if (event.pointerType === 'mouse' && event.button !== 0) return
@@ -154,31 +120,30 @@ function SwipeCard({ station, tab, isVisited, showMark, compact, onToggle }) {
         }}
         onDragStart={(event) => event.preventDefault()}
       >
-        <span>
+        <span className="station-card-text">
           <span className="station-name">{station.name}</span>
-          {!compact && (
-            <span className="line-badges">
-              <span className="station-card-number">{formatNumber(station.id)}</span>
-              <span className="station-card-dot" aria-hidden="true">·</span>
-              {station.lines.map((id) => (
-                <LineBadge key={id} id={id} />
-              ))}
-            </span>
-          )}
+          <span className="station-card-meta">
+            {formatNumber(station.id)}
+            {date && ` · ${shortDate(date)}`}
+            {station.lines.map((id) => (
+              <LineBadge key={id} id={id} />
+            ))}
+          </span>
         </span>
-        {showMark && <VisitMark isVisited={isVisited} />}
+        {isVisited && <MiniStamp />}
       </a>
     </div>
   )
 }
 
-// `showMark` : affiche l'indicateur de visite (onglet Stations).
+// `showDates` : date de visite après le numéro (onglet Collection).
 // `leavingId` : station retirée de la liste, qui s'efface avec une animation.
 export default function StationList({
   stations,
   tab,
   visited,
-  showMark,
+  visitedAt,
+  showDates,
   onToggle,
   leavingId,
   onLeft,
@@ -197,8 +162,7 @@ export default function StationList({
             station={station}
             tab={tab}
             isVisited={visited.includes(station.id)}
-            showMark={showMark}
-            compact={showMark && visited.includes(station.id)}
+            date={showDates ? visitedAt[station.id] : null}
             onToggle={onToggle}
           />
         </li>

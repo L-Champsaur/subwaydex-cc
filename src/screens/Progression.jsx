@@ -4,34 +4,37 @@ import Medal from '../components/Medal.jsx'
 import About from '../components/About.jsx'
 import Account from '../components/Account.jsx'
 import Sheet, { openSheet } from '../components/Sheet.jsx'
-import { titleInfoIcon } from '../components/icons.jsx'
-import {
-  formatPercent,
-  formatRoundPercent,
-  lineProgress,
-  networkProgress,
-} from '../lib/progress.js'
-import { titleFor, titles } from '../lib/titles.js'
+import { formatPercent, lineProgress, networkProgress } from '../lib/progress.js'
+import { medalFor, titleFor, titles } from '../lib/titles.js'
 import { takeLinkError } from '../lib/supabase.js'
 
-function Ring({ percent }) {
-  const radius = 42
-  const length = 2 * Math.PI * radius
+const metalNames = { bronze: 'bronze', silver: 'argent', gold: 'or', diamond: 'diamant' }
+
+// Jauge verticale d'une ligne : pastille, jauge remplie de la couleur de la
+// ligne, stations tamponnées ; une ligne complète affiche une coche dorée.
+function Gauge({ id, color, done, total, percent }) {
+  const complete = done === total
   return (
-    <div className="ring">
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle className="ring-track" cx="50" cy="50" r={radius} />
-        <circle
-          className="ring-fill"
-          cx="50"
-          cy="50"
-          r={radius}
-          strokeDasharray={length}
-          strokeDashoffset={length * (1 - percent / 100)}
-        />
-      </svg>
-      <span>{formatPercent(percent)}</span>
-    </div>
+    <li
+      className="gauge"
+      role="img"
+      aria-label={`Ligne ${id} : ${done} sur ${total}${complete ? ', complète' : ''}`}
+      style={{ '--line': color }}
+    >
+      <LineBadge id={id} size={28} />
+      <span className="gauge-track">
+        <span style={{ height: `${percent}%` }} />
+      </span>
+      {complete ? (
+        <svg className="gauge-done" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m5 12 5 5 9-10" />
+        </svg>
+      ) : (
+        <span className="gauge-count">
+          {done}/{total}
+        </span>
+      )}
+    </li>
   )
 }
 
@@ -77,71 +80,90 @@ export default function Progression({ visited }) {
   const network = networkProgress(visited)
   const { current, next } = titleFor(network.done)
   const step = next ? (network.done - current.from) / (next.from - current.from) : 1
+  const perLine = lineProgress(visited)
+  const completeLines = perLine.filter(({ done, total }) => done === total).length
+  const { metal } = medalFor(current.level)
   return (
     <>
       <h1>Progrès</h1>
-      <div className="progress-cards">
-        <div>
-          <h2>Progrès global</h2>
-          <div className="card progress-card">
-            <Ring percent={network.percent} />
-            <p>du réseau exploré</p>
-          </div>
-        </div>
-        <div>
-          <h2>Titre</h2>
-          <div className="card title-card">
-            <button
-              type="button"
-              className="title-help"
-              aria-label="Voir tous les titres"
-              aria-haspopup="dialog"
-              onClick={() => openSheet(help)}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                {titleInfoIcon}
-              </svg>
-            </button>
-            <Medal level={current.level} />
-            <p className="title-name">{current.name}</p>
-            <div
-              className="title-step"
-              role="img"
-              aria-label={
-                next
-                  ? `${network.done - current.from} sur ${next.from - current.from} stations vers le titre suivant`
-                  : 'Dernier titre atteint'
-              }
-            >
-              <div style={{ width: `${step * 100}%` }} />
-            </div>
-          </div>
-        </div>
+
+      {/* Niveau : un appui montre tous les titres. */}
+      <button
+        type="button"
+        className="level-card"
+        aria-haspopup="dialog"
+        onClick={() => openSheet(help)}
+      >
+        <Medal level={current.level} />
+        <span className="level-card-text">
+          <span className="level-card-kicker">
+            Niveau {current.level}
+            {metalNames[metal] && ` · ${metalNames[metal]}`}
+          </span>
+          <span className="level-card-name">{current.name}</span>
+          <span className="level-card-bar">
+            <span style={{ width: `${step * 100}%` }} />
+          </span>
+          <span className="level-card-next">
+            {next ? (
+              <>
+                <span className="level-card-count">
+                  {network.done} / {next.from}
+                </span>{' '}
+                · prochain : {next.name}
+              </>
+            ) : (
+              'Dernier titre atteint'
+            )}
+          </span>
+        </span>
+      </button>
+
+      <div className="stat-cards">
+        <p className="stat-card">
+          <span>{formatPercent(network.percent)}</span>
+          du réseau
+        </p>
+        <p className="stat-card">
+          <span>{network.done}</span>
+          tampon{network.done > 1 ? 's' : ''}
+        </p>
+        <p className="stat-card">
+          <span>
+            {completeLines} / {perLine.length}
+          </span>
+          ligne{completeLines > 1 ? 's' : ''} complète{completeLines > 1 ? 's' : ''}
+        </p>
       </div>
 
-      <h2 className="section-title">Ligne par ligne</h2>
-      <ul className="card line-progress">
-        {lineProgress(visited).map(({ id, color, done, total, percent }) => (
-          <li key={id} style={{ '--line': color }}>
-            <LineBadge id={id} />
-            <span className="line-count">
-              {done}/{total}
-            </span>
-            <div className="progress" aria-hidden="true">
-              <div style={{ width: `${percent}%` }} />
-            </div>
-            <p className="line-percent">{formatRoundPercent(percent)}</p>
-          </li>
-        ))}
-      </ul>
+      <section className="gauges">
+        <h2>Par ligne</h2>
+        <ul>
+          {perLine.map((line) => (
+            <Gauge key={line.id} {...line} />
+          ))}
+        </ul>
+      </section>
 
-      <button type="button" className="about-link account-open" onClick={() => openSheet(account)}>
-        Mon compte
+      <button type="button" className="action-link" onClick={() => openSheet(account)}>
+        <span className="action-link-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20a8 8 0 0 1 16 0" />
+          </svg>
+        </span>
+        <span className="action-link-text">
+          <span>Mon compte</span>
+          <span>Sauvegarder ma collection</span>
+        </span>
+        <svg className="action-link-chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 5 7 7-7 7" />
+        </svg>
       </button>
       <Account ref={account} linkError={linkError} />
 
-      <button type="button" className="about-link" onClick={() => openSheet(about)}>
-        À propos et sources des données
+      <button type="button" className="discreet-link" onClick={() => openSheet(about)}>
+        À propos, sources et données
       </button>
       <About ref={about} />
 

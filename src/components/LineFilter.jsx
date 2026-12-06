@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { lines } from '../data/lines.js'
+import { lineTextColor } from '../features/display.js'
 
 export default function LineFilter({ line, onChange }) {
   const row = useRef(null)
@@ -33,7 +34,7 @@ export default function LineFilter({ line, onChange }) {
             aria-pressed={id === line}
             onClick={() => onChange(id === line ? null : id)}
           >
-            <span className="pill" style={{ '--line': color }}>
+            <span className="pill" style={{ '--line': color, '--on-line': lineTextColor(id) }}>
               {id}
             </span>
           </button>

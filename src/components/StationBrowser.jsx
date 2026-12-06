@@ -5,11 +5,53 @@ import { groupStations, sorts } from '../lib/group.js'
 import { filterStations } from '../lib/search.js'
 import { stations as allStations } from '../data/stations.js'
 import { alphaIcon, closeIcon, gridIcon, metroIcon, numberIcon, rowsIcon } from './icons.jsx'
+import { lineTermini } from '../features/display.js'
+import LineBadge from './LineBadge.jsx'
 import LineFilter from './LineFilter.jsx'
 import Menu from './Menu.jsx'
 import StationList from './StationList.jsx'
 
 const sortIcons = { alpha: alphaIcon, line: metroIcon, number: numberIcon }
+
+const sortIcon = <path d="M4 6h12M4 12h9M4 18h6M18 8v12m0 0-3-3m3 3 3-3" />
+
+// Stations tamponnées sur un groupe, en chiffres : '18/25'.
+function Count({ done, total }) {
+  return (
+    <span className="group-count">
+      {done}
+      <span>/{total}</span>
+    </span>
+  )
+}
+
+// En-tête d'un groupe de la liste, selon le tri :
+// lettre ; ligne (pastille, terminus ou branche, stations tamponnées) ;
+// tranche de numéros (« N° 001 – 050 · 5 sur 50 »).
+function GroupHeading({ group, sort, visited }) {
+  const done = group.stations.filter(({ id }) => visited.includes(id)).length
+  if (sort === 'line') {
+    const id = group.id.replace(/-\d+$/, '')
+    return (
+      <h2 className="group-heading is-line">
+        <LineBadge id={id} size={26} />
+        <span className="group-heading-text">{group.caption ?? lineTermini(id)}</span>
+        <Count done={done} total={group.stations.length} />
+      </h2>
+    )
+  }
+  if (sort === 'number') {
+    const start = Number(group.id)
+    const end = Math.min(start + 49, 321)
+    const pad = (n) => String(n).padStart(3, '0')
+    return (
+      <h2 className="group-heading">
+        N° {pad(start)} – {pad(end)} · {done} sur {end - start + 1}
+      </h2>
+    )
+  }
+  return <h2 className="group-heading">{group.title}</h2>
+}
 
 // Titre, tri, recherche, filtre et liste groupée : commun aux deux onglets.
 function EmptyState({ kind, title, children }) {
@@ -23,7 +65,8 @@ function EmptyState({ kind, title, children }) {
 }
 
 // `empty` remplace la navigation s'il n'y a aucune station à parcourir :
-// { title, hint }. `subtitle` s'affiche sous le titre. `album` propose la vue
+// { title, hint }. `subtitle` s'affiche sous le titre. `badge` : à droite du
+// titre (niveau). `intro` : entre le titre et la recherche (station du jour). `album` propose la vue
 // classeur (toutes les stations, emplacements vides compris). `active` : faux
 // quand l'utilisateur est sur un autre onglet ; la recherche est alors effacée.
 // Les autres props sont transmises à la liste.
@@ -32,11 +75,14 @@ export default function StationBrowser({
   tab,
   stations,
   visited,
+  visitedAt,
   empty = null,
   subtitle = null,
+  badge = null,
+  intro = null,
   album = false,
   active = true,
-  showMark = false,
+  showDates = false,
   onToggle,
   leavingId = null,
   onLeft,
@@ -49,6 +95,7 @@ export default function StationBrowser({
   // Un tri par vue : le classeur suit par défaut l'ordre des numéros.
   const [sortByView, setSortByView] = useState({ list: 'alpha', album: 'number' })
   const sort = sortByView[view]
+  const defaultSort = view === 'album' ? 'number' : 'alpha'
   const setSort = (id) => setSortByView((current) => ({ ...current, [view]: id }))
 
   useEffect(() => {
@@ -69,10 +116,11 @@ export default function StationBrowser({
           <h1>{title}</h1>
           {subtitle && <p className="screen-subtitle">{subtitle}</p>}
         </div>
+        {badge}
         {!isEmpty && album && (
           <button
             type="button"
-            className="view-toggle"
+            className="icon-button"
             aria-label={isAlbum ? 'Afficher en liste' : 'Afficher en classeur'}
             onClick={() => setView(isAlbum ? 'list' : 'album')}
           >
@@ -84,7 +132,8 @@ export default function StationBrowser({
         {!isEmpty && (
           <Menu
             label="Trier les stations"
-            icon={<path d="M4 7h9M4 12h7M4 17h5M17 6v12m0 0 3-3m-3 3-3-3" />}
+            icon={sortIcon}
+            pressed={sort !== defaultSort}
             items={sorts.map(({ id, label }) => ({
               id,
               label,
@@ -95,6 +144,8 @@ export default function StationBrowser({
           />
         )}
       </div>
+
+      {intro}
 
       {isEmpty ? (
         <EmptyState kind="no-visit" title={empty.title}>
@@ -137,18 +188,23 @@ export default function StationBrowser({
 
           <LineFilter line={line} onChange={setLine} />
 
+          {/* Ligne filtrée, hors tri par ligne : son terminus et ses stations tamponnées. */}
+          {line && sort !== 'line' && (
+            <p className="group-heading is-filter">
+              <span className="group-heading-text">
+                <strong>Ligne {line}</strong> · {lineTermini(line)}
+              </span>
+              <Count
+                done={allStations.filter(({ id, lines }) => lines.includes(line) && visited.includes(id)).length}
+                total={allStations.filter(({ lines }) => lines.includes(line)).length}
+              />
+            </p>
+          )}
+
           {hasResults ? (
             groups.map((group) => (
               <section key={`${view}-${sort}-${group.id}`} className="station-group">
-                {group.caption ? (
-                  <h2>
-                    <span className="station-group-title">{group.title}</span>
-                    <span className="station-group-dot" aria-hidden="true">·</span>
-                    {group.caption}
-                  </h2>
-                ) : (
-                  <h2>{group.title}</h2>
-                )}
+                <GroupHeading group={group} sort={sort} visited={visited} />
                 {isAlbum ? (
                   <Album
                     stations={group.stations}
@@ -162,7 +218,8 @@ export default function StationBrowser({
                     stations={group.stations}
                     tab={tab}
                     visited={visited}
-                    showMark={showMark}
+                    visitedAt={visitedAt}
+                    showDates={showDates}
                     onToggle={onToggle}
                     leavingId={leavingId}
                     onLeft={onLeft}

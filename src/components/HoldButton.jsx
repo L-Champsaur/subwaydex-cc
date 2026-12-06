@@ -1,14 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { haptic } from '../lib/haptics.js'
-import { checkIcon } from './icons.jsx'
 
 const DURATION = 500
 
-// Bouton rond à maintenir : il se remplit de vert, puis valide quand il est plein.
-// Relâché avant, il se vide et rien ne se passe. `onPressChange(true|false)`
+// Grand bouton corail à maintenir : il se remplit de gauche à droite, puis valide
+// quand il est plein. Relâché avant, il se vide et rien ne se passe. `onPressChange(true|false)`
 // signale le début et la fin de l'appui. `children` : bulle placée au-dessus du
-// bouton (tutoriel), qui le suit quelle que soit sa position.
-export default function HoldButton({ label, onComplete, onPressChange, children }) {
+// bouton (tutoriel), qui le suit quelle que soit sa position. `hint` : consigne
+// affichée au-dessus du bouton.
+export default function HoldButton({ label, hint, onComplete, onPressChange, children }) {
   const button = useRef(null)
   const frame = useRef(0)
   const start = useRef(null)
@@ -51,11 +51,12 @@ export default function HoldButton({ label, onComplete, onPressChange, children 
   return (
     <div className="hold">
       {children}
+      <p className="hold-hint">{hint}</p>
       <button
         ref={button}
         type="button"
         className="hold-button"
-        aria-label={`${label} : maintenez le bouton appuyé`}
+        aria-label={`${label} Maintenez le bouton appuyé`}
         onPointerDown={(event) => {
           event.preventDefault()
           event.currentTarget.setPointerCapture(event.pointerId)
@@ -74,9 +75,12 @@ export default function HoldButton({ label, onComplete, onPressChange, children 
         onContextMenu={(event) => event.preventDefault()}
       >
         <span className="hold-fill" />
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          {checkIcon}
-        </svg>
+        <span className="hold-label">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 3h6v5l2 4H7l2-4zM5 12h14v4H5zM4 20h16" />
+          </svg>
+          {label}
+        </span>
       </button>
     </div>
   )

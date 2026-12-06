@@ -29,7 +29,7 @@ export default function App() {
   // Une fois chargée, la carte reste montée comme les autres onglets.
   const [mapLoaded, setMapLoaded] = useState(tab === 'carte')
   if (tab === 'carte' && !mapLoaded) setMapLoaded(true)
-  const { visited, unseen, toggle, markSeen } = useVisited()
+  const { visited, visitedAt, unseen, toggle, markSeen } = useVisited()
 
   // Station retirée des visites : elle s'efface en animation dans l'onglet Collection.
   const [leaving, setLeaving] = useState(null)
@@ -71,7 +71,7 @@ export default function App() {
       return
     }
     setToReveal((ids) => [...ids, id])
-    showToast('Station visitée')
+    showToast('Station tamponnée')
     markVisited(id)
   }
   const unvisitWithExit = (id) => {
@@ -109,11 +109,17 @@ export default function App() {
     <div className="app">
       <main className="screens">
         <Screen motion={motion} active={!station && tab === 'explorer'} className="browser-screen">
-          <Explorer visited={visited} onToggle={toggleFromStations} active={tab === 'explorer'} />
+          <Explorer
+            visited={visited}
+            visitedAt={visitedAt}
+            onToggle={toggleFromStations}
+            active={tab === 'explorer'}
+          />
         </Screen>
         <Screen motion={motion} active={isViewingCollection} className="browser-screen">
           <Collection
             visited={visited}
+            visitedAt={visitedAt}
             leaving={leaving}
             onLeft={() => setLeaving(null)}
             onToggle={unvisitWithExit}
@@ -125,6 +131,7 @@ export default function App() {
             <Suspense fallback={null}>
               <Carte
                 visited={visited}
+                visitedAt={visitedAt}
                 onOpen={openFromMap}
                 active={!station && tab === 'carte'}
                 recenter={recenter}
@@ -141,6 +148,8 @@ export default function App() {
               station={station}
               tab={tab}
               isVisited={visited.includes(station.id)}
+              visitedAt={visitedAt[station.id]}
+              visited={visited}
               reveal={toReveal.includes(station.id)}
               onRevealed={() => setToReveal((ids) => ids.filter((id) => id !== station.id))}
               tutorial={visited.length === 0}

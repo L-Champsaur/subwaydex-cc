@@ -1,39 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import HoldButton from '../components/HoldButton.jsx'
 import LineBadge from '../components/LineBadge.jsx'
-import Menu from '../components/Menu.jsx'
+import Sheet, { openSheet } from '../components/Sheet.jsx'
 import Stamp from '../components/Stamp.jsx'
-import {
-  bookIcon,
-  bulbIcon,
-  calendarIcon,
-  closeIcon,
-  lockIcon,
-  pinIcon,
-  routeIcon,
-} from '../components/icons.jsx'
+import { closeIcon } from '../components/icons.jsx'
 import { anecdotes } from '../data/anecdotes.js'
 import { histories } from '../data/histories.js'
+import { lineById } from '../data/lines.js'
 import { stations } from '../data/stations.js'
+import { lineTermini } from '../features/display.js'
 import { formatDate } from '../lib/date.js'
 import { formatNumber } from '../lib/numbers.js'
-
-// `box` : bords gauche et droit du dessin, trait compris. L'icône est recadrée
-// dessus pour que l'écart avec le texte soit le même quelle que soit sa forme.
-function Label({ icon, box: [left, right], children }) {
-  return (
-    <h2 className="label">
-      <svg
-        viewBox={`${left} 0 ${right - left} 24`}
-        style={{ width: `${((right - left) / 24) * 16}px` }}
-        aria-hidden="true"
-      >
-        {icon}
-      </svg>
-      {children}
-    </h2>
-  )
-}
 
 // « Paris 11e et 12e » → arrondissements ; hors Paris, une ou plusieurs communes.
 function placeLabel(place) {
@@ -42,16 +19,39 @@ function placeLabel(place) {
 }
 
 // Bulle du tutoriel, au-dessus du bouton de validation.
-function TutorialCallout({ pressing }) {
+function TutorialCallout() {
   return (
     <div className="tutorial-callout">
-      <p role="status">
-        {pressing ? 'Restez appuyé…' : 'Maintenez le bouton appuyé pour visiter la station'}
-      </p>
+      <p role="status">Maintenez le bouton appuyé pour tamponner la station</p>
       <svg className="tutorial-arrow" viewBox="0 0 120 90" aria-hidden="true">
         <path d="M14 10c10 44 44 66 90 70M92 66l13 14-17 6" />
       </svg>
     </div>
+  )
+}
+
+// Avancement d'une ligne de la station : pastille, terminus, stations tamponnées.
+function LineCard({ id, visited }) {
+  const members = stations.filter(({ lines }) => lines.includes(id))
+  const done = members.filter((station) => visited.includes(station.id)).length
+  return (
+    <section className="station-line" style={{ '--line': lineById[id].color }}>
+      <p className="station-line-head">
+        <LineBadge id={id} size={32} />
+        <span className="station-line-termini">{lineTermini(id)}</span>
+        <span className="station-line-count">
+          {done}
+          <span>/{members.length}</span>
+        </span>
+      </p>
+      <div
+        className="station-line-bar"
+        role="img"
+        aria-label={`Ligne ${id} : ${done} stations tamponnées sur ${members.length}`}
+      >
+        <div style={{ width: `${(done / members.length) * 100}%` }} />
+      </div>
+    </section>
   )
 }
 
@@ -62,6 +62,8 @@ export default function Station({
   station,
   tab,
   isVisited,
+  visitedAt,
+  visited,
   tutorial,
   reveal,
   onRevealed,
@@ -74,6 +76,7 @@ export default function Station({
   const [pressing, setPressing] = useState(false)
   const [tutorialClosed, setTutorialClosed] = useState(false)
   const showTutorial = !isVisited && tutorial && !tutorialClosed
+  const menu = useRef(null)
 
   useEffect(() => {
     if (reveal) onRevealed()
@@ -101,111 +104,112 @@ export default function Station({
             </svg>
           </a>
           {isVisited && (
-            <Menu
-              label="Plus d’options"
-              icon={<path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" />}
-              items={[
-                {
-                  id: 'undo',
-                  label: 'Annuler la visite',
-                  icon: closeIcon,
-                  danger: true,
-                  // Retour à l'onglet Collection, sans garder la fiche dans l'historique.
-                  onSelect: () => {
-                    onUndo()
-                    window.location.replace('#/collection')
-                  },
-                },
-              ]}
-            />
+            <button
+              type="button"
+              className="station-more"
+              aria-label="Plus d’options"
+              aria-haspopup="dialog"
+              onClick={() => openSheet(menu)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="5.5" cy="12" r="2" />
+                <circle cx="12" cy="12" r="2" />
+                <circle cx="18.5" cy="12" r="2" />
+              </svg>
+            </button>
           )}
         </div>
-        <div className="station-heading">
-          <div>
-            <h1>{station.name}</h1>
-            <p className="station-number">
-              {formatNumber(station.id)} <span>/ {stations.length}</span>
-            </p>
-          </div>
+
+        <div className={isVisited ? 'station-heading is-stamped' : 'station-heading'}>
+          <p className="station-number">
+            {formatNumber(station.id)} / {stations.length}
+          </p>
+          <h1>{station.name}</h1>
           <div className="stamp-slot" role="status">
             {isVisited ? (
-              <Stamp animated={justStamped} />
+              <Stamp date={visitedAt} animated={justStamped} />
             ) : (
-              <Stamp ghost />
+              <span className="stamp-placeholder" aria-hidden="true">
+                À tamponner
+              </span>
             )}
           </div>
         </div>
 
-        <section className="card station-facts">
-          <div>
-            <Label icon={pinIcon} box={[4.25, 19.75]}>{placeLabel(station.place)}</Label>
-            <p>{station.place}</p>
-          </div>
-          <div>
-            <Label icon={calendarIcon} box={[3.25, 20.75]}>Date d’ouverture</Label>
-            {station.opened ? (
-              <p>{formatDate(station.opened)}</p>
-            ) : (
-              <p className="upcoming">À venir : date en cours de vérification.</p>
-            )}
-          </div>
-        </section>
+        {station.lines.map((id) => (
+          <LineCard key={id} id={id} visited={visited} />
+        ))}
 
-        <section className="card">
-          <Label icon={routeIcon} box={[1.75, 20.25]}>
-            {station.lines.length > 1 ? 'Lignes' : 'Ligne'}
-          </Label>
-          <div className="line-badges">
-            {station.lines.map((id) => (
-              <LineBadge key={id} id={id} />
-            ))}
-          </div>
-        </section>
+        <div className="station-facts">
+          <section className="station-card-box">
+            <h2>{placeLabel(station.place)}</h2>
+            <p>{station.place}</p>
+          </section>
+          <section className="station-card-box">
+            <h2>Ouverture</h2>
+            {station.opened ? <p>{formatDate(station.opened)}</p> : <p className="upcoming">À venir</p>}
+          </section>
+        </div>
 
         {isVisited ? (
           <div className={revealing ? 'discoveries is-revealing' : 'discoveries'}>
-            <section className="card">
-              <Label icon={bookIcon} box={[3.25, 20.75]}>
-                Histoire
-              </Label>
+            <section className="station-card-box station-story">
+              <h2>Histoire</h2>
               <p>{histories[station.id]}</p>
             </section>
-
             {anecdotes[station.id] && (
-              <section className="card">
-                <Label icon={bulbIcon} box={[5.25, 18.75]}>
-                  Anecdote
-                </Label>
+              <section className="station-card-box station-story">
+                <h2>Anecdote</h2>
                 <p>{anecdotes[station.id]}</p>
               </section>
             )}
           </div>
         ) : (
-          <section className="card locked">
-            <div className="locked-lines" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-              <span />
-              <span />
-            </div>
-            <div className="locked-content">
+          <section className="station-card-box station-story is-locked">
+            <h2>Histoire</h2>
+            <p>
               <span className="locked-icon">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  {lockIcon}
+                  <rect x="5" y="11" width="14" height="9" rx="2" />
+                  <path d="M8 11V8a4 4 0 0 1 8 0v3" />
                 </svg>
               </span>
-              <p>Visite cette station pour en apprendre plus.</p>
-            </div>
+              Tamponnez la station pour débloquer son histoire.
+            </p>
           </section>
         )}
         {/* Dans le flux : flottant sur grand écran, sous le contenu sur petit écran. */}
         {!isVisited && (
-          <HoldButton label="Station visitée" onComplete={handleVisit} onPressChange={setPressing}>
-            {showTutorial && <TutorialCallout pressing={pressing} />}
+          <HoldButton
+            label="J’y suis passé !"
+            hint={pressing ? 'Restez appuyé…' : 'Maintenez pour tamponner'}
+            onComplete={handleVisit}
+            onPressChange={setPressing}
+          >
+            {showTutorial && <TutorialCallout />}
           </HoldButton>
         )}
       </div>
+
+      {isVisited && (
+        <Sheet ref={menu} label={station.name}>
+          <button
+            type="button"
+            className="sheet-action is-danger"
+            onClick={() => {
+              menu.current.close()
+              onUndo()
+              // Retour à l'onglet Collection, sans garder la fiche dans l'historique.
+              window.location.replace('#/collection')
+            }}
+          >
+            Annuler la visite
+          </button>
+          <button type="button" className="sheet-dismiss" onClick={() => menu.current.close()}>
+            Fermer
+          </button>
+        </Sheet>
+      )}
 
       {showTutorial && (
         <div className="tutorial" onClick={() => setTutorialClosed(true)}>

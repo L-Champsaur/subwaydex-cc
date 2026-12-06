@@ -157,12 +157,11 @@ small {
 }
 
 h1 {
-  font-family: var(--sans);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  margin-bottom: 16px;
-  font-size: 36px;
+  margin-bottom: 0;
+  font-size: 38px;
+  font-weight: var(--weight-bold);
+  letter-spacing: -1px;
+  line-height: 1;
 }
 
 /* En-têtes discrets : c'est le contenu qui doit ressortir. */
@@ -278,8 +277,32 @@ svg {
 .card {
   display: block;
   padding: 16px;
-  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  border-radius: 18px;
   background: var(--card);
+}
+
+/* Bouton carré à icône, en haut des écrans (tri, vue classeur). */
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text);
+}
+
+.icon-button svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+}
+
+.icon-button.is-on {
+  background: var(--nav-on);
+  color: var(--ink);
 }
 
 /* Menu */
@@ -288,13 +311,6 @@ svg {
   position: relative;
 }
 
-.menu-trigger {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-right: -10px;
-}
 
 /* Panneau du bas */
 
@@ -427,9 +443,9 @@ body.has-sheet .station-body {
 
 .screen-header {
   display: flex;
-  align-items: flex-start;
-  gap: 4px;
-  padding-top: calc(var(--gutter) + env(safe-area-inset-top));
+  align-items: center;
+  gap: 8px;
+  padding-top: calc(20px + env(safe-area-inset-top));
 }
 
 /* Pastille de confirmation */
@@ -473,18 +489,139 @@ body.has-sheet .station-body {
 }
 
 .screen-subtitle {
-  margin: -12px 0 12px;
+  margin-top: 4px;
   font-size: 14px;
   color: var(--text-2);
 }
 
-.view-toggle {
+/* Badge de niveau (Explorer) : anneau doré rempli vers le niveau suivant. */
+.level-ring {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  color: var(--text);
+  border-radius: 50%;
+  background: conic-gradient(var(--gold) 0 var(--step), var(--sunk) var(--step) 100%);
 }
+
+.level-ring span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--card);
+  font-size: 16px;
+  font-weight: var(--weight-medium);
+}
+
+/* Ticket « Station du jour » : compact, sans bordure, avec encoches. */
+.daily-ticket {
+  display: block;
+  margin-top: 12px;
+  border-radius: 18px;
+  background: var(--raised);
+}
+
+.daily-ticket-body {
+  padding: 12px 16px;
+}
+
+.daily-ticket-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+
+.daily-ticket-top span + span {
+  color: var(--text-2);
+  font-weight: 500;
+  letter-spacing: 0.4px;
+}
+
+.daily-ticket-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.daily-ticket-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 24px;
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.4px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.daily-ticket-number {
+  flex: none;
+  font: 500 12px var(--mono);
+  color: var(--text-2);
+}
+
+.daily-ticket-text {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* Pointillés entre le corps et le talon, avec deux encoches couleur du fond. */
+.daily-ticket-perforation {
+  position: relative;
+  margin: 0 16px;
+  border-top: 2px dashed var(--perf);
+}
+
+.daily-ticket-perforation::before,
+.daily-ticket-perforation::after {
+  content: '';
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.daily-ticket-perforation::before {
+  left: -26px;
+}
+
+.daily-ticket-perforation::after {
+  right: -26px;
+}
+
+.daily-ticket-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 10px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.daily-ticket-footer span {
+  flex: 1;
+}
+
+.mini-gold-stamp {
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+  transform: rotate(-12deg);
+}
+
+.mini-gold-stamp g {
+  stroke-linecap: round;
+}
+
 
 .toast svg {
   width: 18px;
@@ -558,9 +695,8 @@ body.has-sheet .station-body {
 
 .album {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  margin-top: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
   list-style: none;
 }
 
@@ -568,22 +704,32 @@ body.has-sheet .station-body {
 .album-slot {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  height: 100%;
-  min-height: 84px;
-  padding: 8px;
-  border-radius: var(--radius);
+  height: 80px;
+  border-radius: 14px;
 }
 
+/* Station tamponnée : bandeau de la couleur de sa ligne, numéro, nom, lignes. */
 .album-card {
+  position: relative;
+  padding: 8px 8px 7px;
+  overflow: hidden;
+  border: 1px solid var(--border);
   background: var(--card);
 }
 
+.album-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--line);
+}
+
+/* Emplacement vide : contour en pointillés et numéro. */
 .album-slot {
   justify-content: center;
-  color: inherit;
   align-items: center;
-  background: color-mix(in srgb, var(--text-2) 4%, transparent);
+  border: 1.5px dashed var(--dash);
 }
 
 .album li.is-leaving .album-card {
@@ -597,57 +743,31 @@ body.has-sheet .station-body {
   }
 }
 
-.station-group .album {
-  margin-top: 0;
-}
-
-@media (prefers-color-scheme: dark) {
-  .album-slot {
-    background: color-mix(in srgb, var(--text-2) 2.5%, transparent);
-  }
-
-  .album .album-slot .album-number {
-    color: var(--text-3);
-  }
-}
-
 .album-number {
-  font-size: 11px;
-  color: var(--text-2);
+  font: 500 10px var(--mono);
+  color: var(--text-3);
 }
 
 .album-slot .album-number {
-  color: var(--text-3);
+  font-size: 11px;
 }
 
 .album-name {
   /* Nom long : coupé après deux lignes, avec des points de suspension. */
   display: -webkit-box;
-  flex: none;
-  /* La 3e ligne n'est que masquée : l'interligne doit être assez haut pour que
-     ses accents (É…), qui montent au-dessus de leur ligne, restent cachés. */
-  max-height: 2.9em;
+  flex: 1;
+  margin-top: 2px;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.15;
 }
 
 .album .line-badges {
   gap: 3px;
-  margin-top: auto;
-}
-
-.album .line-badge {
-  width: 18px;
-  height: 18px;
-  font-size: 10px;
-}
-
-.album .line-badge small {
-  font-size: 6px;
 }
 
 /* Carte */
@@ -777,23 +897,24 @@ body.has-sheet .station-body {
 
 .map-station circle {
   r: calc(var(--k) * (var(--dot, 3) - 0.6) * 1px);
-  fill: var(--card);
-  stroke: color-mix(in srgb, var(--text-2) 45%, transparent);
-  stroke-width: 1.1;
-  vector-effect: non-scaling-stroke;
+  fill: var(--line-grey);
+  stroke: none;
 }
 
+/* Station tamponnée : allumée, de la couleur de sa ligne. */
 .map-station.is-visited circle {
   r: calc(var(--k) * (var(--dot, 3) + 0.6) * 1px);
-  fill: var(--text); /* couleur neutre : ne se mélange pas à celle des lignes */
-  stroke: var(--card);
+  fill: var(--station);
+  stroke: var(--bg);
   stroke-width: 2;
+  vector-effect: non-scaling-stroke;
 }
 
 .map-station.is-selected circle {
   r: calc(var(--k) * (var(--dot, 3) + 4) * 1px);
   stroke: var(--ink);
   stroke-width: 3;
+  vector-effect: non-scaling-stroke;
 }
 
 .map-station.is-dim {
@@ -834,7 +955,6 @@ body.has-sheet .station-body {
   position: absolute;
   inset: 0 0 auto;
   padding: calc(var(--gutter) + env(safe-area-inset-top)) var(--gutter) 0;
-  background: linear-gradient(var(--bg) 70%, transparent);
   pointer-events: none;
 }
 
@@ -855,9 +975,6 @@ body.has-sheet .station-body {
   position: relative;
 }
 
-.map-search .search {
-  box-shadow: var(--shadow);
-}
 
 .map-results {
   position: absolute;
@@ -888,20 +1005,48 @@ body.has-sheet .station-body {
 
 .map-top .line-filter {
   position: static;
-  margin: 4px calc(-1 * var(--gutter)) 0;
-  padding: 4px 0 10px;
+  margin: 14px calc(-1 * var(--gutter)) 0;
+  padding: 0 0 4px;
   background: none;
+}
+
+/* Compteur des stations allumées, sous les lignes. */
+.map-count {
+  position: absolute;
+  left: var(--gutter);
+  top: calc(132px + env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.map-count span:not(.map-count-dot) {
+  color: var(--text-2);
+}
+
+.map-count-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 3px rgb(245 194 75 / 0.25);
 }
 
 .map-credits {
   position: absolute;
-  left: var(--gutter);
-  bottom: calc(var(--tab-height) + 10px);
+  right: 12px;
+  bottom: calc(var(--tab-height) + 4px);
   display: flex;
   align-items: center;
   gap: 4px;
   min-height: 28px;
-  font-size: 8px;
+  font-size: 10px;
   color: var(--text-3);
 }
 
@@ -914,10 +1059,15 @@ body.has-sheet .station-body {
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
-  bottom: calc(var(--tab-height) + var(--gutter));
+  bottom: calc(var(--tab-height) + 16px);
   z-index: 2;
-  display: grid;
-  gap: 6px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
   box-shadow: var(--shadow);
   animation: bubble-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -929,35 +1079,35 @@ body.has-sheet .station-body {
   }
 }
 
-.map-bubble-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-right: 40px;
+.map-bubble-todo {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 2px dashed var(--dash);
+  border-radius: 50%;
+}
+
+.map-bubble-text {
+  flex: 1;
+  min-width: 0;
 }
 
 .map-bubble-name {
-  min-width: 0;
   overflow: hidden;
-  font: 800 24px/1.15 var(--sans);
+  font-size: 17px;
+  font-weight: 700;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.visit-icon {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  color: var(--text-2);
-}
-
-.visit-icon.is-visited {
-  color: var(--ink);
-}
-
-.visit-icon polygon {
-  fill: var(--ink-soft);
-  stroke: none;
+.map-bubble-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font: 500 12px var(--mono);
+  color: var(--text-3);
 }
 
 /* Ouverture d'une fiche depuis la carte : la fiche glisse depuis la droite
@@ -995,62 +1145,30 @@ body.has-sheet .station-body {
   }
 }
 
-.map-bubble-name.is-long {
-  font-size: 20px;
-}
-
-.map-bubble-number {
-  flex: none;
-  margin-right: 4px;
-  font-size: 13px;
-  color: var(--text-2);
-}
-
-.map-bubble-lines {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--text-2);
-}
-
-.map-bubble-meta {
-  font-size: 13px;
-  color: var(--text-2);
-}
-
 .map-bubble-close {
-  position: absolute;
-  top: 6px;
-  right: 6px;
   display: grid;
   place-items: center;
-  width: 40px;
+  width: 36px;
   height: 40px;
   color: var(--text-2);
 }
 
 .map-bubble-close svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
 }
 
 .map-bubble-open {
   display: flex;
-  justify-content: center;
   align-items: center;
-  gap: 4px;
-  min-height: 44px;
-  margin-top: 14px;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--text-2) 9%, transparent);
-  color: var(--text);
-  font-size: 15px;
-}
-
-.map-bubble-open svg {
-  width: 18px;
-  height: 18px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-s);
+  background: var(--nav-on);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 /* À propos */
@@ -1079,21 +1197,7 @@ body.has-sheet .station-body {
   color: var(--text-2);
 }
 
-.about-link {
-  display: block;
-  margin: 24px auto 8px;
-  min-height: 44px;
-  font-size: 13px;
-  color: var(--text-3);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 /* Mon compte */
-
-.account-open ~ .about-link {
-  margin-top: 0;
-}
 
 .account {
   display: grid;
@@ -1163,37 +1267,49 @@ body.has-sheet .station-body {
   position: fixed;
   inset: auto 0 0;
   z-index: 3;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   height: var(--tab-height);
-  padding: 0 max(8px, (100vw - 560px) / 2) env(safe-area-inset-bottom);
-  background: color-mix(in srgb, var(--card) 86%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(1.6);
-  backdrop-filter: blur(20px) saturate(1.6);
-  box-shadow: 0 -1px 0 var(--border);
+  padding: 0 max(0px, (100vw - 560px) / 2) env(safe-area-inset-bottom);
+  border-top: 1px solid var(--border);
+  background: var(--nav);
 }
 
-
 .tab-bar a {
-  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 8px;
+  font-size: 12px;
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+.tab-pill {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
   gap: 2px;
-  font-size: 12px;
-  white-space: nowrap;
-  line-height: 1.2;
-  color: var(--text-3);
-  transition: color 200ms;
+  padding: 5px 12px 4px;
+  border-radius: 14px;
+  transition: background-color 200ms;
 }
 
 .tab-bar a[aria-current] {
   color: var(--ink);
 }
 
+.tab-bar a[aria-current] .tab-pill {
+  background: var(--nav-on);
+}
 
 .tab-bar a:focus-visible {
-  outline-offset: -4px;
+  outline: none;
+}
+
+.tab-bar a:focus-visible .tab-pill {
+  outline: 2px solid var(--ink);
 }
 
 .tab-icon {
@@ -1202,19 +1318,20 @@ body.has-sheet .station-body {
 }
 
 .tab-icon svg {
-  width: 27px;
-  height: 27px;
-  stroke-width: 1.25;
+  width: 22px;
+  height: 22px;
+  stroke-width: 2;
 }
 
 .tab-badge {
   position: absolute;
-  top: 0;
-  right: -2px;
+  top: -2px;
+  right: -4px;
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: var(--coral);
+  box-shadow: 0 0 0 2px var(--nav);
 }
 
 /* Lignes */
@@ -1225,38 +1342,50 @@ body.has-sheet .station-body {
   gap: 6px;
 }
 
+/* Pastille de ligne : couleur officielle pleine. Taille selon l'usage. */
 .line-badge {
+  --size: 20px;
   display: inline-flex;
+  flex: none;
   justify-content: center;
   align-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--line) var(--tint), var(--card));
-  color: var(--text);
-  font-size: 13px;
+  min-width: var(--size);
+  height: var(--size);
+  padding: 0 5px;
+  border-radius: calc(var(--size) / 2);
+  background: var(--line);
+  color: var(--on-line);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: var(--weight-bold);
   line-height: 1;
 }
 
-.line-badge small {
-  font-size: 8px;
-}
+.line-badge.is-16 { --size: 16px; padding: 0 4px; font-size: 9px; }
+.line-badge.is-24 { --size: 24px; padding: 0 6px; font-size: 13px; }
+.line-badge.is-26 { --size: 26px; padding: 0 6px; font-size: 13px; }
+.line-badge.is-28 { --size: 28px; padding: 0 7px; font-size: 12px; }
+.line-badge.is-32 { --size: 32px; padding: 0 8px; font-size: 14px; }
 
 /* Explorer */
 
 .search {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-  border-radius: var(--radius);
+  gap: 10px;
+  height: 48px;
+  margin-top: 12px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
   background: var(--card);
-  color: var(--text-2);
+  color: var(--text-3);
 }
 
 .search svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
 }
 
 .search:focus-within svg {
@@ -1266,9 +1395,9 @@ body.has-sheet .station-body {
 .search input {
   flex: 1;
   min-width: 0;
-  padding: 12px 0;
   background: none;
   color: var(--text);
+  font-size: 16px;
   caret-color: var(--ink);
   outline: none;
   appearance: none;
@@ -1288,7 +1417,7 @@ body.has-sheet .station-body {
 }
 
 .search input::placeholder {
-  color: var(--text-2);
+  color: var(--text-3);
   opacity: 1;
 }
 
@@ -1296,6 +1425,10 @@ body.has-sheet .station-body {
   display: flex;
   flex-direction: column;
   padding-top: 0;
+}
+
+.browser-screen > * {
+  flex: none;
 }
 
 /* Écran vide : centré dans la place qui reste sous la recherche. */
@@ -1367,17 +1500,17 @@ body.has-sheet .station-body {
   position: sticky;
   top: 0;
   z-index: 1;
-  margin: 12px calc(-1 * var(--gutter)) 0;
+  margin: 0 calc(-1 * var(--gutter));
   /* Ne recouvre pas la barre de défilement, à droite. */
   margin-right: calc(-1 * var(--gutter) + 12px);
-  padding: 4px 0 6px;
+  padding: 8px 0 0;
   background: var(--bg);
 }
 
 .line-filter-row {
   display: flex;
   gap: 8px;
-  padding: 0 var(--gutter);
+  padding: 4px var(--gutter);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -1389,29 +1522,33 @@ body.has-sheet .station-body {
 
 .line-filter button {
   flex: none;
-  padding: 6px 0;
+  border-radius: var(--radius-pill);
 }
 
 .line-filter button:focus-visible {
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
 
+/* Pastille du filtre : couleur officielle pleine. */
 .pill {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 4px;
-  min-width: 48px;
+  min-width: 44px;
+  height: 36px;
   padding: 0 12px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--line) var(--tint), var(--card));
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  color: var(--on-line);
   font-size: 15px;
-  line-height: 34px;
+  font-weight: var(--weight-bold);
   white-space: nowrap;
 }
 
 .line-filter-row [aria-pressed='true'] .pill {
-  background: color-mix(in srgb, var(--line) calc(2 * var(--tint)), var(--card));
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
 }
 
 .line-filter-row.has-selection button[aria-pressed='false'] {
@@ -1420,8 +1557,8 @@ body.has-sheet .station-body {
 
 .line-filter .line-filter-clear {
   position: absolute;
-  inset: 0 auto 0 0;
-  padding: 0 24px 0 var(--gutter);
+  inset: 8px auto 0 0;
+  padding: 4px 24px 4px var(--gutter);
   background: linear-gradient(to right, var(--bg) calc(100% - 24px), transparent);
 }
 
@@ -1434,6 +1571,7 @@ body.has-sheet .station-body {
 .line-filter-clear svg {
   width: 16px;
   height: 16px;
+  stroke-width: 2;
 }
 
 .station-group {
@@ -1441,99 +1579,97 @@ body.has-sheet .station-body {
   contain-intrinsic-size: auto 480px;
 }
 
-.station-group h2 {
-  margin: 24px 0 8px;
+/* En-tête de groupe : lettre, tranche de numéros, ou ligne. */
+.group-heading {
+  margin: 0;
+  padding: 12px 0 8px 4px;
+  font-size: 12px;
+  font-weight: var(--weight-medium);
+  color: var(--text-3);
 }
 
-.station-group:first-of-type h2 {
-  margin-top: 14px;
+.group-heading.is-line,
+.group-heading.is-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 4px 8px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-2);
 }
 
-/* Tri par ligne : « Ligne 6 · Nation → Charles de Gaulle - Étoile », le numéro en avant. */
-.station-group-title {
-  font-weight: 650;
+.group-heading.is-filter strong {
+  font-weight: 700;
   color: var(--text);
 }
 
-.station-group-dot {
-  margin: 0 6px;
+.group-heading-text {
+  flex: 1;
+  min-width: 0;
 }
 
+.group-count {
+  flex: none;
+  font: 500 13px var(--mono);
+  color: var(--text);
+}
+
+.group-count span {
+  color: var(--text-3);
+}
+
+/* Ligne de liste : nom, numéro (et date), lignes ; tampon si tamponnée. */
 .station-card {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 10px 14px;
+  min-height: 60px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
 }
 
-.station-card-number,
-.station-card-dot {
-  align-self: center;
-  font-size: 12px;
-  /* Information secondaire : en retrait. */
-  color: var(--text-3);
-}
-
-.station-card-dot {
-  margin: 0 2px;
-}
-
-.station-card.is-compact {
-  padding-block: 13px;
-  background: color-mix(in srgb, var(--card) 55%, var(--bg));
-}
-
-.station-card.is-compact .station-name {
-  margin-bottom: 0;
-  color: var(--text-3);
-}
-
-.station-card .line-badges {
-  gap: 4px;
-}
-
-.station-card .line-badge {
-  width: 22px;
-  height: 22px;
-  font-size: 12px;
-}
-
-.station-card small {
-  font-size: 7px;
-}
-
-.visited-label {
-  display: flex;
-  flex: none;
-  align-items: center;
-  font-size: 12px;
-  color: var(--text-3);
-}
-
-.visit-mark {
-  color: var(--text-3);
-}
-
-.visit-mark.is-visited {
-  color: var(--ink);
-}
-
-.visit-mark polygon {
-  fill: var(--ink-soft);
-  stroke: none;
-}
-
-.station-list {
-  display: grid;
-  gap: 6px;
+.station-card-text {
+  flex: 1;
+  min-width: 0;
 }
 
 .station-name {
   display: block;
-  margin-bottom: 10px;
+  overflow: hidden;
   font-size: 17px;
-  line-height: 1.25;
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-2);
+}
+
+.station-card.is-visited .station-name {
+  color: var(--text);
+}
+
+.station-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  font: 500 12px var(--mono);
+  color: var(--text-3);
+}
+
+.mini-stamp {
+  width: 30px;
+  height: 30px;
+  color: var(--ink);
+  transform: rotate(-12deg);
+}
+
+.station-list {
+  display: grid;
+  gap: 8px;
 }
 
 /* Fiche */
@@ -1551,158 +1687,113 @@ body.has-sheet .station-body {
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  --text-inset: 12px; /* aligne titre, flèche, icônes et textes des encadrés */
-  /* Place laissée en bas pour le bouton flottant. */
-  padding: calc(8px + env(safe-area-inset-top)) 8px 104px;
+  padding: env(safe-area-inset-top) 16px 24px;
+}
+
+/* Place laissée en bas pour le bouton à maintenir et sa consigne. */
+.station-body:has(.hold) {
+  padding-bottom: 136px;
 }
 
 .station-nav {
   display: flex;
   justify-content: space-between;
+  margin: 0 -10px;
+  padding-top: 8px;
 }
 
-.back {
-  display: flex;
-  align-items: center;
+.back,
+.station-more {
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
-  margin-left: 4px;
 }
 
-/* La place du tampon est réservée à droite du nom. */
+.back svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.2;
+}
+
+.station-more {
+  border-radius: 50%;
+  background: var(--neutral);
+  color: var(--text);
+}
+
+.station-more svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+  stroke: none;
+}
+
+/* Nom à gauche, tampon (ou son emplacement) à droite. */
 .station-heading {
   position: relative;
-  display: flex;
-  align-items: center;
-  min-height: 76px;
-  margin-bottom: 12px;
-  padding: 0 100px 0 var(--text-inset);
+  min-height: 142px;
+  padding: 4px 4px 0;
 }
 
-.station-heading h1 {
-  margin: 0;
-  font-size: clamp(30px, 9.4vw, 36px);
-}
-
-.station-body .card {
-  padding: 14px var(--text-inset);
-}
-
-.station-body .card + .card {
-  margin-top: 8px;
-}
-
-.station-facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
+.station-heading.is-stamped {
+  min-height: 168px;
 }
 
 .station-number {
+  font: 500 13px var(--mono);
+  color: var(--text-3);
+}
+
+.station-heading h1 {
+  max-width: 210px;
   margin-top: 4px;
-  font-size: 14px;
-  color: var(--text-2);
-}
-
-/* « Jamais visitée » : le même tampon, en contours gris seulement. */
-.stamp.is-ghost {
-  width: 76.5px;
-  height: 76.5px;
-  color: var(--text-3);
-  font-size: 13px;
-  line-height: 1.05;
-  text-align: center;
-}
-
-.stamp.is-ghost polygon {
-  fill: none;
-  stroke: color-mix(in srgb, var(--text-2) 55%, transparent);
-  stroke-width: 1.4;
-  stroke-dasharray: 3 3;
-}
-
-.stamp.is-ghost circle {
-  stroke: color-mix(in srgb, var(--text-2) 45%, transparent);
-}
-
-.station-number span {
-  color: var(--text-3);
-}
-
-.station-facts h2 {
-  margin-bottom: 4px;
-}
-
-.label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.station-nav .menu-trigger {
-  margin-right: -2px;
-}
-
-.label svg {
-  width: 16px;
-  height: 16px;
-}
-
-.station-body .card .upcoming {
-  color: var(--text-2);
-}
-
-.station-body .card p {
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-/* Pastilles de ligne identiques dans la fiche et dans Progression. */
-.station-body .line-badge,
-.line-progress .line-badge {
-  width: 32px;
-  height: 32px;
-  font-size: 15px;
-}
-
-.station-body .line-badge small,
-.line-progress .line-badge small {
-  font-size: 10px;
+  font-size: 44px;
+  letter-spacing: -1.5px;
 }
 
 .stamp-slot {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  right: var(--text-inset);
-  display: flex;
-  align-items: center;
+  top: 16px;
+  right: -2px;
 }
 
 .stamp {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 4.5em;
-  height: 4.5em;
+  display: block;
+  width: 132px;
+  height: 132px;
+  overflow: visible;
   color: var(--ink);
-  font: 800 17px/1 var(--sans);
   transform: rotate(-12deg);
 }
 
-.stamp > * {
-  grid-area: 1 / 1;
-}
-
-.stamp svg {
-  width: 100%;
-  height: 100%;
-  stroke-width: 1.2;
-}
-
-.stamp polygon {
-  fill: var(--ink-soft);
+.stamp text {
+  fill: currentColor;
   stroke: none;
+}
+
+.stamp-ring-text {
+  font-family: var(--sans);
+  font-weight: var(--weight-bold);
+}
+
+.stamp-date {
+  font-family: var(--mono);
+  font-weight: 500;
+}
+
+.stamp-placeholder {
+  display: grid;
+  place-items: center;
+  width: 124px;
+  height: 124px;
+  margin: -20px 2px 0 0;
+  border: 2.5px dashed var(--dash);
+  border-radius: 50%;
+  color: var(--text-3);
+  font-size: 14px;
+  font-weight: var(--weight-medium);
+  transform: rotate(-12deg);
 }
 
 .stamp.is-animated {
@@ -1729,43 +1820,195 @@ body.has-sheet .station-body {
   }
 }
 
+/* Avancement de chaque ligne de la station. */
+.station-line,
+.station-card-box {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.station-line {
+  margin-top: 12px;
+  padding: 14px 16px;
+}
+
+.station-line + .station-line {
+  margin-top: 10px;
+}
+
+.station-line-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.station-line-termini {
+  flex: 1;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.station-line-count {
+  font: 500 14px var(--mono);
+}
+
+.station-line-count span {
+  color: var(--text-2);
+}
+
+.station-line-bar {
+  height: 10px;
+  margin-top: 12px;
+  border-radius: 5px;
+  background: var(--sunk);
+  overflow: hidden;
+}
+
+.station-line-bar div {
+  height: 100%;
+  border-radius: 5px;
+  background: var(--line);
+}
+
+.station-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.station-card-box {
+  padding: 12px 14px;
+}
+
+.station-card-box h2 {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.station-card-box p {
+  margin-top: 2px;
+  font-weight: var(--weight-medium);
+}
+
+.station-card-box .upcoming {
+  color: var(--text-2);
+}
+
+/* Histoire et anecdote : texte courant. */
+.station-story {
+  min-height: 90px;
+  margin-top: 10px;
+  padding: 14px 16px;
+}
+
+.station-story p {
+  margin-top: 4px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+/* Histoire verrouillée tant que la station n'est pas tamponnée. */
+.station-story.is-locked {
+  background: var(--locked);
+}
+
+.station-story.is-locked p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+.locked-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--neutral);
+  color: var(--text);
+}
+
+.locked-icon svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+
+/* Menu « Plus d'options » de la fiche. */
+.sheet-action {
+  width: 100%;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--neutral);
+  font-size: 16px;
+  font-weight: var(--weight-medium);
+}
+
+.sheet-action.is-danger {
+  color: var(--red);
+}
+
+.sheet-dismiss {
+  width: 100%;
+  height: 48px;
+  margin-top: 6px;
+  color: var(--text-2);
+  font-size: 15px;
+}
+
 /* Bouton à maintenir */
 
 .hold {
   position: fixed;
+  left: max(var(--gutter), (100vw - 560px) / 2 + var(--gutter));
   right: max(var(--gutter), (100vw - 560px) / 2 + var(--gutter));
-  bottom: calc(var(--tab-height) + var(--gutter));
+  bottom: calc(var(--tab-height) + 24px);
   z-index: 5;
-  display: flex;
-  justify-content: flex-end;
 }
 
 /* Petit écran : le bouton se place sous le contenu pour ne rien masquer. */
 @media (max-height: 700px) {
   .hold {
     position: relative;
+    left: auto;
     right: auto;
     bottom: auto;
     margin-top: 16px;
   }
 
-  .station-body {
-    padding-bottom: var(--gutter);
+  .station-body:has(.hold) {
+    padding-bottom: 24px;
   }
+}
+
+.hold-hint {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: var(--weight-medium);
+  text-align: center;
+  color: var(--text-2);
 }
 
 .hold-button {
   --p: 0;
   position: relative;
-  display: grid;
-  place-items: center;
-  width: 64px;
+  width: 100%;
   height: 64px;
-  border-radius: 50%;
-  background: var(--card);
-  box-shadow: var(--shadow);
-  color: var(--text);
   overflow: hidden;
+  border-radius: 20px;
+  background: var(--coral);
+  box-shadow: 0 4px 0 var(--coral-edge);
+  color: var(--on-coral);
+  font-size: 19px;
+  font-weight: var(--weight-bold);
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -1776,19 +2019,25 @@ body.has-sheet .station-body {
   position: absolute;
   inset: 0;
   background: var(--coral-fill);
-  transform: scaleY(var(--p));
-  transform-origin: bottom;
+  transform: scaleX(var(--p));
+  transform-origin: left;
 }
 
 .hold-button.is-releasing .hold-fill {
   transition: transform 200ms ease-out;
 }
 
-.hold-button svg {
+.hold-label {
   position: relative;
-  width: 28px;
-  height: 28px;
-  stroke-width: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hold-label svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.4;
 }
 
 /* Tutoriel de la première visite : voile sous le bouton, au-dessus du reste. */
@@ -1841,90 +2090,12 @@ body.has-sheet .station-body {
   stroke-width: 2.5;
 }
 
-/* Histoire masquée tant que la station n'est pas visitée */
-
-.station-body .card.locked {
-  position: relative;
-  margin-top: 8px;
-  padding: 22px var(--text-inset);
-  overflow: hidden;
-}
-
-/* Faux texte flouté derrière le cadenas. */
-.locked-lines {
-  display: grid;
-  gap: 10px;
-  filter: blur(4px);
-  opacity: 0.12;
-}
-
-.locked-lines span {
-  height: 10px;
-  border-radius: 999px;
-  background: var(--text-2);
-}
-
-.locked-lines span:nth-child(2) {
-  width: 85%;
-}
-
-.locked-lines span:nth-child(3) {
-  width: 92%;
-}
-
-.locked-lines span:nth-child(5) {
-  width: 55%;
-}
-
-.locked-content {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 60% 70% at center, var(--card) 45%, transparent 100%);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  text-align: center;
-}
-
-.locked-icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--card);
-  box-shadow: var(--shadow);
-  color: var(--text);
-}
-
-.locked-icon svg {
-  width: 20px;
-  height: 20px;
-  stroke-width: 2;
-}
-
-.station-body .card.locked p {
-  font-size: 14px;
-  color: var(--text);
-  text-shadow: 0 0 8px var(--card), 0 0 2px var(--card);
-}
-
-.locked-lines span {
-  background: var(--text);
-}
-
-.discoveries,
-.discoveries > .card + .card {
-  margin-top: 8px;
-}
-
-.discoveries.is-revealing > .card {
+/* Histoire et anecdote dévoilées en fondu après le tampon. */
+.discoveries.is-revealing > * {
   animation: discover 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-.discoveries.is-revealing > .card + .card {
+.discoveries.is-revealing > * + * {
   animation-delay: 180ms;
 }
 
@@ -1937,7 +2108,7 @@ body.has-sheet .station-body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .discoveries.is-revealing > .card {
+  .discoveries.is-revealing > * {
     animation: none;
   }
 }
@@ -1953,7 +2124,7 @@ body.has-sheet .station-body {
   inset: 0;
   display: flex;
   justify-content: flex-end;
-  border-radius: var(--radius);
+  border-radius: 16px;
   overflow: hidden;
   opacity: 0;
 }
@@ -2035,7 +2206,7 @@ body.has-sheet .station-body {
 @keyframes leave {
   to {
     grid-template-rows: 0fr;
-    margin-bottom: -6px;
+    margin-bottom: -8px;
     opacity: 0;
   }
 }
@@ -2047,80 +2218,227 @@ body.has-sheet .station-body {
   }
 }
 
-/* Collection */
+/* Progrès */
 
-.progress-cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.progress-cards > div {
+/* Niveau : médaille, titre, avancement vers le titre suivant. */
+.level-card {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 14px;
+  padding: 8px 16px 8px 4px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--card);
+  text-align: left;
 }
 
-.progress-cards .card {
+.level-card .medal {
+  width: 100px;
+  height: 100px;
+  overflow: visible;
+}
+
+.level-card-text {
   flex: 1;
+  min-width: 0;
 }
 
-.progress-card,
-.title-card {
+.level-card-text > span {
+  display: block;
+}
+
+.level-card-kicker {
+  font-size: 12px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+
+.level-card-name {
+  margin-top: 2px;
+  font-size: 20px;
+  font-weight: var(--weight-bold);
+  line-height: 1.1;
+}
+
+.level-card-bar {
+  height: 12px;
+  margin-top: 10px;
+  border-radius: 6px;
+  background: var(--sunk);
+  overflow: hidden;
+}
+
+.level-card-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--gold);
+}
+
+.level-card-next {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.level-card-count {
+  font: 500 13px var(--mono);
+  color: var(--text);
+}
+
+/* Trois chiffres clés. */
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.stat-card {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--text-2);
+}
+
+.stat-card span {
+  display: block;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+/* Jauges verticales, une par ligne, sur deux rangées de huit. */
+.gauges {
+  margin-top: 10px;
+  padding: 12px 6px 6px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--card);
+}
+
+.gauges h2 {
+  margin: 0;
+  padding: 0 10px 2px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.gauges ul {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.gauge {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  text-align: center;
+  padding: 8px 0 6px;
 }
 
-.progress-card {
-  justify-content: center;
-}
-
-.title-card {
+.gauge-track {
   position: relative;
-  gap: 4px;
-}
-
-.title-card .medal {
-  margin: -6px 0 -16px;
-}
-
-.title-help {
-  position: absolute;
-  top: 0;
-  right: 0;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: var(--text-3);
-}
-
-.title-help svg {
-  width: 24px;
-  height: 24px;
-  stroke-width: 1.4;
-}
-
-.title-help .info-i {
-  stroke-width: 1.7;
-}
-
-.title-step {
-  width: calc(100% - 16px);
-  height: 4px;
-  margin-top: 12px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--text-2) 18%, transparent);
+  width: 14px;
+  height: 56px;
+  border-radius: 7px;
+  background: var(--sunk);
   overflow: hidden;
 }
 
-.title-step div {
-  height: 100%;
-  background: color-mix(in srgb, var(--text-2) 70%, transparent);
+.gauge-track span {
+  position: absolute;
+  inset: auto 0 0;
+  border-radius: 7px;
+  background: var(--line);
 }
 
+.gauge-count {
+  font: 500 11px var(--mono);
+  color: var(--text-2);
+}
+
+.gauge-done {
+  width: 15px;
+  height: 15px;
+  color: var(--gold-text);
+  stroke-width: 3;
+}
+
+/* Entrée « Mon compte ». */
+.action-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  text-align: left;
+}
+
+.action-link-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--neutral);
+}
+
+.action-link-icon svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+}
+
+.action-link-text {
+  flex: 1;
+}
+
+.action-link-text span {
+  display: block;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.action-link-text span:first-child {
+  font-size: 16px;
+  font-weight: var(--weight-medium);
+  color: var(--text);
+}
+
+.action-link-chevron {
+  width: 20px;
+  height: 20px;
+  color: var(--text-2);
+  stroke-width: 2.2;
+}
+
+/* Lien discret (À propos). */
+.discreet-link {
+  display: block;
+  min-height: 44px;
+  margin: 0 auto;
+  font-size: 14px;
+  color: var(--text-3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Liste des titres (panneau ouvert depuis le niveau). */
 .title-list li {
   display: flex;
   align-items: center;
@@ -2147,93 +2465,7 @@ body.has-sheet .station-body {
   color: var(--text-2);
 }
 
-.progress-card p {
-  font-size: 14px;
-  color: var(--text-2);
-}
-
-.ring {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 112px;
-  height: 112px;
-}
-
-.ring > * {
-  grid-area: 1 / 1;
-}
-
-.ring svg {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-  stroke-width: 9;
-}
-
-.ring-track {
-  stroke: color-mix(in srgb, var(--text-2) 18%, transparent);
-}
-
-.ring-fill {
-  stroke: var(--gold);
-  stroke-linecap: round;
-  transition: stroke-dashoffset 600ms ease;
-}
-
-.ring span {
-  font: 800 26px/1 var(--sans);
-}
-
 .medal {
-  width: 112px;
-  height: 112px;
   /* Seuls les traits déclarés dans le dessin (tige, jambes de la rame) s'affichent. */
   stroke: none;
-}
-
-.title-name {
-  font: 800 19px/1.15 var(--sans);
-}
-
-.line-progress {
-  display: grid;
-  gap: 20px;
-}
-
-.line-progress .progress div {
-  background: color-mix(in srgb, var(--line) var(--tint), var(--card));
-}
-
-.section-title {
-  margin-top: 24px;
-}
-
-.line-progress li {
-  display: grid;
-  grid-template-columns: 32px 34px 1fr 38px;
-  align-items: center;
-  gap: 8px;
-}
-
-.line-percent {
-  font: 800 19px/1.05 var(--sans);
-  text-align: right;
-}
-
-.line-count {
-  font-size: 12px;
-  color: var(--text-3);
-}
-
-.progress {
-  height: 6px;
-  border-radius: var(--radius);
-  background: var(--sunk);
-  overflow: hidden;
-}
-
-.progress div {
-  height: 100%;
-  background: var(--gold);
 }

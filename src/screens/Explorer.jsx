@@ -1,15 +1,19 @@
+import DailyTicket from '../components/DailyTicket.jsx'
+import LevelRing from '../components/LevelRing.jsx'
 import StationBrowser from '../components/StationBrowser.jsx'
 import { stations } from '../data/stations.js'
 
-export default function Explorer({ visited, onToggle, active }) {
+export default function Explorer({ visited, visitedAt, onToggle, active }) {
   return (
     <StationBrowser
       title="Stations"
-      subtitle={`${stations.length} stations`}
+      subtitle={`${visited.length} tamponnée${visited.length > 1 ? 's' : ''} sur ${stations.length}`}
+      badge={<LevelRing count={visited.length} />}
+      intro={<DailyTicket visitedAt={visitedAt} tab="explorer" />}
       tab="explorer"
       stations={stations}
       visited={visited}
-      showMark
+      visitedAt={visitedAt}
       active={active}
       onToggle={onToggle}
     />
