@@ -14,6 +14,9 @@ const PENDING_KEY = 'subwaydex:pending'
 // Utilisateur à qui appartient le cache local. S'il diffère de l'utilisateur
 // connecté (premier lancement, connexion par lien), le cache est ajouté à son compte.
 const OWNER_KEY = 'subwaydex:cache-owner'
+// Date de visite de chaque station : { [stationId]: date ISO }. Clé à part : le
+// cache des visites garde son ancien format. Une date absente est simplement inconnue.
+const DATES_KEY = 'subwaydex:visited-at'
 
 function load(key) {
   try {
@@ -31,6 +34,28 @@ function save(key, value) {
   } catch {
     // Stockage indisponible : la collection vit le temps de la session.
   }
+}
+
+function loadDates() {
+  try {
+    const dates = JSON.parse(localStorage.getItem(DATES_KEY))
+    if (!dates || typeof dates !== 'object' || Array.isArray(dates)) return {}
+    return Object.fromEntries(Object.entries(dates).filter(([, at]) => typeof at === 'string'))
+  } catch {
+    return {}
+  }
+}
+
+// Dates des stations visitées : celle du serveur, sinon celle du tampon en attente
+// d'envoi (visite faite hors ligne), sinon celle déjà connue localement.
+function datesFor(ids, serverDates = {}) {
+  const pending = loadPending()
+  const known = loadDates()
+  return Object.fromEntries(
+    ids
+      .map((id) => [id, serverDates[id] ?? (pending[id]?.op === 'add' ? pending[id].at : known[id])])
+      .filter(([, at]) => at),
+  )
 }
 
 function loadPending() {
@@ -115,7 +140,7 @@ function flush() {
 
 // Vide la collection locale (à la déconnexion : elle reste dans le compte email).
 function clearCollection() {
-  for (const key of [VISITED_KEY, UNSEEN_KEY, PENDING_KEY, OWNER_KEY]) localStorage.removeItem(key)
+  for (const key of [VISITED_KEY, UNSEEN_KEY, PENDING_KEY, OWNER_KEY, DATES_KEY]) localStorage.removeItem(key)
 }
 
 // Se déconnecter : on tente d'envoyer les actions en attente, puis on quitte la
@@ -146,29 +171,34 @@ async function sync() {
   await flush()
   const { data, error } = await supabase
     .from('visits')
-    .select('station_id')
+    .select('station_id, visited_at')
     .eq('user_id', userId)
     .order('visited_at')
   if (error) throw error
-  return { userId, ids: data.map((row) => row.station_id) }
+  const dates = Object.fromEntries(data.map((row) => [row.station_id, row.visited_at]))
+  return { userId, ids: data.map((row) => row.station_id), dates }
 }
 
 export function useVisited() {
   const [visited, setVisited] = useState(() => load(VISITED_KEY))
   const [unseen, setUnseen] = useState(() => load(UNSEEN_KEY))
+  const [visitedAt, setVisitedAt] = useState(() => loadDates())
 
   // Remplace la collection par celle du serveur (plus les actions en attente).
   const refresh = () =>
     sync()
-      .then(async ({ userId, ids }) => {
+      .then(async ({ userId, ids, dates }) => {
         // L'utilisateur a changé pendant le chargement : ce résultat est périmé.
         if (userId !== (await getUserId())) return
         const next = withPending(ids)
         const nextUnseen = load(UNSEEN_KEY).filter((id) => next.includes(id))
+        const nextDates = datesFor(next, dates)
         setVisited(next)
         setUnseen(nextUnseen)
+        setVisitedAt(nextDates)
         save(VISITED_KEY, next)
         save(UNSEEN_KEY, nextUnseen)
+        save(DATES_KEY, nextDates)
         syncDone()
       })
       .catch((error) => syncFailed('Synchronisation avec Supabase impossible :', error))
@@ -188,6 +218,7 @@ export function useVisited() {
       if (!userId) clearCollection() // Déconnexion.
       setVisited(load(VISITED_KEY))
       setUnseen(load(UNSEEN_KEY))
+      setVisitedAt(loadDates())
       refresh()
     })
     return () => {
@@ -203,6 +234,7 @@ export function useVisited() {
     const onStorage = ({ key }) => {
       if (key === VISITED_KEY || key === null) setVisited(load(VISITED_KEY))
       if (key === UNSEEN_KEY || key === null) setUnseen(load(UNSEEN_KEY))
+      if (key === DATES_KEY || key === null) setVisitedAt(loadDates())
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
@@ -220,11 +252,16 @@ export function useVisited() {
   const toggle = (id) => {
     const adding = !visited.includes(id)
     const without = (ids) => ids.filter((other) => other !== id)
+    const at = new Date().toISOString()
     if (adding) update([...visited, id], [...without(unseen), id])
     else update(without(visited), without(unseen))
+    const { [id]: _, ...otherDates } = visitedAt
+    const nextDates = adding ? { ...otherDates, [id]: at } : otherDates
+    setVisitedAt(nextDates)
+    save(DATES_KEY, nextDates)
 
     if (!supabase) return
-    save(PENDING_KEY, { ...loadPending(), [id]: { op: adding ? 'add' : 'remove', at: new Date().toISOString() } })
+    save(PENDING_KEY, { ...loadPending(), [id]: { op: adding ? 'add' : 'remove', at } })
     // Refus du serveur : on le dit et on revient à son état. Hors ligne : l'action attend.
     flush()
       .then((rejected) => {
@@ -240,5 +277,5 @@ export function useVisited() {
     save(UNSEEN_KEY, [])
   }
 
-  return { visited, unseen, toggle, markSeen }
+  return { visited, visitedAt, unseen, toggle, markSeen }
 }
