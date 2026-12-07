@@ -1,5 +1,4 @@
 import { formatNumber } from '../lib/numbers.js'
-import { lineById } from '../data/lines.js'
 import LineBadge from './LineBadge.jsx'
 
 // Vue « classeur » : une case par station, dans l'ordre reçu.
@@ -18,11 +17,7 @@ export default function Album({ stations, visited, tab, leavingId, onLeft }) {
               if (event.animationName === 'album-leave') onLeft()
             }}
           >
-            <a
-              className="album-card"
-              href={`#/${tab}/${station.id}`}
-              style={{ '--line': lineById[station.lines[0]].color }}
-            >
+            <a className="album-card" href={`#/${tab}/${station.id}`}>
               <span className="album-number">{formatNumber(station.id)}</span>
               <span className="album-name">{station.name}</span>
               <span className="line-badges">

@@ -2,7 +2,9 @@
    Design system « Carnet de tampons » : tous les tokens de l'app sont ici.
    Clair et sombre ont la même structure, seules les couleurs changent.
    Corail = actions et événements en cours. Doré = récompenses.
-   Couleurs de lignes = pastilles et jauges de ligne seulement.
+   Couleurs de lignes = pastilles, jauges et tracés de ligne seulement.
+   Crème = station tamponnée (points de la carte, classeur) : une seule
+   couleur, quelle que soit la ou les lignes de la station.
    ========================================================================== */
 :root {
   /* Surfaces */
@@ -65,6 +67,12 @@
   --park: #DDE8CF;
   --peri: #E6D8C4;
   --line-grey: #D2C4B1;
+
+  /* Station tamponnée : couleur neutre, cerclée de sombre pour rester lisible
+     sur n'importe quel tracé. Crème en sombre ; en clair, un ton plus soutenu
+     pour que le halo se détache du fond beige. */
+  --stamped: #D4A86A;
+  --stamped-edge: #1A140F;
 
   /* Typographie */
   --sans: 'Bricolage Grotesque', system-ui, sans-serif;
@@ -138,6 +146,8 @@
     --park: #1D271B;
     --peri: #2A231E;
     --line-grey: #463C34;
+
+    --stamped: #FFF3D6;
 
     --tint: 32%;
   }
@@ -858,7 +868,8 @@ body:has(.hold) .notice-banner {
   border-radius: 14px;
 }
 
-/* Station tamponnée : bandeau de la couleur de sa ligne, numéro, nom, lignes. */
+/* Station tamponnée : point crème (comme sur la carte), numéro, nom, lignes.
+   La couleur des lignes n'est portée que par les pastilles. */
 .album-card {
   position: relative;
   padding: 8px 8px 7px;
@@ -870,9 +881,13 @@ body:has(.hold) .notice-banner {
 .album-card::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto;
-  height: 4px;
-  background: var(--line);
+  top: 9px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  border: 1.25px solid var(--stamped-edge);
+  border-radius: 50%;
+  background: var(--stamped);
 }
 
 /* Emplacement vide : contour en pointillés et numéro. */
@@ -1103,12 +1118,12 @@ body:has(.hold) .notice-banner {
   stroke: none;
 }
 
-/* Station tamponnée : allumée, de la couleur de sa ligne. */
+/* Station tamponnée : allumée en crème, fin contour sombre. */
 .map-station.is-visited circle {
   r: calc(var(--k) * (var(--dot, 3) + 0.6) * 1px);
-  fill: var(--station);
-  stroke: var(--bg);
-  stroke-width: 2;
+  fill: var(--stamped);
+  stroke: var(--stamped-edge);
+  stroke-width: 1.25;
   vector-effect: non-scaling-stroke;
 }
 
@@ -1123,10 +1138,10 @@ body:has(.hold) .notice-banner {
   opacity: 0.12;
 }
 
-/* Halo des stations allumées : il s'agrandit et s'efface, en boucle. */
+/* Halo des stations allumées (crème) : il s'agrandit et s'efface, en boucle. */
 .map-pulse {
   r: calc(var(--k) * (var(--dot, 3) + 0.6) * 1px);
-  fill: var(--station);
+  fill: var(--stamped);
   stroke: none;
   transform-box: fill-box;
   transform-origin: center;
@@ -1266,12 +1281,13 @@ body:has(.hold) .notice-banner {
   color: var(--text-2);
 }
 
+/* Légende : le même point que les stations allumées sur la carte. */
 .map-count-dot {
   width: 10px;
   height: 10px;
+  border: 1.25px solid var(--stamped-edge);
   border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 0 3px rgb(245 194 75 / 0.25);
+  background: var(--stamped);
 }
 
 .map-credits {

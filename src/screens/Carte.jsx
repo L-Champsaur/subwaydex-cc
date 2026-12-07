@@ -307,7 +307,7 @@ export default function Carte({ visited, visitedAt, onOpen, active, recenter }) 
               />
             ) : null,
           )}
-          {/* Stations allumées : un halo de la couleur de la ligne pulse derrière. */}
+          {/* Stations allumées : un halo crème pulse derrière. */}
           <g className="map-pulses" aria-hidden="true">
             {points
               .filter(({ station }) => visited.includes(station.id))
@@ -317,10 +317,7 @@ export default function Carte({ visited, visitedAt, onOpen, active, recenter }) 
                   className={line && !station.lines.includes(line) ? 'map-pulse is-dim' : 'map-pulse'}
                   cx={x}
                   cy={y}
-                  style={{
-                    '--station': lineById[station.lines[0]].color,
-                    animationDelay: `${((i * 0.37) % 2.6).toFixed(1)}s`,
-                  }}
+                  style={{ animationDelay: `${((i * 0.37) % 2.6).toFixed(1)}s` }}
                 />
               ))}
           </g>
@@ -338,7 +335,6 @@ export default function Carte({ visited, visitedAt, onOpen, active, recenter }) 
                 key={station.id}
                 data-id={station.id}
                 className={classes.filter(Boolean).join(' ')}
-                style={{ '--station': lineById[station.lines[0]].color }}
               >
                 <circle cx={x} cy={y} />
                 <text x={x} y={y}>
