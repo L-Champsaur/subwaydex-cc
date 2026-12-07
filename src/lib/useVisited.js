@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { stationById } from '../data/stations.js'
-import { setBanner, showToast } from './notice.js'
-import { getUserId, onUserChange, supabase } from './supabase.js'
+import { clearBanner, setBanner, showToast } from './notice.js'
+import { getUserId, onUserChange, ping, supabase } from './supabase.js'
 
 // Supabase (table visits) est la source de vérité. Ce cache local permet
 // un affichage instantané au lancement, et hors ligne.
@@ -151,16 +151,44 @@ export async function signOut() {
   await supabase.auth.signOut({ scope: 'local' })
 }
 
-// Synchro impossible : bandeau « hors ligne » si le réseau manque, sinon
-// « sauvegarde indisponible » (Supabase en panne, en pause, ou qui refuse).
-// L'erreur détaillée reste dans la console.
-function syncFailed(context, error) {
-  console.error(context, error)
-  setBanner(navigator.onLine ? 'unreachable' : 'offline')
+// Retour du réseau. Événements écoutés (voir useVisited) : « online », « offline »
+// et retour de l'app au premier plan. Au moindre signe, une sonde rapide (ping,
+// 3 s au plus) décide : réseau revenu, le bandeau part et la synchro repart ;
+// sinon, bandeau « hors ligne ». En dernier recours, tant qu'un bandeau est
+// affiché et l'app visible, la sonde (puis la synchro) est relancée toutes les
+// POLL_INTERVAL ms : les événements sont peu fiables sur iPhone, et Supabase
+// peut revenir sans prévenir.
+const POLL_INTERVAL = 5000
+let reconnect = null // Sonde puis synchro ; fournie par useVisited.
+let poll = null
+
+// banner : 'offline' (réseau absent) ou 'unreachable' (Supabase injoignable).
+function retryLater(banner) {
+  setBanner(banner)
+  poll ??= setInterval(() => {
+    if (document.visibilityState === 'visible') reconnect?.()
+  }, POLL_INTERVAL)
 }
 
-// Tout est envoyé : plus de bandeau.
+const goOffline = () => retryLater('offline')
+
+function stopPolling() {
+  clearInterval(poll)
+  poll = null
+}
+
+// Synchro impossible : la sonde dit si c'est le réseau (bandeau « hors ligne »)
+// ou Supabase (« sauvegarde indisponible » : en panne, en pause, qui refuse, ou
+// requête partie pendant la coupure et abandonnée depuis). Dans les deux cas,
+// on réessaie plus tard. L'erreur détaillée reste dans la console.
+async function syncFailed(context, error) {
+  console.error(context, error)
+  retryLater((await ping()) ? 'unreachable' : 'offline')
+}
+
+// Synchro réussie : le réseau est là. Tout est envoyé : plus de bandeau.
 function syncDone() {
+  stopPolling()
   if (Object.keys(loadPending()).length === 0) setBanner(null)
 }
 
@@ -203,16 +231,30 @@ export function useVisited() {
       })
       .catch((error) => syncFailed('Synchronisation avec Supabase impossible :', error))
 
-  // Au lancement, puis à chaque retour du réseau, à chaque retour sur l'app
-  // (Supabase était peut-être injoignable) et à chaque changement d'utilisateur.
+  // Synchro au lancement et à chaque changement d'utilisateur. Au retour du
+  // réseau ou de l'app au premier plan (Supabase était peut-être injoignable) :
+  // sonde d'abord, puis synchro si elle répond.
   useEffect(() => {
     if (!supabase) return
-    if (!navigator.onLine) setBanner('offline')
+    let checking = false
+    const check = async () => {
+      if (checking) return
+      checking = true
+      try {
+        if (!(await ping())) return goOffline()
+        stopPolling()
+        clearBanner('offline')
+        refresh()
+      } finally {
+        checking = false
+      }
+    }
+    reconnect = check
+    if (!navigator.onLine) goOffline()
     refresh()
-    const onOffline = () => setBanner('offline')
-    const onVisible = () => document.visibilityState === 'visible' && refresh()
-    window.addEventListener('online', refresh)
-    window.addEventListener('offline', onOffline)
+    const onVisible = () => document.visibilityState === 'visible' && check()
+    window.addEventListener('online', check)
+    window.addEventListener('offline', goOffline)
     document.addEventListener('visibilitychange', onVisible)
     const stop = onUserChange((userId) => {
       if (!userId) clearCollection() // Déconnexion.
@@ -222,9 +264,11 @@ export function useVisited() {
       refresh()
     })
     return () => {
-      window.removeEventListener('online', refresh)
-      window.removeEventListener('offline', onOffline)
+      window.removeEventListener('online', check)
+      window.removeEventListener('offline', goOffline)
       document.removeEventListener('visibilitychange', onVisible)
+      stopPolling()
+      reconnect = null
       stop()
     }
   }, [])

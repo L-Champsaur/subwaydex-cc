@@ -31,8 +31,39 @@ export function takeLinkError() {
   return error
 }
 
+// Délai maximal d'une requête Supabase. Sans lui, une requête partie pendant une
+// coupure peut rester bloquée longtemps (iPhone), et la synchro, qui n'en lance
+// qu'une à la fois, attend avec elle. Une requête abandonnée finit en erreur
+// réseau (status 0), comme hors ligne : l'action reste en attente.
+const REQUEST_TIMEOUT = 10_000
+
+function fetchWithTimeout(input, init = {}) {
+  if (init.signal) return fetch(input, init)
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT)
+  return fetch(input, { ...init, signal: controller.signal }).finally(() => clearTimeout(timer))
+}
+
 // La session (et donc l'identifiant de l'appareil) est gardée dans le localStorage.
-export const supabase = url && key ? createClient(url, key) : null
+export const supabase = url && key ? createClient(url, key, { global: { fetch: fetchWithTimeout } }) : null
+
+// Sonde réseau : Supabase répond-il, en moins de `timeout` ms ? Requête « no-cors »
+// sans en-tête (pas de requête préalable CORS) : toute réponse, même une erreur
+// HTTP, prouve que le réseau est revenu. navigator.onLine ne suffit pas : sur
+// iPhone, il reste souvent à true sans réseau, et l'événement « online » tarde.
+export async function ping(timeout = 3000) {
+  if (!supabase) return false
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeout)
+  try {
+    await fetch(`${url}/auth/v1/health`, { mode: 'no-cors', cache: 'no-store', signal: controller.signal })
+    return true
+  } catch {
+    return false
+  } finally {
+    clearTimeout(timer)
+  }
+}
 
 // Un compte anonyme devenu permanent garde un jeton marqué « anonyme » jusqu'à
 // son renouvellement (doc « Convert an anonymous user ») : on le renouvelle.
