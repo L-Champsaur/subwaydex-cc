@@ -10,6 +10,7 @@ import { stations } from '../data/stations.js'
 import { dailyStationId, isGolden } from '../features/daily.js'
 import { lineTermini, parisDay } from '../features/display.js'
 import { playStamp } from '../features/sound.js'
+import { transition } from '../lib/motion.js'
 import { formatDate } from '../lib/date.js'
 import { formatNumber } from '../lib/numbers.js'
 
@@ -220,10 +221,13 @@ export default function Station({
           className="sheet-action is-danger"
           onClick={() => {
             menu.current.close()
-            // On reste sur la fiche, qui repasse à « À tamponner ».
-            setJustStamped(false)
-            setRevealing(false)
-            onUndo()
+            // On reste sur la fiche, qui repasse à « À tamponner » en fondu : le
+            // tampon s'efface, le reste de la fiche change sans à-coup.
+            transition('undo', () => {
+              setJustStamped(false)
+              setRevealing(false)
+              onUndo()
+            })
           }}
         >
           Annuler la visite

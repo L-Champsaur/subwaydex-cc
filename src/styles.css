@@ -97,9 +97,11 @@
   --radius-pill: 999px;
   --tab-height: calc(76px + env(safe-area-inset-bottom));
 
-  /* Mouvements : même courbe et même durée pour les écrans et les panneaux. */
-  --ease-move: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --duration-move: 260ms;
+  /* Mouvements : seule source des durées et de la courbe des transitions
+     (onglets, fiches, panneaux, annulation d'une visite). */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-tab: 200ms;
+  --duration-sheet: 280ms;
 
   --tint: 20%;
   color-scheme: light dark;
@@ -266,27 +268,112 @@ svg:where(:not(#launch *)) {
   visibility: hidden;
 }
 
-.enter-forward,
-.enter-back {
-  --shift: 28px;
-  animation: enter var(--duration-move) var(--ease-move);
+/* Transitions entre écrans (voir src/lib/motion.js). Avec l'API View
+   Transitions : glissement latéral entre onglets, dans le sens de la barre
+   (vers la droite, l'écran part à gauche ; l'inverse vers la gauche), fiche qui monte depuis le bas à
+   l'ouverture et redescend à la fermeture, fondu à l'annulation d'une visite.
+   La barre d'onglets ne bouge pas, et les touchers passent pendant l'animation. */
+::view-transition {
+  pointer-events: none;
 }
 
-.enter-back {
-  --shift: -28px;
+.tab-bar {
+  view-transition-name: tab-bar;
 }
 
-@keyframes enter {
-  from {
-    opacity: 0;
-    transform: translateX(var(--shift));
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--duration-tab);
+  animation-timing-function: var(--ease-out);
+}
+
+[data-transition='undo']::view-transition-old(root),
+[data-transition='undo']::view-transition-new(root) {
+  animation-duration: var(--duration-sheet);
+}
+
+[data-transition='tab-forward']::view-transition-old(root) {
+  animation-name: slide-out-left;
+}
+
+[data-transition='tab-forward']::view-transition-new(root) {
+  animation-name: slide-in-right;
+}
+
+[data-transition='tab-back']::view-transition-old(root) {
+  animation-name: slide-out-right;
+}
+
+[data-transition='tab-back']::view-transition-new(root) {
+  animation-name: slide-in-left;
+}
+
+@keyframes slide-out-left {
+  to {
+    transform: translateX(-100%);
   }
 }
 
+@keyframes slide-out-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+[data-transition='open']::view-transition-old(root),
+[data-transition='close']::view-transition-new(root) {
+  animation: none;
+}
+
+[data-transition='open']::view-transition-new(root) {
+  animation: sheet-in var(--duration-sheet) var(--ease-out);
+}
+
+[data-transition='close']::view-transition-old(root) {
+  z-index: 1;
+  animation: sheet-out var(--duration-sheet) var(--ease-out) forwards;
+}
+
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+/* Sans l'API : animation équivalente sur l'écran qui arrive. */
+.enter-forward {
+  animation: slide-in-right var(--duration-tab) var(--ease-out);
+}
+
+.enter-back {
+  animation: slide-in-left var(--duration-tab) var(--ease-out);
+}
+
+.enter-sheet {
+  animation: sheet-in var(--duration-sheet) var(--ease-out);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*),
   .enter-forward,
-  .enter-back {
-    animation: none;
+  .enter-back,
+  .enter-sheet {
+    animation: none !important;
   }
 }
 
@@ -369,7 +456,7 @@ body.has-sheet .station-body {
 }
 
 .sheet[open] {
-  animation: sheet-in var(--duration-move) var(--ease-move);
+  animation: sheet-in var(--duration-sheet) var(--ease-out);
 }
 
 .sheet[open]::backdrop {
@@ -995,8 +1082,25 @@ body:has(.hold) .notice-banner {
   border: 1.5px dashed var(--dash);
 }
 
+/* Visite annulée : la carte s'efface par-dessus l'emplacement vide qui la
+   remplace (même case, rien ne bouge autour). Elle attend que la fiche ait
+   fini de se refermer. */
+.album li.is-leaving {
+  position: relative;
+}
+
 .album li.is-leaving .album-card {
-  animation: album-leave 420ms 200ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: album-leave var(--duration-sheet) var(--duration-sheet) var(--ease-out) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .album li.is-leaving .album-card {
+    animation-duration: 1ms;
+    animation-delay: 0s;
+  }
 }
 
 @keyframes album-leave {
@@ -1471,41 +1575,6 @@ body:has(.hold) .notice-banner {
   margin-top: 2px;
   font: 500 12px var(--mono);
   color: var(--text-3);
-}
-
-/* Ouverture d'une fiche depuis la carte : la fiche glisse depuis la droite
-   pendant que la carte recule un peu vers la gauche. */
-::view-transition-old(root) {
-  animation: 380ms cubic-bezier(0.22, 1, 0.36, 1) both push-out;
-}
-
-::view-transition-new(root) {
-  animation: 380ms cubic-bezier(0.22, 1, 0.36, 1) both push-in;
-}
-
-@keyframes push-out {
-  to {
-    transform: translateX(-24%);
-    opacity: 0.6;
-  }
-}
-
-@keyframes push-in {
-  from {
-    transform: translateX(100%);
-  }
-}
-
-.enter-push {
-  animation: push-in 380ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(*),
-  ::view-transition-new(*),
-  .enter-push {
-    animation: none;
-  }
 }
 
 .map-bubble-close {
@@ -2825,7 +2894,7 @@ body:has(.hold) .notice-banner {
 
 .station-list li.is-leaving {
   overflow: hidden;
-  animation: leave 320ms 150ms ease-in forwards;
+  animation: leave var(--duration-sheet) var(--duration-sheet) var(--ease-out) forwards;
 }
 
 @keyframes leave {

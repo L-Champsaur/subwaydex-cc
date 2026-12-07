@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import Celebration from './components/Celebration.jsx'
 import TabBar, { tabIds } from './components/TabBar.jsx'
 import Notice from './components/Notice.jsx'
 import { celebrationsFor, demoCelebration } from './features/celebrate.js'
+import { supportsViewTransitions } from './lib/motion.js'
 import { showToast } from './lib/notice.js'
 import { useRoute } from './lib/useRoute.js'
 import { useVisited } from './lib/useVisited.js'
@@ -42,29 +43,10 @@ export default function App() {
   // Retoucher l'onglet Carte : la carte se recentre (compteur lu par la carte).
   const [recenter, setRecenter] = useState(0)
 
-  // Depuis la carte : la fiche arrive par la droite, comme une page qu'on pousse
-  // (API View Transitions ; à défaut, une simple animation CSS).
+  // Depuis la carte : la fiche s'ouvre comme partout ailleurs (useRoute anime).
   const openFromMap = (id) => {
-    // La transition attend que la fiche soit affichée (voir l'effet plus bas).
-    const go = () =>
-      new Promise((resolve) => {
-        transitionDone.current = resolve
-        setTimeout(resolve, 400) // sécurité : ne jamais bloquer l'affichage
-        window.location.hash = `#/carte/${id}`
-      })
-    if (document.startViewTransition) document.startViewTransition(go)
-    else {
-      fromMap.current = true
-      go()
-    }
+    window.location.hash = `#/carte/${id}`
   }
-  const fromMap = useRef(false)
-  const transitionDone = useRef(null)
-  useLayoutEffect(() => {
-    if (!station || !transitionDone.current) return
-    transitionDone.current()
-    transitionDone.current = null
-  }, [station])
   // Moments forts (ligne complète, niveau supérieur), affichés l'un après l'autre
   // une fois le coup de tampon joué. ?demo=… en rejoue un à l'ouverture.
   const [celebrations, setCelebrations] = useState(() => [demoCelebration()].filter(Boolean))
@@ -98,18 +80,22 @@ export default function App() {
     setLeaving(id)
     toggle(id)
   }
+  // Station retamponnée avant la fin de sa sortie : plus rien à animer.
+  if (leaving && visited.includes(leaving)) setLeaving(null)
 
-  // Au changement d'onglet, le nouvel écran arrive du côté où se trouve son onglet.
-  // Ouvrir ou fermer une fiche dans le même onglet ne déclenche pas cette animation.
+  // Les transitions entre écrans passent par l'API View Transitions (useRoute).
+  // À défaut, une animation CSS équivalente sur l'écran qui arrive : glissement
+  // latéral pour un changement d'onglet, montée depuis le bas pour une fiche.
   const view = `${tab}/${station?.id ?? ''}`
   const [last, setLast] = useState({ tab, view, motion: null })
   if (last.view !== view) {
-    const step = tabIds.indexOf(tab) - tabIds.indexOf(last.tab)
-    let motion = step === 0 ? null : step > 0 ? 'enter-forward' : 'enter-back'
-    if (fromMap.current && station) motion = 'enter-push'
-    // Ouverture d'une fiche depuis Collection : même glissement depuis la droite.
-    if (station && !last.view.split('/')[1] && tab === 'collection') motion = 'enter-push'
-    fromMap.current = false
+    let motion = null
+    if (!supportsViewTransitions) {
+      if (tab !== last.tab) {
+        motion = tabIds.indexOf(tab) > tabIds.indexOf(last.tab) ? 'enter-forward' : 'enter-back'
+      }
+      else if (station && !last.view.split('/')[1]) motion = 'enter-sheet'
+    }
     setLast({ tab, view, motion })
   }
   const { motion } = last
@@ -139,7 +125,7 @@ export default function App() {
           <Collection
             visited={visited}
             visitedAt={visitedAt}
-            leaving={leaving}
+            leaving={isViewingCollection ? leaving : null}
             onLeft={() => setLeaving(null)}
             onToggle={unvisitWithExit}
             active={tab === 'collection'}
@@ -182,7 +168,7 @@ export default function App() {
               reveal={toReveal.includes(station.id)}
               onRevealed={() => setToReveal((ids) => ids.filter((id) => id !== station.id))}
               onVisit={() => markVisited(station.id)}
-              onUndo={() => toggle(station.id)}
+              onUndo={() => (tab === 'collection' ? unvisitWithExit : toggle)(station.id)}
             />
           </Screen>
         )}
