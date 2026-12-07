@@ -20,36 +20,40 @@ export default function LineFilter({ line, onChange }) {
 
   return (
     <div className="line-filter">
-      <div
-        ref={row}
-        className={line === null ? 'line-filter-row' : 'line-filter-row has-selection'}
-        role="group"
-        aria-label="Filtrer par ligne"
-      >
-        {lines.map(({ id, color }) => (
-          <button
-            key={id}
-            type="button"
-            aria-label={`Ligne ${id}`}
-            aria-pressed={id === line}
-            onClick={() => onChange(id === line ? null : id)}
-          >
-            <span className="pill" style={{ '--line': color, '--on-line': lineTextColor(id) }}>
-              {id}
+      {/* Repère du bouton « Tout effacer » : il couvre exactement la rangée,
+          quel que soit le conteneur du filtre (liste collante, carte…). */}
+      <div className="line-filter-track">
+        <div
+          ref={row}
+          className={line === null ? 'line-filter-row' : 'line-filter-row has-selection'}
+          role="group"
+          aria-label="Filtrer par ligne"
+        >
+          {lines.map(({ id, color }) => (
+            <button
+              key={id}
+              type="button"
+              aria-label={`Ligne ${id}`}
+              aria-pressed={id === line}
+              onClick={() => onChange(id === line ? null : id)}
+            >
+              <span className="pill" style={{ '--line': color, '--on-line': lineTextColor(id) }}>
+                {id}
+              </span>
+            </button>
+          ))}
+        </div>
+        {line !== null && isOffscreen && (
+          <button type="button" className="line-filter-clear" onClick={() => onChange(null)}>
+            <span className="pill">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 6 12 12M18 6 6 18" />
+              </svg>
+              Tout effacer
             </span>
           </button>
-        ))}
+        )}
       </div>
-      {line !== null && isOffscreen && (
-        <button type="button" className="line-filter-clear" onClick={() => onChange(null)}>
-          <span className="pill">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m6 6 12 12M18 6 6 18" />
-            </svg>
-            Tout effacer
-          </span>
-        </button>
-      )}
     </div>
   )
 }
