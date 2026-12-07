@@ -10,13 +10,16 @@
   /* Surfaces */
   --bg: #F5ECDD;
   --card: #FFFBF4;
-  --raised: var(--on-scrim);
+  --raised: #FFFFFF; /* surface au-dessus des cartes : ticket, toast, bannière */
   --neutral: #EBDDC8;
   --sunk: #EBDDC8;
   --locked: #E6D8C3;
   --border: #E3D3BC; /* l'unique couleur de bordure */
   --dash: #CDB79A;
   --perf: #CDB79A;
+  /* Ticket « Station du jour » : détaché du fond par un filet et une ombre douce */
+  --ticket-edge: #E3D3BC;
+  --ticket-shadow: 0 1px 2px rgb(80 50 20 / 0.08), 0 6px 18px rgb(80 50 20 / 0.1);
 
   /* Texte, 3 niveaux */
   --text: #2A1F17;
@@ -56,7 +59,6 @@
   --nav-on: #FFE3D8;
   --scrim: rgb(42 31 23 / 0.4);
   --scrim-strong: rgb(42 31 23 / 0.7);
-  --on-scrim: var(--on-scrim);
   --shadow-color: rgb(80 50 20 / 0.18);
   --shadow-sm: 0 1px 3px var(--shadow-color);
   --shadow: 0 8px 24px var(--shadow-color);
@@ -114,6 +116,8 @@
     --border: #2E2620;
     --dash: #5A4B3E;
     --perf: #7A6654;
+    --ticket-edge: transparent;
+    --ticket-shadow: none;
 
     --text: #F6EEE4;
     --text-2: #A89B8C;
@@ -579,12 +583,15 @@ body.has-sheet .station-body {
   font-weight: var(--weight-medium);
 }
 
-/* Ticket « Station du jour » : compact, sans bordure, avec encoches. */
+/* Ticket « Station du jour » : compact, avec encoches. En sombre, sa surface
+   suffit à le détacher ; en clair, un filet et une ombre douce s'y ajoutent. */
 .daily-ticket {
   position: relative;
   margin-top: 12px;
+  border: 1px solid var(--ticket-edge);
   border-radius: 18px;
   background: var(--raised);
+  box-shadow: var(--ticket-shadow);
 }
 
 .daily-ticket-link {
@@ -731,6 +738,92 @@ body.has-sheet .station-body {
 
 .daily-ticket-footer span {
   flex: 1;
+}
+
+/* Ticket « fait » : tampon doré obtenu aujourd'hui. Vert, compact, sans appel
+   à l'action ; il revient normal le lendemain avec la nouvelle station. */
+.daily-ticket.is-done {
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--green) 40%, transparent);
+  background: var(--green-bg);
+}
+
+.daily-ticket.is-done .daily-ticket-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 14px;
+}
+
+.daily-ticket-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.daily-ticket-check svg {
+  width: 17px;
+  height: 17px;
+  stroke: var(--green-bg);
+  stroke-width: 3.4;
+}
+
+.daily-ticket-done-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.daily-ticket-done-title {
+  display: block;
+  font-size: 15px;
+  font-weight: var(--weight-bold);
+  color: var(--green);
+}
+
+.daily-ticket-done-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+/* Au moment où le tampon est obtenu : le fond vire au vert, puis la coche
+   arrive. */
+.daily-ticket.is-celebrating {
+  animation: daily-done 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.daily-ticket.is-celebrating .daily-ticket-check {
+  animation: daily-pop 520ms 180ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+@keyframes daily-done {
+  from {
+    background: var(--raised);
+    border-color: var(--ticket-edge);
+  }
+}
+
+@keyframes daily-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .daily-ticket.is-celebrating,
+  .daily-ticket.is-celebrating .daily-ticket-check {
+    animation: none;
+  }
 }
 
 .mini-gold-stamp {

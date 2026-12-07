@@ -132,6 +132,7 @@ export default function App() {
             visitedAt={visitedAt}
             onToggle={toggleFromStations}
             active={tab === 'explorer'}
+            shown={!station && tab === 'explorer'}
           />
         </Screen>
         <Screen motion={motion} active={isViewingCollection} className="browser-screen">
