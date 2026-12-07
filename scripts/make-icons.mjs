@@ -1,4 +1,4 @@
-// Génère les icônes de l'app à partir de scripts/icon-artwork.svg (icône « 8.3 »),
+// Génère les icônes de l'app à partir de scripts/icon-artwork.svg (la rame sur ses rails),
 // avec Chrome sans fenêtre : node scripts/make-icons.mjs [dossier de sortie, public par défaut]
 //
 // - icon-192.png, icon-512.png : coins arrondis comme sur la maquette ;
@@ -16,7 +16,7 @@ const source = readFileSync(new URL('./icon-artwork.svg', import.meta.url), 'utf
 const artwork = source.slice(source.indexOf('<defs>'), source.lastIndexOf('</svg>'))
 const svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${body}</svg>`
 
-// Fond (dégradé cuir sombre et reflet), puis le dessin posé dessus.
+// Fond (dégradé des tons du thème sombre et reflet), puis le dessin posé dessus.
 const background =
   '<rect width="100" height="100" fill="url(#icL)"/><rect width="100" height="100" fill="url(#icH)"/>'
 const cut = artwork.indexOf('</defs>')
