@@ -18,7 +18,7 @@
   --dash: #CDB79A;
   --perf: #CDB79A;
   /* Ticket « Station du jour » : détaché du fond par un filet et une ombre douce */
-  --ticket-edge: #E3D3BC;
+  --ticket-edge: var(--border);
   --ticket-shadow: 0 1px 2px rgb(80 50 20 / 0.08), 0 6px 18px rgb(80 50 20 / 0.1);
 
   /* Texte, 3 niveaux */
@@ -100,6 +100,7 @@
   /* Mouvements : seule source des durées et de la courbe des transitions
      (onglets, fiches, panneaux, annulation d'une visite). */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-quick: 150ms;
   --duration-tab: 200ms;
   --duration-sheet: 280ms;
 
@@ -366,13 +367,27 @@ svg:where(:not(#launch *)) {
   animation: sheet-in var(--duration-sheet) var(--ease-out);
 }
 
+/* Fermeture d'une fiche : l'écran d'en dessous revient en fondu, avec un léger
+   glissement vers le bas, en écho à la fiche qui descend. */
+.enter-close {
+  animation: close-reveal var(--duration-sheet) var(--ease-out);
+}
+
+@keyframes close-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*),
   .enter-forward,
   .enter-back,
-  .enter-sheet {
+  .enter-sheet,
+  .enter-close {
     animation: none !important;
   }
 }
@@ -703,10 +718,6 @@ body.has-sheet .station-body {
   stroke-width: 2.2;
 }
 
-.daily-ticket-top span + span {
-  margin-right: 26px;
-}
-
 /* Ticket replié : une ligne fine, même libellé que le ticket déplié. */
 .daily-ticket.is-folded .daily-ticket-link {
   display: flex;
@@ -754,6 +765,8 @@ body.has-sheet .station-body {
 }
 
 .daily-ticket-top span + span {
+  /* Décalée pour laisser la place au bouton de repli, en haut à droite. */
+  margin-right: 26px;
   color: var(--text-2);
   font-weight: 500;
   letter-spacing: 0.4px;
@@ -2296,15 +2309,14 @@ body:has(.hold) .notice-banner {
 .mini-stamp {
   width: 30px;
   height: 30px;
-  color: var(--ink);
+  color: var(--stamped);
   transform: rotate(-12deg);
 }
 
-/* Liste : tampon dans la couleur neutre des stations tamponnées ; sinon, un
-   emplacement vide en pointillés de la même taille, pour aligner les lignes. */
+/* Liste : tampon (couleur neutre des stations tamponnées, comme sur la carte) ;
+   sinon, un emplacement vide en pointillés de la même taille, pour aligner. */
 .station-card .mini-stamp {
   flex: none;
-  color: var(--stamped);
 }
 
 .station-slot {
@@ -2894,7 +2906,12 @@ body:has(.hold) .notice-banner {
 
 .station-list li.is-leaving {
   overflow: hidden;
-  animation: leave var(--duration-sheet) var(--duration-sheet) var(--ease-out) forwards;
+  animation: leave var(--duration-sheet) var(--duration-quick) var(--ease-out) forwards;
+}
+
+/* Annulée depuis une fiche : la ligne attend que la fiche se soit refermée. */
+.leaves-after-sheet .station-list li.is-leaving {
+  animation-delay: var(--duration-sheet);
 }
 
 @keyframes leave {
@@ -2906,7 +2923,8 @@ body:has(.hold) .notice-banner {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .station-list li.is-leaving {
+  .station-list li.is-leaving,
+  .leaves-after-sheet .station-list li.is-leaving {
     animation-duration: 1ms;
     animation-delay: 0s;
   }

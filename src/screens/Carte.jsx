@@ -413,7 +413,6 @@ export default function Carte({ visited, visitedAt, onOpen, active, recenter }) 
 
       {selected && (
         <div className="map-bubble" role="dialog" aria-label={selected.name}>
-          {/* Le fond de la bulle s'étire jusqu'à devenir la fiche (View Transitions). */}
           {visited.includes(selected.id) ? (
             <MiniStamp />
           ) : (

@@ -155,26 +155,34 @@ export async function signOut() {
 // et retour de l'app au premier plan. Au moindre signe, une sonde rapide (ping,
 // 3 s au plus) décide : réseau revenu, le bandeau part et la synchro repart ;
 // sinon, bandeau « hors ligne ». En dernier recours, tant qu'un bandeau est
-// affiché et l'app visible, la sonde (puis la synchro) est relancée toutes les
-// POLL_INTERVAL ms : les événements sont peu fiables sur iPhone, et Supabase
-// peut revenir sans prévenir.
-const POLL_INTERVAL = 5000
+// affiché, la sonde (puis la synchro) est relancée de plus en plus rarement
+// (RETRY_DELAYS, puis 60 s), jusqu'à la prochaine synchro réussie : les
+// événements sont peu fiables sur iPhone, et Supabase peut revenir sans
+// prévenir, ou refuser durablement (inutile alors d'insister toutes les 5 s).
+const RETRY_DELAYS = [5000, 10_000, 30_000, 60_000]
 let reconnect = null // Sonde puis synchro ; fournie par useVisited.
-let poll = null
+let retry = null
+let attempt = 0 // Relances depuis la dernière synchro réussie.
 
 // banner : 'offline' (réseau absent) ou 'unreachable' (Supabase injoignable).
+// Une relance déjà prévue n'est pas avancée. App cachée au moment de la relance :
+// rien, le retour au premier plan relance de lui-même (voir useVisited).
 function retryLater(banner) {
   setBanner(banner)
-  poll ??= setInterval(() => {
+  if (retry) return
+  const delay = RETRY_DELAYS[Math.min(attempt, RETRY_DELAYS.length - 1)]
+  attempt += 1
+  retry = setTimeout(() => {
+    retry = null
     if (document.visibilityState === 'visible') reconnect?.()
-  }, POLL_INTERVAL)
+  }, delay)
 }
 
 const goOffline = () => retryLater('offline')
 
 function stopPolling() {
-  clearInterval(poll)
-  poll = null
+  clearTimeout(retry)
+  retry = null
 }
 
 // Synchro impossible : la sonde dit si c'est le réseau (bandeau « hors ligne »)
@@ -189,6 +197,7 @@ async function syncFailed(context, error) {
 // Synchro réussie : le réseau est là. Tout est envoyé : plus de bandeau.
 function syncDone() {
   stopPolling()
+  attempt = 0
   if (Object.keys(loadPending()).length === 0) setBanner(null)
 }
 

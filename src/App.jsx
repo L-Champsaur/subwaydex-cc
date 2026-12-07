@@ -76,12 +76,15 @@ export default function App() {
     celebrate(id, 600)
     toggle(id)
   }
-  const unvisitWithExit = (id) => {
-    setLeaving(id)
+  // `afterSheet` : annulée depuis une fiche ; la sortie attend que la fiche se
+  // soit refermée. Sinon (glissement dans la liste), elle part presque aussitôt.
+  const unvisitWithExit = (id, afterSheet = false) => {
+    setLeaving({ id, afterSheet })
     toggle(id)
   }
-  // Station retamponnée avant la fin de sa sortie : plus rien à animer.
-  if (leaving && visited.includes(leaving)) setLeaving(null)
+  // Plus rien à animer si la station est retamponnée, ou si l'on quitte la
+  // Collection avant d'y revenir : l'état final s'applique directement.
+  if (leaving && (visited.includes(leaving.id) || tab !== 'collection')) setLeaving(null)
 
   // Les transitions entre écrans passent par l'API View Transitions (useRoute).
   // À défaut, une animation CSS équivalente sur l'écran qui arrive : glissement
@@ -95,6 +98,7 @@ export default function App() {
         motion = tabIds.indexOf(tab) > tabIds.indexOf(last.tab) ? 'enter-forward' : 'enter-back'
       }
       else if (station && !last.view.split('/')[1]) motion = 'enter-sheet'
+      else if (!station && last.view.split('/')[1]) motion = 'enter-close'
     }
     setLast({ tab, view, motion })
   }
@@ -121,11 +125,15 @@ export default function App() {
             shown={!station && tab === 'explorer'}
           />
         </Screen>
-        <Screen motion={motion} active={isViewingCollection} className="browser-screen">
+        <Screen
+          motion={motion}
+          active={isViewingCollection}
+          className={leaving?.afterSheet ? 'browser-screen leaves-after-sheet' : 'browser-screen'}
+        >
           <Collection
             visited={visited}
             visitedAt={visitedAt}
-            leaving={isViewingCollection ? leaving : null}
+            leaving={isViewingCollection ? (leaving?.id ?? null) : null}
             onLeft={() => setLeaving(null)}
             onToggle={unvisitWithExit}
             active={tab === 'collection'}
@@ -168,7 +176,9 @@ export default function App() {
               reveal={toReveal.includes(station.id)}
               onRevealed={() => setToReveal((ids) => ids.filter((id) => id !== station.id))}
               onVisit={() => markVisited(station.id)}
-              onUndo={() => (tab === 'collection' ? unvisitWithExit : toggle)(station.id)}
+              onUndo={() =>
+                tab === 'collection' ? unvisitWithExit(station.id, true) : toggle(station.id)
+              }
             />
           </Screen>
         )}
