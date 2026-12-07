@@ -2109,8 +2109,16 @@ body:has(.hold) .notice-banner {
   color: var(--text-2);
 }
 
+.station-card.is-visited {
+  background: color-mix(in srgb, var(--stamped) 8%, var(--card));
+}
+
 .station-card.is-visited .station-name {
   color: var(--text);
+}
+
+.station-card:not(.is-visited) .station-name {
+  color: var(--text-3);
 }
 
 .station-card-meta {
@@ -2128,6 +2136,22 @@ body:has(.hold) .notice-banner {
   height: 30px;
   color: var(--ink);
   transform: rotate(-12deg);
+}
+
+/* Liste : tampon dans la couleur neutre des stations tamponnées ; sinon, un
+   emplacement vide en pointillés de la même taille, pour aligner les lignes. */
+.station-card .mini-stamp {
+  flex: none;
+  color: var(--stamped);
+}
+
+.station-slot {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: 2px;
+  border: 1.5px dashed var(--dash);
+  border-radius: 50%;
 }
 
 .station-list {

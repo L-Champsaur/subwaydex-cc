@@ -19,8 +19,9 @@ const follow = (distance) => {
 
 // Card glissable vers la gauche : relâchée au-delà du seuil, elle marque la
 // station comme visitée, ou annule la visite ; elle revient ensuite en rebondissant.
-// Station visitée : nom en couleur de texte et petit tampon corail ; sinon, nom
-// plus pâle. `date` : date de visite affichée après le numéro (onglet Collection).
+// Station visitée : fond légèrement éclairci, nom en couleur de texte et petit
+// tampon crème ; sinon, nom pâle et rond vide en pointillés (comme les
+// emplacements vides du classeur). `date` : date de visite affichée après le numéro (onglet Collection).
 function SwipeCard({ station, tab, isVisited, date, onToggle }) {
   const [shift, setShift] = useState(0)
   // Distance réelle, à jour à chaque mouvement : l'état affiché peut avoir un temps
@@ -130,7 +131,7 @@ function SwipeCard({ station, tab, isVisited, date, onToggle }) {
             ))}
           </span>
         </span>
-        {isVisited && <MiniStamp />}
+        {isVisited ? <MiniStamp /> : <span className="station-slot" aria-hidden="true" />}
       </a>
     </div>
   )
