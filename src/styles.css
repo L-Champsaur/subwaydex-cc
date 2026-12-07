@@ -860,11 +860,16 @@ body:has(.hold) .notice-banner {
   list-style: none;
 }
 
+/* Hauteur minimale commune ; une rangée s'allonge si une carte en a besoin
+   (nom sur deux lignes et pastilles sur deux rangées, ex. Châtelet), et toutes
+   les cases de la rangée la suivent. */
 .album-card,
 .album-slot {
   display: flex;
   flex-direction: column;
-  height: 80px;
+  height: 100%;
+  /* Numéro, nom sur deux lignes, écart et une rangée de pastilles. */
+  min-height: 88px;
   border-radius: 14px;
 }
 
@@ -918,21 +923,34 @@ body:has(.hold) .notice-banner {
 }
 
 .album-name {
-  /* Nom long : coupé après deux lignes, avec des points de suspension. */
+  /* Nom long : deux lignes au plus, puis « … ». La boîte ne s'étire jamais
+     (pas de flex: 1) : elle mesure exactement ses lignes, et max-height
+     coupe sous la deuxième.
+     Interligne 1.3 : les lignes masquées restent dessinées sous la coupe, et
+     avec un interligne plus serré l'accent d'une capitale (É de « Étoile »,
+     0,91 em au-dessus de la ligne de base dans Bricolage Grotesque) remontait
+     au-dessus de la coupe. À 1.3, il reste ~0,9 px sous la coupe, et les
+     jambages de la 2e ligne (g, p) ~1,5 px au-dessus. */
+  --name-line: 1.3em;
   display: -webkit-box;
-  flex: 1;
+  flex: none;
+  max-height: calc(2 * var(--name-line));
   margin-top: 2px;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
+  overflow-wrap: break-word;
+  hyphens: auto;
   font-size: 12.5px;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: var(--name-line);
 }
 
+/* Écart fixe sous le nom, quelle que soit sa longueur. */
 .album .line-badges {
   gap: 3px;
+  margin-top: 6px;
 }
 
 /* Carte */
